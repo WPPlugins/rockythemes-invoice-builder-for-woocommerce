@@ -1,0 +1,41 @@
+/**
+ * Invoice Builder - Order edit screen meta box
+ *
+ * @package RockyThemes\WPInvoicePro
+ */
+
+.wpinvoice-meta-box {
+    padding: 5px 0;
+}
+
+.wpinvoice-meta-box p {
+    margin: 5px 0;
+}
+
+.wpinvoice-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.wpinvoice-actions .button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.wpinvoice-actions .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    line-height: 1 !important;
+}
+
+.wpinvoice-regenerate-btn.loading .dashicons {
+    animation: wpinvoice-spin 1s linear infinite;
+}
+
+@keyframes wpinvoice-spin {
+    100% { transform: rotate(360deg); }
+}

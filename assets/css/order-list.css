@@ -1,0 +1,49 @@
+/**
+ * Invoice Builder - Orders list row action and Invoice column
+ *
+ * @package RockyThemes\WPInvoicePro
+ */
+
+.wc-action-button-wpinvoice-print::after {
+    font-family: 'dashicons' !important;
+    content: '\f497' !important;
+}
+
+.wc-action-button-wpinvoice-print:hover {
+    border-color: #2271b1 !important;
+    background: #2271b1 !important;
+    color: #fff !important;
+}
+
+.wpinvoice-column-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    background: #f0f0f1;
+    color: #2271b1;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.wpinvoice-column-btn:hover {
+    background: #2271b1;
+    color: #fff;
+}
+
+.wpinvoice-column-btn .dashicons {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.column-wpinvoice_invoice {
+    width: 70px;
+    text-align: left;
+}
+
+.column-wpinvoice_invoice .wpinvoice-column-btn {
+    margin-left: auto;
+}

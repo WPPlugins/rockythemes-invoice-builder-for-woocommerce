@@ -1,0 +1,49 @@
+/**
+ * Invoice Builder - My Account invoice buttons
+ *
+ * @package RockyThemes\WPInvoicePro
+ */
+
+.wpinvoice-order-actions {
+    margin-top: 2em;
+    padding-top: 2em;
+    border-top: 1px solid #e5e5e5;
+}
+
+.wpinvoice-order-actions h2 {
+    font-size: 1.2em;
+    margin-bottom: 1em;
+}
+
+.wpinvoice-actions-wrap {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.wpinvoice-view-invoice,
+.wpinvoice-download-invoice {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.woocommerce-orders-table .wpinvoice_download a {
+    background: #f7f7f7;
+    border: 1px solid #ccc;
+    padding: 0.5em 1em;
+    border-radius: 3px;
+    text-decoration: none;
+}
+
+.woocommerce-orders-table .wpinvoice_download a:hover {
+    background: #e5e5e5;
+}
+
+.woocommerce table.shop_table td.woocommerce-orders-table__cell-order-actions {
+    text-align: right;
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    gap: 20px;
+}

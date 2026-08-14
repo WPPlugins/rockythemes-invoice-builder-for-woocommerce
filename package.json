@@ -1,0 +1,33 @@
+{
+  "name": "rockythemes-invoice-builder-for-woocommerce",
+  "version": "1.0.0",
+  "description": "Professional invoice and receipt generator for WooCommerce with visual template editor",
+  "author": "RockyThemes",
+  "license": "GPL-2.0-or-later",
+  "main": "build/index.js",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:js": "wp-scripts lint-js",
+    "lint:css": "wp-scripts lint-style",
+    "lint": "npm run lint:js && npm run lint:css",
+    "format": "wp-scripts format",
+    "packages-update": "wp-scripts packages-update"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^27.0.0"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.1.0",
+    "@dnd-kit/sortable": "^8.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@reduxjs/toolkit": "^2.0.1",
+    "classnames": "^2.5.1",
+    "jszip": "^3.10.1",
+    "react-colorful": "^5.6.1",
+    "react-redux": "^9.0.4"
+  },
+  "browserslist": [
+    "extends @wordpress/browserslist-config"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "rockythemes/wpinvoice-pro",
+  "description": "Professional invoice and receipt generator for WooCommerce with visual template editor",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "RockyThemes",
+      "email": "support@rockythemes.com"
+    }
+  ],
+  "require": {
+    "php": ">=7.4",
+    "dompdf/dompdf": "^3.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "RockyThemes\\WPInvoicePro\\": "includes/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "optimize-autoloader": true,
+    "autoloader-suffix": "WPInvoiceBuilderFree"
+  }
+}

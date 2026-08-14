@@ -1,0 +1,305 @@
+/**
+ * Document Viewer Styles.
+ *
+ * Imports the full editor styles so element rendering matches the canvas, then
+ * adds the viewer chrome (toolbar, page stack, print resets).
+ *
+ * @package RockyThemes\WPInvoicePro
+ */
+
+// Import full editor styles - reuses all element rendering styles.
+@import '../../editor/styles/editor';
+
+// ============================================
+// Document Viewer Styles
+// ============================================
+
+// WordPress admin overrides for the viewer page (registered as a hidden page,
+// so the body class uses the admin_page_ prefix).
+.admin_page_wpinvoice-document {
+	#wpcontent {
+		padding-left: 0;
+	}
+
+	#wpbody-content {
+		padding-bottom: 0;
+	}
+}
+
+// WordPress admin wrap reset.
+.wpinvoice-doc-viewer-wrap {
+	margin: 0;
+	padding: 0;
+	max-width: none;
+}
+
+// Container.
+.wpinvoice-doc-viewer-container {
+	min-height: calc(100vh - 32px); // Account for WP admin bar.
+	overflow-x: hidden; // Prevent horizontal scrollbar when zooming.
+}
+
+// Toolbar - sticky within content area (not fixed to viewport)
+.wpinvoice-doc-viewer-toolbar {
+	position: sticky;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	padding: 12px 20px;
+	background: #2d2d2d;
+	border-bottom: 1px solid #3d3d3d;
+
+	.wpinvoice-doc-viewer-info {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: #ffffff;
+		font-size: 14px;
+
+		.dashicons {
+			font-size: 18px;
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	.wpinvoice-doc-viewer-zoom {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+
+		button {
+			background: #3d3d3d;
+			border: 1px solid #4d4d4d;
+			border-radius: 4px;
+			color: #ffffff;
+			width: 28px;
+			height: 28px;
+			cursor: pointer;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 0;
+
+			&:hover:not(:disabled) {
+				background: #4d4d4d;
+			}
+
+			&:disabled {
+				opacity: 0.5;
+				cursor: not-allowed;
+			}
+
+			.dashicons {
+				font-size: 16px;
+				width: 16px;
+				height: 16px;
+			}
+		}
+
+		> span {
+			color: #ffffff;
+			font-size: 13px;
+			min-width: 45px;
+			text-align: center;
+		}
+	}
+
+	.wpinvoice-doc-viewer-btn {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 16px;
+		background: #3858e9;
+		border: none;
+		border-radius: 4px;
+		color: #ffffff;
+		font-size: 13px;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			background: #2145e6;
+		}
+
+		&:disabled {
+			opacity: 0.7;
+			cursor: not-allowed;
+		}
+
+		.dashicons {
+			font-size: 16px;
+			width: 16px;
+			height: 16px;
+
+			&.spin {
+				animation: wpinvoice-spin 1s linear infinite;
+			}
+		}
+	}
+
+	.wpinvoice-download-btn {
+		background: #00a32a;
+
+		&:hover:not(:disabled) {
+			background: #008a20;
+		}
+	}
+
+	@keyframes wpinvoice-spin {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.wpinvoice-doc-viewer-close {
+		background: transparent;
+		border: none;
+		color: #999999;
+		cursor: pointer;
+		padding: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		&:hover {
+			color: #ffffff;
+		}
+
+		.dashicons {
+			font-size: 20px;
+			width: 20px;
+			height: 20px;
+		}
+	}
+}
+
+// Inline notice bar (download failures).
+.wpinvoice-doc-viewer-notice {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 16px;
+	background: #fcf0f1;
+	border-bottom: 1px solid #d63638;
+	color: #d63638;
+	font-size: 13px;
+
+	button {
+		margin-left: auto;
+		background: none;
+		border: none;
+		cursor: pointer;
+		color: #d63638;
+		font-size: 16px;
+		line-height: 1;
+		padding: 0 4px;
+	}
+}
+
+// Page stack.
+.wpinvoice-doc-viewer-pages {
+	padding: 20px 20px 40px; // Toolbar is sticky, no need for large top padding.
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 40px;
+}
+
+// A single rendered page.
+.wpinvoice-doc-viewer-page {
+	background: #ffffff;
+}
+
+// Error State
+.wpinvoice-doc-viewer-error {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 100vh;
+	color: #ffffff;
+	font-size: 16px;
+}
+
+// ============================================
+// Print Styles
+// ============================================
+
+@media print {
+	// The imported editor print styles hide #wpwrap entirely — that is correct
+	// for the editor/templates Preview, whose modal is portaled to <body> as a
+	// sibling of #wpwrap. On THIS page the documents live INSIDE #wpwrap, so the
+	// inherited `#wpwrap { display: none }` would blank the whole printout.
+	// Re-show it (this block comes after the @import, so it wins the cascade).
+	// Anything importing this file must keep its own @media print rules after
+	// the @import for the same reason.
+	#wpwrap {
+		display: block !important;
+	}
+
+	// Hide WordPress admin elements.
+	#wpadminbar,
+	#adminmenumain,
+	#adminmenuback,
+	#adminmenuwrap,
+	#wpfooter,
+	.notice,
+	.update-nag,
+	.no-print,
+	.wpinvoice-doc-viewer-toolbar {
+		display: none !important;
+	}
+
+	// Reset ALL WordPress admin margins and padding.
+	html,
+	body,
+	body.wp-admin,
+	#wpcontent,
+	#wpbody,
+	#wpbody-content,
+	.wrap {
+		margin: 0 !important;
+		padding: 0 !important;
+		margin-left: 0 !important;
+		padding-left: 0 !important;
+	}
+
+	// Reset wrap styles.
+	.wpinvoice-doc-viewer-wrap {
+		margin: 0 !important;
+		padding: 0 !important;
+	}
+
+	// Reset container background for print.
+	.wpinvoice-doc-viewer-container {
+		min-height: auto !important;
+		background: white !important;
+	}
+
+	// Reset page stack layout for print.
+	.wpinvoice-doc-viewer-pages {
+		padding: 0 !important;
+		gap: 0 !important;
+		transform: none !important;
+	}
+
+	// Page break after each document (a single document falls through to auto).
+	.wpinvoice-doc-viewer-page {
+		box-shadow: none !important;
+		page-break-after: always;
+
+		&:last-child {
+			page-break-after: auto;
+		}
+	}
+
+	// Paper - ensure proper margin reset.
+	.wpinvoice-preview-paper {
+		margin: 0 !important;
+		box-shadow: none !important;
+	}
+}

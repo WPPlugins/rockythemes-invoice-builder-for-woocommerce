@@ -1,0 +1,866 @@
+{
+  "wpinvoice_version": "1.6.5",
+  "export_date": "2026-06-30 13:39:48",
+  "template": {
+    "name": "Pressroom",
+    "type": "invoice",
+    "orientation": "portrait",
+    "settings": {
+      "defaultFontSize": 14,
+      "defaultLineHeight": 1.6,
+      "defaultFontFamily": "\"Libre Franklin\", sans-serif",
+      "previewOrderId": "4003",
+      "contentPadding": {
+        "top": 20,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "footerPadding": {
+        "top": 20,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderWidth": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "borderColor": "",
+      "defaultColor": "#1c2a4a",
+      "defaultHeadingColor": "#152241"
+    },
+    "elements": [
+      {
+        "element_type": "products_table",
+        "section": "content",
+        "sort_order": null,
+        "settings": {
+          "showImage": false,
+          "showSku": false,
+          "showSalePrice": false,
+          "regularPriceColor": "#999999",
+          "salePriceColor": "#e74c3c",
+          "headerFontSize": "",
+          "headerFontFamily": "",
+          "headerFontWeight": "",
+          "headerFontStyle": "",
+          "headerBackground": "#ffffff",
+          "headerColor": "",
+          "fontSize": "",
+          "lineHeight": 2,
+          "fontFamily": "",
+          "fontWeight": "",
+          "fontStyle": "",
+          "textTransform": "",
+          "letterSpacing": "",
+          "color": "",
+          "borderColor": "#eeeeee",
+          "alternateRowColor": "",
+          "margin": {
+            "top": 10,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          },
+          "headingBorderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 3,
+            "left": 0
+          },
+          "headingBorderStyle": "solid",
+          "headingBorderColor": "#3a3a3a",
+          "headingBorderRadius": 0,
+          "tableBorderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "tableBorderStyle": "solid",
+          "tableBorderColor": "",
+          "tableBorderRadius": 0
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "content",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 20,
+          "columnWidths": [
+            50,
+            50
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderStyle": "solid",
+          "borderColor": "",
+          "borderRadius": 0,
+          "columns": [
+            [],
+            [
+              {
+                "id": "element-1782823795920-iz3e4qmwo",
+                "element_type": "subtotal",
+                "settings": {
+                  "label": "Subtotal:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823797973-7pnnqxkop",
+                "element_type": "tax",
+                "settings": {
+                  "label": "Tax:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823801629-rdmw51x6u",
+                "element_type": "fees",
+                "settings": {
+                  "label": "Fees:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element_1782823808806_50kmz64mg",
+                "element_type": "divider",
+                "settings": {
+                  "style": "solid",
+                  "color": "#2c2c2c",
+                  "thickness": 2,
+                  "width": "100%",
+                  "alignment": "center",
+                  "margin": {
+                    "top": 10,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823803551-0dj4a7y2l",
+                "element_type": "total",
+                "settings": {
+                  "label": "Total:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": 26,
+                  "lineHeight": 1,
+                  "fontFamily": "\"Bodoni Moda\", sans-serif",
+                  "fontWeight": "500",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "backgroundColor": "#ffffff",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  },
+                  "borderWidth": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "borderStyle": "solid",
+                  "borderColor": "",
+                  "borderRadius": 0
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 20,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "footer",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 20,
+          "columnWidths": [
+            50,
+            50
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderStyle": "solid",
+          "borderColor": "",
+          "borderRadius": 0,
+          "columns": [
+            [
+              {
+                "id": "element_1782823891918_bt1sf8y59",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "payment",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "500",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "#8a7a52",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823943883-1zu7m1tdi",
+                "element_type": "payment_method",
+                "settings": {
+                  "label": "",
+                  "alignment": "left",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "id": "522",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Pressed with care!",
+                  "alignment": "right",
+                  "fontSize": 22,
+                  "lineHeight": "",
+                  "fontFamily": "\"Bodoni Moda\", sans-serif",
+                  "fontWeight": "",
+                  "fontStyle": "italic",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "header",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 20,
+          "columnWidths": [
+            50,
+            50
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderStyle": "solid",
+          "borderColor": "",
+          "borderRadius": 0,
+          "columns": [
+            [
+              {
+                "id": "element-1782823396290-vpznt1zwx",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Pressroom",
+                  "alignment": "left",
+                  "fontSize": 40,
+                  "lineHeight": 1,
+                  "fontFamily": "\"Bodoni Moda\", sans-serif",
+                  "fontWeight": "bold",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823588789-n9g01biu6",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Stationery & Print Studio",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1.3,
+                  "color": "#8a7a52",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "id": "element_1782823490378_dusw2cx8b",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Invoice",
+                  "alignment": "right",
+                  "fontSize": 25,
+                  "lineHeight": 1,
+                  "fontFamily": "\"Bodoni Moda\", sans-serif",
+                  "fontWeight": "bold",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823529092-p41ktvv1k",
+                "element_type": "invoice_number",
+                "settings": {
+                  "label": "Order #:",
+                  "alignment": "right",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": 1,
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823543894-o31xewzt5",
+                "element_type": "issue_date",
+                "settings": {
+                  "label": "",
+                  "alignment": "right",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": 1,
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "dateFormat": "MMMM DD, YYYY",
+                  "previewDate": "2026-06-30",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "divider",
+        "section": "header",
+        "sort_order": null,
+        "settings": {
+          "style": "solid",
+          "color": "#1c2a4a",
+          "thickness": 1,
+          "width": "100%",
+          "alignment": "center",
+          "margin": {
+            "top": 20,
+            "right": 0,
+            "bottom": 20,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "header",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 20,
+          "columnWidths": [
+            57,
+            43
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderStyle": "solid",
+          "borderColor": "",
+          "borderRadius": 0,
+          "columns": [
+            [
+              {
+                "id": "element_1782823657205_pdzrs4vot",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Billed to",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "500",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "#8a7a52",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823679141-6k6cxso2i",
+                "element_type": "customer_details",
+                "settings": {
+                  "label": "Bill To:",
+                  "showLabel": false,
+                  "showName": true,
+                  "showAddress": true,
+                  "showCity": true,
+                  "showCountry": true,
+                  "alignment": "left",
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "id": "element_1782823692592_uuovge793",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Shipped to",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "500",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "#8a7a52",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782823700321-go10xu220",
+                "element_type": "customer_shipping",
+                "settings": {
+                  "label": "Ship To:",
+                  "showLabel": false,
+                  "showName": true,
+                  "showAddress": true,
+                  "showCity": true,
+                  "showCountry": true,
+                  "alignment": "left",
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    ]
+  }
+}

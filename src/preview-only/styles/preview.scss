@@ -1,0 +1,84 @@
+/**
+ * Preview-Only Bundle Styles
+ *
+ * Imports the full editor stylesheet to ensure consistent rendering
+ * between Canvas Editor preview and Templates List preview.
+ *
+ * @package RockyThemes\WPInvoicePro
+ */
+
+// Import the full editor styles to ensure elements render correctly
+// This includes all element renderers, preview paper, and preview modal styles
+@import '../../editor/styles/editor';
+
+// ============================================
+// Standalone Preview-Specific Styles
+// These are only needed for the Templates List preview context
+// ============================================
+
+// Loading Overlay (for standalone preview - fetching template data)
+.wpinvoice-preview-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpinvoice-preview-loading-content {
+    text-align: center;
+    color: #fff;
+
+    .spinner {
+        float: none;
+        margin: 0 auto 15px;
+    }
+
+    p {
+        margin: 0;
+        font-size: 14px;
+    }
+}
+
+// Error Overlay (for standalone preview - failed to load template)
+.wpinvoice-preview-error-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpinvoice-preview-error-content {
+    text-align: center;
+    color: #fff;
+    background: $sidebar-bg;
+    padding: 30px;
+    border-radius: 8px;
+
+    p {
+        margin: 0 0 20px;
+        color: #d63638;
+    }
+
+    .button {
+        background: #3858e9;
+        border-color: #3858e9;
+        color: #fff;
+
+        &:hover {
+            background: #2145e6;
+            border-color: #2145e6;
+        }
+    }
+}

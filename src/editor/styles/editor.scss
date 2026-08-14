@@ -1,0 +1,4850 @@
+/**
+ * WPInvoice Pro - Editor Styles
+ *
+ * @package RockyThemes\WPInvoicePro
+ */
+
+// Static variables (don't change with theme)
+$primary-color: #3858e9;
+$success-color: #46b450;
+$paper-bg: #ffffff;
+
+// Dark theme variables (default)
+$editor-bg: #1e1e1e;
+$sidebar-bg: #2d2d2d;
+$panel-bg: #2d2d2d;
+$header-bg: #1a1a1a;
+$canvas-bg: #4a4a4a;
+$text-color: #e0e0e0;
+$text-muted: #999999;
+$border-color: #3d3d3d;
+$hover-color: #3a3a3a;
+
+// CSS Custom Properties for theme switching
+.wpinvoice-editor {
+    // Dark theme (default)
+    --sidebar-bg: #2d2d2d;
+    --panel-bg: #2d2d2d;
+    --canvas-bg: #4a4a4a;
+    --text-color: #e0e0e0;
+    --text-muted: #999999;
+    --border-color: #3d3d3d;
+    --hover-color: #3a3a3a;    
+    --input-bg: #3a3a3a;
+    --scrollbar-color: rgba(255, 255, 255, 0.2);
+
+    // Light theme overrides
+    &.theme-light {
+        --sidebar-bg: #ffffff;
+        --panel-bg: #f5f5f5;
+        --canvas-bg: #e0e0e0;
+        --text-color: #1e1e1e;
+        --text-muted: #666666;
+        --border-color: #d0d0d0;
+        --hover-color: #ffffff;
+        --input-bg: #ffffff;
+        --scrollbar-color: rgba(0, 0, 0, 0.2);
+
+        .wpinvoice-editor-sidebar,
+        .wpinvoice-editor-properties {
+            background: var(--sidebar-bg);
+            border-color: var(--border-color);
+        }
+
+        .wpinvoice-sidebar-header,
+        .wpinvoice-properties-header {
+            border-color: var(--border-color);
+
+            h3 {
+                color: var(--text-color);
+
+                .dashicons {
+                    color: var(--text-muted);
+                }
+            }
+        }
+
+        .wpinvoice-sidebar-content,
+        .wpinvoice-properties-content {
+            color: var(--text-color);
+        }
+
+        .wpinvoice-category-label {
+            color: var(--text-muted);
+            border-color: var(--border-color);
+        }
+
+        .wpinvoice-sidebar-element {
+            background: var(--hover-color);
+            border-color: var(--border-color);
+
+            &:hover {
+                background: #ffffff;
+                border-color: $primary-color;
+            }
+
+            .dashicons {
+                color: var(--text-muted);
+            }
+
+            .wpinvoice-element-label {
+                color: var(--text-color);
+            }
+        }
+
+        .wpinvoice-editor-canvas-wrapper {
+            background: var(--canvas-bg);
+        }
+
+        .wpinvoice-navigator-section-header:hover:not(.is-selected),
+        .wpinvoice-navigator-item:hover:not(.is-selected),
+        .wpinvoice-navigator-column:hover:not(.is-selected) {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .wpinvoice-properties-empty {
+            color: var(--text-muted);
+        }
+
+        .wpinvoice-properties-element-type {
+            background: var(--hover-color);
+            color: var(--text-color);
+        }
+
+        .wpinvoice-property-control {
+            label {
+                color: var(--text-muted);
+            }
+
+            input[type="text"],
+            input[type="number"],
+            select {
+                background: var(--input-bg);
+                border-color: var(--border-color);
+                color: var(--text-color);
+
+                &:focus {
+                    border-color: $primary-color;
+                }
+            }
+        }
+        .wpinvoice-spacing-control {
+            .wpinvoice-spacing-inputs {
+                background-color:#fff;
+            }
+        }
+        .wpinvoice-date-picker-control {
+            .wpinvoice-date-picker-wrapper {
+                input[type=date] {
+                    background-color:#fff;
+                    color:#3d3d3d;
+                    border-color:var(--border-color)
+                }
+            }
+        }
+
+        .wpinvoice-color-swatch {
+            border-color: var(--border-color);
+        }
+
+        .wpinvoice-color-popover {
+            background: var(--sidebar-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .wpinvoice-alignment-buttons button {
+            background: var(--hover-color);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+
+            &:hover {
+                color: var(--text-color);
+            }
+
+            &.active {
+                background: $primary-color;
+                border-color: $primary-color;
+                color: #ffffff;
+            }
+        }
+
+        .wpinvoice-collapsible-section {
+            border-color: var(--border-color);
+            background: var(--panel-bg);
+
+            .wpinvoice-collapsible-header:hover {
+                background: var(--hover-color);
+            }
+
+            .wpinvoice-collapsible-icon {
+                background: var(--hover-color);
+
+                .dashicons {
+                    color: $primary-color;
+                }
+            }
+
+            .wpinvoice-collapsible-title {
+                color: var(--text-color);
+            }
+
+            .wpinvoice-collapsible-toggle .dashicons {
+                color: var(--text-muted);
+            }
+
+            .wpinvoice-collapsible-content {
+                border-color: var(--border-color);
+                background: #ffffff;
+            }
+
+            &.is-open {
+                .wpinvoice-collapsible-header {
+                    background: var(--hover-color);
+                }
+
+                .wpinvoice-collapsible-icon {
+                    background: rgba($primary-color, 0.15);
+
+                    .dashicons {
+                        color: $primary-color;
+                    }
+                }
+            }
+        }
+
+        .wpinvoice-settings-description {
+            color: var(--text-muted);
+        }
+
+        .wpinvoice-preview-order-info,
+        .wpinvoice-order-loading {
+            background: var(--hover-color);
+        }
+
+        .wpinvoice-preview-order-info {
+            .order-info-label {
+                color: var(--text-muted);
+            }
+
+            .order-info-value {
+                color: var(--text-color);
+            }
+        }
+
+        .wpinvoice-no-orders-notice {
+            background: var(--hover-color);
+            color: var(--text-muted);
+        }
+
+        .wpinvoice-settings-section h4 {
+            color: var(--text-muted);
+        }
+
+        .wpinvoice-margins-grid {
+            background: var(--hover-color);
+        }
+
+        .wpinvoice-range-control .range-value {
+            color: var(--text-muted);
+        }
+
+        .wpinvoice-watermark-position {
+            .position-label,
+            .position-value {
+                color: var(--text-muted);
+            }
+
+            .wpinvoice-position-presets button {
+                background: var(--hover-color);
+                border-color: var(--border-color);
+                color: var(--text-color);
+
+                &:hover {
+                    background: var(--border-color);
+                }
+            }
+        }
+
+        .wpinvoice-column-count-buttons button {
+            background: var(--hover-color);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+
+            &:hover {
+                color: var(--text-color);
+            }
+
+            &.active {
+                background: $primary-color;
+                border-color: $primary-color;
+                color: #ffffff;
+            }
+        }
+
+        .wpinvoice-column-widths-control {
+            .column-label {
+                color: var(--text-muted);
+            }
+
+            .width-value {
+                color: var(--text-color);
+            }
+
+            .preset-label {
+                color: var(--text-muted);
+            }
+
+            .preset-buttons button {
+                background: var(--hover-color);
+                border-color: var(--border-color);
+                color: var(--text-muted);
+
+                &:hover {
+                    color: var(--text-color);
+                }
+            }
+        }
+
+        .wpinvoice-typography-control {
+            background-color:#fff;            
+        }
+
+        .wpinvoice-spinner {
+            border-color: var(--border-color);
+            border-top-color: $primary-color;
+        }
+
+        .wpinvoice-watermark-position > label {         
+            color: var(--text-color);
+        }
+
+        // Scrollbar for light theme
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-color);
+        }
+
+        * {
+            scrollbar-color: var(--scrollbar-color) transparent;
+        }
+    }
+}
+
+// A4 dimensions (at 96 DPI: 794px x 1123px)
+/*
+$a4-width: 595px;
+$a4-height: 842px; */
+$a4-width: 794px;
+$a4-height: 1123px;
+/*
+$a4-landscape-width: 842px;
+$a4-landscape-height: 595px;*/
+$a4-landscape-width: 1123px;
+$a4-landscape-height: 794px;
+
+// Custom minimal scrollbars
+.wpinvoice-editor {
+    // WebKit browsers (Chrome, Safari, Edge)
+    ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    }
+
+    // For elements with light background (canvas)
+    .wpinvoice-editor-canvas-wrapper {
+        &::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+
+            &:hover {
+                background: rgba(0, 0, 0, 0.3);
+            }
+        }
+    }
+
+    // Firefox
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .wpinvoice-editor-canvas-wrapper {
+        scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    }
+}
+
+// Reset for editor wrap
+.wpinvoice-pro-editor-wrap {
+    margin: 0;
+    padding: 0;
+
+    #wpfooter,
+    #wpadminbar {
+        display: none;
+    }
+}
+
+// Editor root
+.wpinvoice-editor-root {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: $editor-bg;
+    z-index: 99999;
+}
+
+// Loading state
+.wpinvoice-editor-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    color: $text-muted;
+    background: $editor-bg;
+
+    .wpinvoice-editor-spinner {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 16px;
+        border: 3px solid $border-color;
+        border-top-color: $primary-color;
+        border-radius: 50%;
+        animation: wpinvoice-spin 0.8s linear infinite;
+    }
+
+    p {
+        font-size: 14px;
+        color: $text-muted;
+        margin: 0;
+    }
+}
+
+// Error state
+.wpinvoice-editor-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    color: $text-color;
+    background: $editor-bg;
+    text-align: center;
+
+    p {
+        margin-bottom: 20px;
+        color: #ff6b6b;
+    }
+
+    .button {
+        color: $text-color;
+        border-color: $border-color;
+        background: $sidebar-bg;
+
+        &:hover {
+            background: $hover-color;
+        }
+    }
+}
+
+// Editor UI font variable (Inter is loaded via @font-face in PHP)
+$ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// Main editor container
+.wpinvoice-editor {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+// Header
+.wpinvoice-editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: $header-bg;
+    font-family: $ui-font;
+    -webkit-font-smoothing: antialiased;
+    border-bottom: 1px solid $border-color;
+    height: 60px;
+
+    &-left,
+    &-center,
+    &-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &-left {
+        flex: 1;
+    }
+
+    &-center {
+        flex: 0 0 auto;
+    }
+
+    &-right {
+        flex: 1;
+        justify-content: flex-end;
+    }
+}
+
+.wpinvoice-back-button {
+    background: none;
+    border: none;
+    color: $text-color;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 3px;
+
+    &:hover {
+        background: $hover-color;
+    }
+
+    .dashicons {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+/*
+.wpinvoice-template-name {
+    background: transparent;
+    border: 1px solid transparent;
+    color: $text-color;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 3px;
+    width: 200px;
+
+    &:hover,
+    &:focus {
+        border-color: $border-color;
+        outline: none;
+    }
+}
+*/
+.wpinvoice-unsaved-indicator {
+    color: #ffcc00;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+// History controls (Undo/Redo)
+.wpinvoice-history-controls {
+    display: flex;
+    align-items: center;
+    background: $sidebar-bg;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-right: 15px;
+}
+
+.wpinvoice-history-btn {
+    padding: 8px 10px;
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        color: $text-color;
+        background: $hover-color;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+// Zoom controls
+.wpinvoice-zoom-controls {
+    display: flex;
+    align-items: center;
+    background: $sidebar-bg;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-right: 15px;
+}
+
+.wpinvoice-zoom-btn {
+    padding: 8px 10px;
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+        color: $text-color;
+        background: $hover-color;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.wpinvoice-zoom-level {
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    /*
+    border-left: 1px solid $border-color;
+    border-right: 1px solid $border-color;
+    */
+    color: $text-color;
+    cursor: pointer;
+    font-size: 12px;
+    min-width: 55px;
+
+    &:hover {
+        background: $hover-color;
+    }
+}
+
+.wpinvoice-orientation-toggle {
+    display: flex;
+    background: $sidebar-bg;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.wpinvoice-orientation-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    font-size: 12px;
+
+    &:hover {
+        color: $text-color;
+    }
+
+    &.active {
+        background: $primary-color;
+        color: #ffffff;
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+// Theme toggle
+.wpinvoice-theme-toggle {
+    display: flex;
+    background: $sidebar-bg;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.wpinvoice-theme-btn {
+    padding: 8px 10px;
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+        color: $text-color;
+        background: $hover-color;
+    }
+
+    &.active {
+        background: $primary-color;
+        color: #ffffff;
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+    }
+}
+
+// Header divider
+.wpinvoice-header-divider {
+    width: 1px;
+    height: 24px;
+    background: $border-color;
+    margin: 0 10px;
+}
+
+.wpinvoice-import-btn,
+.wpinvoice-export-btn,
+.wpinvoice-save-as-btn,
+.wpinvoice-preview-btn,
+.wpinvoice-save-btn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 0 12px !important;
+    border: 1px solid $border-color !important;
+    border-radius: 2px !important;
+    background: transparent !important;
+    color: $text-color !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+
+    &:hover:not(:disabled) {
+        background: $hover-color !important;
+        border-color: #6c6c6c !important;
+        color: #ffffff !important;
+    }
+
+    &:focus:not(:disabled) {
+        border-color: $primary-color !important;
+        box-shadow: 0 0 0 1px $primary-color !important;
+        outline: none !important;
+    }
+
+    &:disabled {
+        opacity: 0.5 !important;
+        cursor: not-allowed !important;
+    }
+
+    .dashicons {
+        font-size: 16px !important;
+        width: 16px !important;
+        height: 16px !important;
+        line-height: 1 !important;
+        vertical-align: middle !important;
+        margin-top: -2px !important;
+        margin-right: 3px !important;
+        color: inherit !important;
+    }
+
+    .spinner {
+        float: none !important;
+        margin: 0 !important;
+        width: 16px !important;
+        height: 16px !important;
+        background-size: 16px 16px !important;
+    }
+}
+
+// Save = WordPress 7.0 primary (solid accent), readable on the dark toolbar.
+.wpinvoice-save-btn {
+    background: $primary-color !important;
+    border-color: $primary-color !important;
+    color: #ffffff !important;
+
+    &:hover:not(:disabled) {
+        background: #2145e6 !important;
+        border-color: #2145e6 !important;
+        color: #ffffff !important;
+    }
+}
+
+// Editor body
+.wpinvoice-editor-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+// Sidebar
+.wpinvoice-editor-sidebar {
+    width: 260px;
+    background: $sidebar-bg;
+    border-right: 1px solid $border-color;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    font-family: $ui-font;
+    -webkit-font-smoothing: antialiased;
+}
+
+.wpinvoice-sidebar-header,
+.wpinvoice-properties-header {
+    padding: 8px 10px;
+    border-bottom: 1px solid $border-color;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+
+    h3 {
+        margin: 0;
+        color: $text-color;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .dashicons {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            color: $text-muted;
+        }
+    }
+}
+
+// Sidebar tab (Elements text button)
+.wpinvoice-sidebar-tab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: $ui-font;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted, $text-muted);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+
+    .dashicons {
+        font-size: 15px;
+        width: 15px;
+        height: 15px;
+    }
+
+    &:hover {
+        color: var(--text-color, $text-color);
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    &.active {
+        color: $primary-color;
+        background: rgba(56, 88, 233, 0.1);
+    }
+}
+
+// Sidebar icon buttons (Navigator + Preview, right side)
+.wpinvoice-sidebar-icons {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.wpinvoice-sidebar-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text-muted, $text-muted);
+    transition: all 0.15s ease;
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+
+    svg {
+        display: block;
+    }
+
+    &:hover {
+        color: var(--text-color, $text-color);
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    &.active {
+        color: $primary-color;
+        background: rgba(56, 88, 233, 0.1);
+    }
+}
+
+// Navigator scroll container — remove extra padding from sidebar-content
+.wpinvoice-navigator-scroll {
+    padding: 4px 0 !important;
+}
+
+// Navigator tree view — FSE List View matching styles
+// Row height: 32px, font: 13px, icons: 20px, indent: 24px/level
+.wpinvoice-navigator {
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    font-size: 13px;
+}
+
+.wpinvoice-navigator-section {
+    margin-bottom: 0;
+}
+
+// Shared row styles (sections, items, columns)
+.wpinvoice-navigator-section-header,
+.wpinvoice-navigator-item,
+.wpinvoice-navigator-column {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    padding: 0 8px;
+    background: none;
+    border: none;
+    border-radius: 2px;
+    cursor: grab;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-color, $text-color);
+    transition: background 0.1s linear;
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &:hover:not(.is-selected) {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    &.is-selected {
+        background: $primary-color;
+        color: #fff;
+
+        .wpinvoice-navigator-icon,
+        .wpinvoice-navigator-toggle {
+            color: #fff;
+        }
+
+        .wpinvoice-navigator-count {
+            color: rgba(255, 255, 255, 0.8);
+        }
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+// Section headers are not draggable — pointer cursor
+.wpinvoice-navigator-section-header {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+// Count badge
+.wpinvoice-navigator-count {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 400;
+    color: $primary-color;
+}
+
+.wpinvoice-navigator-section-body {
+    padding-bottom: 0;
+}
+
+// Expander arrow — 24x24px (FSE)
+.wpinvoice-navigator-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    font-size: 20px;
+    flex-shrink: 0;
+    color: var(--text-muted, $text-muted);
+    cursor: pointer;
+
+    &:hover {
+        color: var(--text-color, $text-color);
+    }
+}
+
+// Spacer for items without toggle (matches toggle width)
+.wpinvoice-navigator-toggle-spacer {
+    display: inline-block;
+    width: 24px;
+    flex-shrink: 0;
+}
+
+// Block icon — 24x24px (FSE uses 24px icons)
+.wpinvoice-navigator-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    font-size: 20px;
+    flex: 0 0 24px;
+    margin-right: 4px;
+    color: var(--text-muted, $text-muted);
+}
+
+// Label
+.wpinvoice-navigator-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 36px;
+}
+
+// Drag state
+.wpinvoice-navigator-item-wrapper.is-dragging {
+    opacity: 0.2;
+}
+
+// Empty section / empty column
+.wpinvoice-navigator-empty {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    font-size: 13px;
+    font-style: italic;
+    color: var(--text-muted, $text-muted);
+
+    &.is-drag-over {
+        background: rgba(56, 88, 233, 0.08);
+        border: 1px dashed $primary-color;
+        border-radius: 2px;
+        margin: 0 8px;
+    }
+}
+
+// Drop slot (invisible container, expands when hovered)
+.wpinvoice-navigator-drop-slot {
+    min-height: 0;
+}
+
+// Drop indicator line (FSE: 4px height, theme color)
+.wpinvoice-navigator-drop-indicator {
+    height: 4px;
+    background: $primary-color;
+    border-radius: 4px;
+    margin-right: 8px;
+}
+
+.wpinvoice-navigator-columns {
+    // container for column wrappers
+}
+
+.wpinvoice-navigator-column-wrapper {
+    // wrapper for column header + its children
+}
+
+// Columns are not draggable — pointer cursor
+.wpinvoice-navigator-column {
+    cursor: pointer;
+}
+
+.wpinvoice-sidebar-content,
+.wpinvoice-properties-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px;
+    position: relative;
+}
+
+.wpinvoice-element-category {
+    margin-bottom: 20px;
+}
+
+.wpinvoice-category-label {
+    color: $text-muted;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid $border-color;
+}
+
+.wpinvoice-elements-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    position: relative;
+}
+
+.wpinvoice-sidebar-element {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    background: $hover-color;
+    border: 1px solid $border-color;
+    border-radius: 4px;
+    cursor: grab;
+    transition: background 0.2s, border-color 0.2s;
+    touch-action: none;
+    user-select: none;
+
+    &:hover {
+        background: lighten($hover-color, 5%);
+        border-color: $primary-color;
+    }
+
+    &.is-dragging {
+        opacity: 0.5;
+        cursor: grabbing;
+    }
+
+    .dashicons {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: $text-muted;
+        margin-bottom: 5px;
+    }
+
+    .wpinvoice-element-label {
+        font-size: 11px;
+        color: $text-color;
+        text-align: center;
+        line-height: 1.2;
+    }
+
+}
+
+// Canvas
+.wpinvoice-editor-canvas-wrapper {
+    flex: 1;
+    background: $canvas-bg;
+    overflow: auto;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+}
+
+.wpinvoice-canvas-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.wpinvoice-canvas {
+    width: $a4-width;
+    min-height: $a4-height;
+    background: $paper-bg;    
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    &.is-landscape {
+        width: $a4-landscape-width;
+        min-height: $a4-landscape-height;
+    }
+}
+
+// Canvas sections
+.wpinvoice-canvas-section {
+    position: relative;
+    padding: 0;
+    border: 2px dashed transparent;
+    transition: all 0.2s;
+
+    &.wpinvoice-section-header {
+        min-height: 120px;
+        border-top:none;
+        /*border-bottom: 1px dashed #e0e0e0;*/
+    }
+
+    &.wpinvoice-section-content {
+        flex: 1;
+        min-height: 300px;
+    }
+
+    &.wpinvoice-section-footer {
+        min-height: 80px;
+        /*border-top: 1px dashed #e0e0e0;*/
+    }
+
+    &.is-over {
+        border-color: $primary-color;
+        background: rgba(56, 88, 233, 0.05);
+    }
+
+    &.is-section-selected {
+        outline: 1px solid $primary-color;
+        outline-offset: -1px;        
+    }
+}
+
+.wpinvoice-section-label {
+    position: absolute;
+    top: -20px;
+    left: -3px;
+    font-size: 10px;
+    color: #5c5c5c;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 2px;
+    padding: 2px 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 10;
+
+    &:hover {
+        background: $primary-color;
+        color: #fff;
+        border-color: $primary-color;
+    }
+}
+
+.wpinvoice-canvas-section.is-label-hovered {
+    outline: 2px solid rgba(56, 88, 233, 0.5);
+    outline-offset: -2px;
+    background: rgba(56, 88, 233, 0.03);
+}
+
+.wpinvoice-section-elements {
+    min-height: 50px;
+}
+
+.wpinvoice-section-slot {
+    position: relative;
+
+    &.is-over::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: 0;
+        right: 0;
+        height: 10px;
+        min-height: 10px;
+        background: repeating-linear-gradient(
+            45deg,
+            $primary-color,
+            $primary-color 2px,
+            rgba($primary-color, 0.3) 2px,
+            rgba($primary-color, 0.3) 6px
+        );
+        border-radius: 3px;
+        z-index: 10;
+    }
+}
+
+.wpinvoice-section-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #cccccc;
+    border: 2px dashed #e0e0e0;
+    border-radius: 4px;
+    text-align: center;
+
+    .dashicons {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+        margin-bottom: 5px;
+    }
+}
+
+// Canvas elements
+.wpinvoice-canvas-element {
+    position: relative;
+    margin: 0;
+    padding: 2px;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+        border-color: $primary-color;
+        /*background: rgba(0, 0, 0, 0.02);*/
+    }
+    &.is-columns {
+        &:hover {
+            border-color: #d0d0d0;      
+        }
+    }
+
+    &.is-selected, &.is-columns.is-selected {
+        border-color: $primary-color;
+        cursor: grab;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    &.is-dragging {
+        opacity: 0.5;
+    }
+}
+
+.wpinvoice-element-drag-handle {
+    position: absolute;
+    top: 50%;
+    left: -25px;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    .dashicons {
+        font-size: 16px;
+        color: #999999;
+    }
+
+    .wpinvoice-canvas-element:hover & {
+        opacity: 1;
+    }
+}
+
+.wpinvoice-element-actions {
+    position: absolute;
+    top: -8px;
+    right: 0;
+    display: flex;
+    gap: 4px;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    .wpinvoice-canvas-element.is-selected & {
+        opacity: 1;
+    }
+}
+
+.wpinvoice-element-clone {
+    background: #3858e9;
+    border: none;
+    color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+
+    &:hover {
+        background: #2145e6;
+    }
+
+    .dashicons {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        line-height: 1;
+    }
+}
+
+.wpinvoice-element-delete {
+    background: #ff6b6b;
+    border: none;
+    color: #ffffff;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+
+    &:hover {
+        background: #ff5252;
+    }
+
+    .dashicons {
+        font-size: 14px;
+        width: 14px;
+        height: 14px;
+        line-height: 1;
+    }
+}
+
+.wpinvoice-element-type-label {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #999999;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2px 6px;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    line-height: 1;
+
+    .wpinvoice-canvas-element:hover &,
+    .wpinvoice-canvas-element.is-selected & {
+        opacity: 1;
+    }
+}
+
+// Element previews
+.wpinvoice-element-preview {
+    font-size: 12px;
+    color: #333333;
+
+    &.wpinvoice-invoice-element {
+        line-height: 1;
+    }
+
+    &.wpinvoice-text-element {
+        line-height: 1;
+    }
+
+    &.wpinvoice-logo-element {
+        .wpinvoice-logo-placeholder {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border: 1px dashed #cccccc;
+            border-radius: 4px;
+            color: #999999;
+
+            .dashicons {
+                font-size: 24px;
+            }
+        }
+    }
+
+    &.wpinvoice-table-element {
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+
+            th,
+            td {
+                padding: 10px 12px;
+                text-align: left;
+                border: none;
+                border-bottom: 1px solid #eeeeee;
+            }
+
+            th {
+                font-weight: 600;
+            }
+
+            .text-center {
+                text-align: center;
+            }
+
+            .text-right {
+                text-align: right;
+            }
+        }
+    }
+
+    &.wpinvoice-label-value-element,
+    &.wpinvoice-total-element {
+        // Now using table layout to match PDF output
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+    }
+
+    &.wpinvoice-divider-element {
+        margin: 10px 0;
+        border: none;
+    }
+
+    &.wpinvoice-signature-element {
+        .signature-line {
+            width: 100%;
+            height: 1px;
+            background: #333333;
+            margin-bottom: 5px;
+        }
+
+        span {
+            font-size: 10px;
+            color: #666666;
+        }
+    }
+
+    &.wpinvoice-qrcode-element,
+    &.wpinvoice-image-element {
+        .qrcode-placeholder,
+        .image-placeholder {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            border: 1px dashed #cccccc;
+            border-radius: 4px;
+            color: #999999;
+            padding: 10px;
+
+            .dashicons {
+                font-size: 32px;
+                width: 32px;
+                height: 32px;
+            }
+        }
+    }
+
+}
+
+// Properties panel
+.wpinvoice-editor-properties {
+    width: 300px;
+    background: $panel-bg;
+    border-left: 1px solid $border-color;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: $ui-font;
+    -webkit-font-smoothing: antialiased;
+}
+
+.wpinvoice-properties-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    color: $text-muted;
+
+    .dashicons {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        margin-bottom: 10px;
+    }
+
+    p {
+        margin: 0;
+        font-size: 12px;
+    }
+}
+
+.wpinvoice-properties-element-type {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: $hover-color;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    color: $text-color;
+    font-weight: 500;
+
+    .dashicons {
+        color: $primary-color;
+    }
+}
+
+.wpinvoice-properties-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.wpinvoice-property-control {
+    label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        color: $text-muted;
+        text-transform: uppercase;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+        width: 100%;
+        padding: 5px 8px;
+        background: $hover-color;
+        border: 1px solid #686868;
+        border-radius: 3px;
+        color: $text-color;
+        font-size: 13px;
+        line-height: 1.7;
+
+        &:focus {
+            border-color: $primary-color;
+            outline: none;
+        }
+        &:hover {
+            color:#fff;
+        }
+    }
+}
+
+// Typography Control
+.wpinvoice-typography-control {
+    background: rgba(0, 0, 0, 0.15);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 5px;
+
+    .wpinvoice-typography-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted, #999999);
+        text-transform: uppercase;
+
+        .dashicons {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+        }
+    }
+
+    .wpinvoice-typography-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .wpinvoice-property-control {
+        margin-bottom: 0;
+    }
+}
+
+// Font Size Control with unit indicator
+.wpinvoice-font-size-control {
+    .wpinvoice-font-size-input {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        input {
+            flex: 1;
+        }
+
+        .unit {
+            font-size: 12px;
+            color: var(--text-muted, #999999);
+            padding-right: 4px;
+        }
+    }
+}
+
+.wpinvoice-color-control {
+    .wpinvoice-color-input {
+        display: flex;
+        gap: 8px;
+    }
+
+    .wpinvoice-color-swatch {
+        width: 36px;
+        height: 36px;
+        border: 1px solid $border-color;
+        border-radius: 3px;
+        cursor: pointer;
+
+        &:hover {
+            border-color: $text-muted;
+        }
+
+        &.no-color {
+            background: repeating-linear-gradient(
+                45deg,
+                #e0e0e0,
+                #e0e0e0 4px,
+                #f5f5f5 4px,
+                #f5f5f5 8px
+            ) !important;
+        }
+    }
+
+    input {
+        flex: 1;
+    }
+
+    .wpinvoice-color-popover {
+        position: absolute;
+        z-index: 100;
+        margin-top: 5px;
+        background: $sidebar-bg;
+        padding: 10px;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+        .react-colorful {
+            width: 200px !important;
+        }
+    }
+}
+
+.wpinvoice-checkbox-control {
+    label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-transform: none;
+        cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+        width: auto;
+    }
+}
+
+.wpinvoice-alignment-control {
+    .wpinvoice-alignment-buttons {
+        display: flex;
+        gap: 5px;
+
+        button {
+            flex: 1;
+            padding: 8px;
+            background: $hover-color;
+            border: 1px solid $border-color;
+            border-radius: 3px;
+            color: $text-muted;
+            cursor: pointer;
+
+            &:hover {
+                color: $text-color;
+            }
+
+            &.active {
+                background: $primary-color;
+                border-color: $primary-color;
+                color: #ffffff;
+            }
+
+            .dashicons {
+                font-size: 18px;
+                width: 18px;
+                height: 18px;
+            }
+        }
+    }
+}
+
+// Drag overlay container (dnd-kit creates this)
+[data-dnd-kit-drag-overlay] {
+    position: fixed !important;
+    z-index: 999999 !important;
+    pointer-events: none !important;
+}
+
+// Drag overlay — compact FSE-style chip
+.wpinvoice-drag-overlay {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    background: #1e1e1e;
+    color: #fff;
+    border-radius: 4px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+    white-space: nowrap;
+    cursor: grabbing;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+}
+
+// Simple columns preview (for sidebar)
+.wpinvoice-columns-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+
+    .wpinvoice-columns-preview-grid {
+        display: flex;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .wpinvoice-columns-preview-col {
+        flex: 1;
+        height: 30px;
+        background: #e0e0e0;
+        border: 1px dashed #ccc;
+        border-radius: 2px;
+    }
+
+    .wpinvoice-columns-preview-label {
+        font-size: 10px;
+        color: #999;
+    }
+}
+
+// Columns element preview (on canvas)
+.wpinvoice-columns-element {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+
+    .wpinvoice-columns-container {
+        display: flex;
+        min-height: 60px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .wpinvoice-column {
+        position: relative;
+        flex-shrink: 1;
+        flex-grow: 0;
+        min-width: 0; // Prevent flex items from overflowing
+        border: 1px dashed #d0d0d0;
+        border-radius: 0px;
+        background: rgba(0, 0, 0, 0.02);
+        padding: 2px;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.2s;
+        box-sizing: border-box;
+
+        &.is-over {
+            border-color: $primary-color;
+            background: rgba(56, 88, 233, 0.05);
+            border-style: solid;
+        }
+
+        &.parent-selected {
+            border-color: #aaaaaa;
+        }
+
+        &.has-elements {
+            background: transparent;
+        }
+
+        &.is-column-selected {
+            outline: 2px solid $primary-color;
+            outline-offset: -2px;
+            border-color: $primary-color;
+        }
+
+        .wpinvoice-column-edit-btn {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            padding: 0;
+            background: rgba($primary-color, 0.9);
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 0.2s, background-color 0.2s;
+
+            .dashicons {
+                font-size: 12px;
+                width: 12px;
+                height: 12px;
+                color: #ffffff;
+            }
+
+            &:hover {
+                background: $primary-color;
+            }
+        }
+    }
+
+    .wpinvoice-column-label {
+        display: inline-block;
+        width: auto;
+        align-self: center;
+        font-size: 9px;
+        color: #666;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 5px;
+        padding: 2px 8px;
+        background: #f0f0f0;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        white-space: nowrap;
+
+        &:hover {
+            background: rgba($primary-color, 0.1);
+            border-color: $primary-color;
+            color: $primary-color;
+        }
+
+        &.is-selected {
+            background: $primary-color;
+            border-color: $primary-color;
+            color: #fff;
+        }
+    }
+
+    .wpinvoice-column-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 40px;
+    }
+
+    .wpinvoice-column-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        color: #cccccc;
+        font-size: 10px;
+        padding: 10px;
+
+        .dashicons {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            margin-bottom: 3px;
+        }
+    }
+
+    .wpinvoice-column-elements {
+        display: flex;
+        flex-direction: column;
+        gap: 0px;
+    }
+
+    .wpinvoice-column-element {
+        position: relative;
+        padding:0 4px;        
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 0px;
+        margin-bottom:-1px;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:hover {
+            border-color: $primary-color;
+            /*box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);*/
+        }
+
+        &.is-selected {
+            border-color: $primary-color;
+            /*box-shadow: 0 0 0 2px rgba(56, 88, 233, 0.2);*/
+        }
+
+        &.is-dragging {
+            opacity: 0.5;
+        }
+    }
+
+    .wpinvoice-column-element-drag-handle {
+        position: absolute;
+        top: 50%;
+        left: 2px;
+        transform: translateY(-50%);
+        width: 18px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        opacity: 0;
+        transition: opacity 0.2s;
+
+        .dashicons {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+            color: #999999;
+        }
+    }
+
+    // Show drag handle on hover or when selected
+    .wpinvoice-column-element:hover .wpinvoice-column-element-drag-handle,
+    .wpinvoice-column-element.is-selected .wpinvoice-column-element-drag-handle {
+        opacity: 1;
+    }
+
+    // When selected, the whole element is draggable
+    .wpinvoice-column-element.is-selected {
+        cursor: grab;
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    // When hovering with a dragged element
+    .wpinvoice-column-element.is-drop-target {
+        border-color: #3858e9;
+        background-color: rgba(56, 88, 233, 0.1);
+        box-shadow: 0 0 0 2px rgba(56, 88, 233, 0.3);
+    }
+
+    .wpinvoice-column-element-content {
+        font-size: 11px;
+    }
+
+    .wpinvoice-column-element-actions {
+        position: absolute;
+        top: -6px;
+        right: 0;
+        display: flex;
+        gap: 3px;
+        z-index: 100;
+    }
+
+    .wpinvoice-column-element-clone {
+        background: #3858e9;
+        border: none;
+        color: #ffffff;
+        padding: 3px 5px;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 10px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+
+        &:hover {
+            background: #2145e6;
+        }
+
+        .dashicons {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+            line-height: 1;
+        }
+    }
+
+    .wpinvoice-column-element-delete {
+        background: #ff6b6b;
+        border: none;
+        color: #ffffff;
+        padding: 3px 5px;
+        border-radius: 2px;
+        cursor: pointer;
+        font-size: 10px;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+
+        &:hover {
+            background: #ff5252;
+        }
+
+        .dashicons {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+            line-height: 1;
+        }
+    }
+
+    .wpinvoice-column-element-label {
+        position: absolute;
+        bottom: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 8px;
+        color: #999999;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 1px 4px;
+        border-radius: 2px;
+        opacity: 0;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+        line-height: 1;
+    }
+
+    // Show label on hover or when selected
+    .wpinvoice-column-element:hover .wpinvoice-column-element-label,
+    .wpinvoice-column-element.is-selected .wpinvoice-column-element-label {
+        opacity: 1;
+    }
+
+    .wpinvoice-column-slot {
+        position: relative;
+
+        &.is-over::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 0;
+            right: 0;
+            height: 10px;
+            min-height: 10px;
+            background: repeating-linear-gradient(
+                45deg,
+                $primary-color,
+                $primary-color 2px,
+                rgba($primary-color, 0.3) 2px,
+                rgba($primary-color, 0.3) 6px
+            );
+            border-radius: 3px;
+            z-index: 10;
+        }
+    }
+
+    .wpinvoice-column-items {
+        font-size: 10px;
+        color: #666666;
+        background: #f0f0f0;
+        padding: 3px 8px;
+        border-radius: 10px;
+    }
+
+    .wpinvoice-columns-toolbar {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        z-index: 10;
+
+        .wpinvoice-columns-edit-btn,
+        .wpinvoice-columns-move-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 3px;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+
+            &:hover {
+                background: $primary-color;
+                color: #fff;
+                border-color: $primary-color;
+            }
+
+            .dashicons {
+                font-size: 14px;
+                width: 14px;
+                height: 14px;
+            }
+        }
+
+        .wpinvoice-columns-move-btn {
+            cursor: grab;
+
+            &:active {
+                cursor: grabbing;
+            }
+        }
+    }
+}
+
+// Columns canvas element
+.wpinvoice-canvas-element.is-columns {
+    .wpinvoice-element-content {
+        padding: 0;
+    }
+}
+
+// Column count control
+.wpinvoice-column-count-control {
+    .wpinvoice-column-count-buttons {
+        display: flex;
+        gap: 8px;
+
+        button {
+            flex: 1;
+            padding: 12px 8px;
+            background: $hover-color;
+            border: 1px solid $border-color;
+            border-radius: 4px;
+            color: $text-muted;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+
+            &:hover {
+                color: $text-color;
+                border-color: $text-muted;
+            }
+
+            &.active {
+                background: $primary-color;
+                border-color: $primary-color;
+                color: #ffffff;
+            }
+
+            .column-preview {
+                display: flex;
+                gap: 2px;
+                height: 20px;
+
+                span {
+                    flex: 1;
+                    min-width: 8px;
+                    background: currentColor;
+                    border-radius: 2px;
+                    opacity: 0.6;
+                }
+            }
+
+            .column-label {
+                font-size: 10px;
+            }
+        }
+    }
+}
+
+// Preview Modal
+.wpinvoice-preview-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.wpinvoice-preview-modal {
+    background: $sidebar-bg;
+    border-radius: 8px;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.wpinvoice-preview-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid $border-color;
+
+    h2 {
+        margin: 0;
+        color: $text-color;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .dashicons {
+            color: $primary-color;
+        }
+    }
+}
+
+.wpinvoice-preview-close {
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 3px;
+
+    &:hover {
+        background: $hover-color;
+        color: $text-color;
+    }
+
+    .dashicons {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+// Preview Modal Toolbar
+.wpinvoice-preview-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    margin-right: 15px;
+}
+
+.wpinvoice-preview-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.wpinvoice-zoom-btn {
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    padding: 8px 6px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.15);
+        color: $text-color;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.wpinvoice-zoom-level {
+    font-size: 12px;
+    font-weight: 500;
+    color: $text-color;
+    min-width: 45px;
+    text-align: center;
+}
+
+.wpinvoice-preview-toolbar-divider {
+    width: 1px;
+    height: 20px;
+    background: $border-color;
+}
+
+.wpinvoice-print-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #3858e9;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background 0.15s ease;
+
+    &:hover {
+        background: #2145e6;
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.wpinvoice-preview-modal-content {
+    flex: 1;
+    overflow: auto;
+    padding: 30px;
+    background: $canvas-bg;
+}
+
+.wpinvoice-preview-zoom-container {
+    transition: transform 0.2s ease;
+    display: inline-block;
+    width: 100%;
+}
+
+.wpinvoice-preview-paper {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #333333;
+    box-sizing: border-box;
+    // Decorative outline (screen only) via box-shadow, so it doesn't clash with
+    // the user's document border and is removed in print (box-shadow: none below).
+    box-shadow: 0 0 0 1px #ddd;
+}
+
+.wpinvoice-preview-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-top: 1px solid $border-color;
+}
+
+.wpinvoice-preview-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: $text-muted;
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+// Generic Modal Styles (Save As, Import)
+// Modal CSS Custom Properties
+.wpinvoice-modal-overlay {
+    // Dark theme (default)
+    --modal-bg: #2d2d2d;
+    --modal-text: #e0e0e0;
+    --modal-text-muted: #999999;
+    --modal-border: #3d3d3d;
+    --modal-input-bg: #3a3a3a;
+    --modal-hover-bg: #3a3a3a;
+    --modal-preview-bg: #3a3a3a;
+    --modal-overlay-bg: rgba(0, 0, 0, 0.85);
+
+    // Light theme overrides
+    &.theme-light {
+        --modal-bg: #ffffff;
+        --modal-text: #1e1e1e;
+        --modal-text-muted: #666666;
+        --modal-border: #d0d0d0;
+        --modal-input-bg: #f5f5f5;
+        --modal-hover-bg: #f0f0f0;
+        --modal-preview-bg: #f5f5f5;
+        --modal-overlay-bg: rgba(0, 0, 0, 0.5);
+    }
+
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: var(--modal-overlay-bg) !important;
+    z-index: 100000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+}
+
+.wpinvoice-modal {
+    background: var(--modal-bg);
+    border-radius: 8px;
+    width: 100%;
+    max-width: 480px;
+    min-width: 400px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+    overflow: hidden;
+    // Never grow beyond the viewport (the overlay has 20px padding and no
+    // scroll of its own): header/tabs/footer stay pinned, the content scrolls.
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    display: flex;
+    flex-direction: column;
+
+    > .wpinvoice-modal-header,
+    > .wpinvoice-import-tabs,
+    > .wpinvoice-import-mode,
+    > .wpinvoice-modal-error,
+    > .wpinvoice-modal-footer {
+        flex-shrink: 0;
+    }
+
+    > .wpinvoice-modal-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
+
+.wpinvoice-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--modal-border);
+    box-sizing: border-box;
+
+    h2 {
+        margin: 0;
+        color: var(--modal-text);
+        font-size: 16px;
+        font-weight: 600;
+        flex: 1;
+    }
+}
+
+.wpinvoice-modal-close {
+    background: none;
+    border: none;
+    color: var(--modal-text-muted);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    line-height: 1;
+
+    &:hover {
+        background: var(--modal-hover-bg);
+        color: var(--modal-text);
+    }
+
+    .dashicons {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.wpinvoice-modal-content {
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.wpinvoice-modal-description {
+    margin: 0 0 20px;
+    color: var(--modal-text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wpinvoice-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 15px 20px;
+    border-top: 1px solid var(--modal-border);
+    box-sizing: border-box;
+
+    .button {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+
+        .spinner {
+            margin: 0;
+        }
+    }
+}
+
+.wpinvoice-modal-error {
+    background: rgba(255, 0, 0, 0.1);
+    color: #ff6b6b;
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin-top: 15px;
+    font-size: 13px;
+}
+
+// When pinned directly under the modal (Import modal moves it out of the
+// scrollable content so errors are always visible), inset it from the edges.
+.wpinvoice-modal > .wpinvoice-modal-error {
+    margin: 10px 20px;
+}
+
+.wpinvoice-form-group {
+    margin-bottom: 15px !important;
+
+    label {
+        display: block !important;
+        margin-bottom: 8px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        color: var(--modal-text) !important;
+    }
+
+    input[type="text"] {
+        width: 100% !important;
+        padding: 10px 12px !important;
+        border: 1px solid var(--modal-border) !important;
+        border-radius: 4px !important;
+        background: var(--modal-input-bg) !important;
+        color: var(--modal-text) !important;
+        font-size: 14px !important;
+        box-sizing: border-box !important;
+
+        &:focus {
+            border-color: #3858e9 !important;
+            outline: none !important;
+            box-shadow: 0 0 0 1px #3858e9 !important;
+        }
+
+        &::placeholder {
+            color: var(--modal-text-muted) !important;
+        }
+    }
+}
+
+// Import Modal specific styles
+.wpinvoice-import-modal {
+    max-width: 520px !important;
+    min-width: 450px !important;
+}
+
+// Tabbed Import Modal (wider for predefined templates - same as admin modal)
+.wpinvoice-import-modal-tabbed {
+    max-width: 900px !important;
+    min-width: 700px !important;
+
+    // One scroll context: the modal content scrolls (see .wpinvoice-modal),
+    // so the grid must not cap itself with its own inner scrollbar
+    // (admin.css caps it at 560px for the admin Templates page modal).
+    .wpinvoice-template-grid {
+        max-height: none !important;
+        overflow-y: visible !important;
+    }
+}
+
+// Let the modals shrink on narrow screens instead of overflowing sideways.
+@media (max-width: 782px) {
+    .wpinvoice-modal,
+    .wpinvoice-import-modal,
+    .wpinvoice-import-modal-tabbed {
+        min-width: 0 !important;
+    }
+}
+
+// Import Tabs
+.wpinvoice-import-tabs {
+    display: flex !important;
+    gap: 0 !important;
+    padding: 0 24px !important;
+    background: var(--modal-header-bg) !important;
+    border-bottom: 1px solid var(--modal-border) !important;
+}
+
+.wpinvoice-import-tab {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 12px 20px !important;
+    background: none !important;
+    border: none !important;
+    border-bottom: 2px solid transparent !important;
+    margin-bottom: -1px !important;
+    color: var(--modal-text-muted) !important;
+    font-size: 13px !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+
+    &:hover {
+        color: var(--modal-text) !important;
+    }
+
+    &.active {
+        color: #3858e9 !important;
+        border-bottom-color: #3858e9 !important;
+    }
+
+    .dashicons {
+        font-size: 16px !important;
+        width: 16px !important;
+        height: 16px !important;
+    }
+}
+
+
+// Preview View for Import Modal
+.wpinvoice-import-preview-view {
+    // Single child of the flex-column modal: fill it and let the image body
+    // be the scrolling region so the footer (Continue) is always visible.
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+
+    .wpinvoice-modal-header,
+    .wpinvoice-modal-footer {
+        flex-shrink: 0 !important;
+    }
+
+    .wpinvoice-modal-header {
+        display: flex !important;
+        align-items: center !important;
+        gap: 15px !important;
+
+        h2 {
+            flex: 1 !important;
+            margin: 0 !important;
+        }
+    }
+}
+
+.wpinvoice-preview-back-btn {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    background: none !important;
+    border: none !important;
+    cursor: pointer !important;
+    padding: 5px 10px !important;
+    border-radius: 4px !important;
+    color: #3858e9 !important;
+    font-size: 13px !important;
+
+    &:hover {
+        background: rgba(56, 88, 233, 0.1) !important;
+    }
+
+    .dashicons {
+        font-size: 18px !important;
+        width: 18px !important;
+        height: 18px !important;
+    }
+}
+
+.wpinvoice-preview-nav {
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+}
+
+.wpinvoice-preview-nav-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: none !important;
+    border: none !important;
+    cursor: pointer !important;
+    padding: 4px !important;
+    border-radius: 4px !important;
+    color: #50575e !important;
+
+    &:hover:not(:disabled) {
+        background: rgba(0, 0, 0, 0.08) !important;
+        color: #1d2327 !important;
+    }
+
+    &:disabled {
+        opacity: 0.3 !important;
+        cursor: default !important;
+    }
+
+    .dashicons {
+        font-size: 20px !important;
+        width: 20px !important;
+        height: 20px !important;
+    }
+}
+
+.wpinvoice-import-preview-body {
+    padding: 20px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    background: var(--modal-preview-bg) !important;
+    // Flexible middle region of the preview view: fills whatever the modal's
+    // max-height leaves after the header and footer, and scrolls internally
+    // (the old fixed 80vh cap pushed the footer off short screens).
+    flex: 1 1 auto !important;
+    min-height: 120px !important;
+    overflow: auto !important;
+}
+
+.wpinvoice-import-preview-img {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15) !important;
+    background: #fff !important;
+}
+
+.wpinvoice-import-preview-footer {
+    text-align: center !important;
+}
+
+// Local tab specific
+.wpinvoice-import-local-tab {
+    .wpinvoice-import-preview-info {
+        margin-top: 20px !important;
+        padding: 15px !important;
+        background: var(--modal-preview-bg) !important;
+        border-radius: 6px !important;
+
+        h4 {
+            margin: 0 0 10px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: var(--modal-text) !important;
+        }
+
+        ul {
+            margin: 0 !important;
+            padding: 0 !important;
+            list-style: none !important;
+            font-size: 12px !important;
+
+            li {
+                padding: 5px 0 !important;
+                color: var(--modal-text-muted) !important;
+
+                strong {
+                    color: var(--modal-text) !important;
+                }
+            }
+        }
+    }
+}
+
+// Loading state
+.wpinvoice-loading {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 40px !important;
+    color: var(--modal-text-muted) !important;
+}
+
+.wpinvoice-import-dropzone {
+    border: 2px dashed var(--modal-border) !important;
+    border-radius: 8px !important;
+    padding: 30px !important;
+    text-align: center !important;
+    transition: all 0.2s !important;
+
+    &:hover {
+        border-color: #3858e9 !important;
+        background: rgba(56, 88, 233, 0.05) !important;
+    }
+}
+
+.wpinvoice-dropzone-content {
+    .dashicons {
+        font-size: 40px !important;
+        width: 40px !important;
+        height: 40px !important;
+        color: var(--modal-text-muted) !important;
+        margin-bottom: 10px !important;
+    }
+
+    p {
+        margin: 0 0 15px !important;
+        color: var(--modal-text-muted) !important;
+        font-size: 13px !important;
+    }
+}
+
+.wpinvoice-import-preview {
+    margin-top: 20px !important;
+    padding: 15px !important;
+    background: var(--modal-preview-bg) !important;
+    border-radius: 6px !important;
+
+    h4 {
+        margin: 0 0 10px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--modal-text) !important;
+    }
+
+    ul {
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none !important;
+        font-size: 12px !important;
+
+        li {
+            padding: 5px 0 !important;
+            color: var(--modal-text-muted) !important;
+
+            strong {
+                color: var(--modal-text) !important;
+            }
+        }
+    }
+}
+
+// Pinned between the scrollable content and the footer (direct child of the
+// flex-column .wpinvoice-modal) so the New/Replace choice is always visible.
+// The two radio options sit side by side to keep the bar short.
+.wpinvoice-import-mode {
+    margin-top: 0 !important;
+    padding: 12px 20px !important;
+    border-top: 1px solid var(--modal-border) !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+
+    h4 {
+        grid-column: 1 / -1 !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--modal-text) !important;
+    }
+
+    .wpinvoice-radio-label {
+        margin-bottom: 0 !important;
+    }
+
+    @media (max-width: 600px) {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+.wpinvoice-radio-label {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 10px !important;
+    margin-bottom: 8px !important;
+    background: var(--modal-bg) !important;
+    border: 1px solid var(--modal-border) !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+
+    &:hover {
+        border-color: #3858e9 !important;
+    }
+
+    &:last-child {
+        margin-bottom: 0 !important;
+    }
+
+    input[type="radio"] {
+        margin-top: 2px !important;
+    }
+
+    span {
+        flex: 1 !important;
+
+        strong {
+            display: block !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+            color: var(--modal-text) !important;
+            margin-bottom: 2px !important;
+        }
+
+        small {
+            font-size: 11px !important;
+            color: var(--modal-text-muted) !important;
+        }
+    }
+}
+
+// Dialog Modal Styles (Alert, Confirm, Decision)
+.wpinvoice-dialog-overlay {
+    animation: dialogFadeIn 0.15s ease-out;
+}
+
+.wpinvoice-dialog-modal {
+    max-width: 420px !important;
+    min-width: 320px !important;
+    animation: dialogSlideIn 0.2s ease-out;
+
+    .wpinvoice-modal-header {
+        h2 {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+        }
+    }
+
+    .wpinvoice-modal-content {
+        padding: 20px 24px !important;
+    }
+
+    .wpinvoice-dialog-message {
+        margin: 0 !important;
+        font-size: 14px !important;
+        line-height: 1.6 !important;
+        color: var(--modal-text) !important;
+        white-space: pre-line !important; // Support \n in messages
+    }
+}
+
+// Dialog Icons
+.wpinvoice-dialog-icon {
+    font-size: 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+
+    &.wpinvoice-dialog-icon--warning {
+        color: #f0b849 !important;
+    }
+
+    &.wpinvoice-dialog-icon--success {
+        color: #46b450 !important;
+    }
+
+    &.wpinvoice-dialog-icon--error {
+        color: #dc3232 !important;
+    }
+
+    &.wpinvoice-dialog-icon--question {
+        color: #0073aa !important;
+    }
+}
+
+// Dialog Animations
+@keyframes dialogFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes dialogSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+// Keyboard Shortcuts Help
+.wpinvoice-shortcuts-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    background: $sidebar-bg;
+    border: 1px solid $border-color;
+    border-radius: 50%;
+    color: $text-muted;
+    cursor: pointer;
+    z-index: 99990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover,
+    &.active {
+        background: $primary-color;
+        border-color: $primary-color;
+        color: #ffffff;
+    }
+
+    .dashicons {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.wpinvoice-shortcuts-panel {
+    position: fixed;
+    bottom: 70px;
+    right: 20px;
+    width: 320px;
+    background: $sidebar-bg;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    z-index: 99990;
+}
+
+.wpinvoice-shortcuts-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    border-bottom: 1px solid $border-color;
+
+    h3 {
+        margin: 0;
+        color: $text-color;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .dashicons {
+            color: $primary-color;
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+        }
+    }
+}
+
+.wpinvoice-shortcuts-close {
+    background: none;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    padding: 3px;
+
+    &:hover {
+        color: $text-color;
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.wpinvoice-shortcuts-list {
+    padding: 10px 15px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.wpinvoice-shortcut-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba($border-color, 0.5);
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.wpinvoice-shortcut-keys {
+    kbd {
+        display: inline-block;
+        padding: 3px 6px;
+        background: $hover-color;
+        border: 1px solid $border-color;
+        border-radius: 3px;
+        font-family: monospace;
+        font-size: 11px;
+        color: $text-color;
+    }
+}
+
+.wpinvoice-shortcut-desc {
+    color: $text-muted;
+    font-size: 12px;
+}
+
+.wpinvoice-shortcuts-footer {
+    padding: 10px 15px;
+    border-top: 1px solid $border-color;
+    text-align: center;
+    font-size: 11px;
+    color: $text-muted;
+
+    kbd {
+        display: inline-block;
+        padding: 2px 5px;
+        background: $hover-color;
+        border: 1px solid $border-color;
+        border-radius: 3px;
+        font-family: monospace;
+        font-size: 10px;
+        color: $text-color;
+    }
+}
+
+// New slider with input structure
+.wpinvoice-slider-with-input {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    input[type="range"] {
+        flex: 1;
+        min-width: 0;
+        accent-color: $primary-color;
+        height: 4px;
+    }
+
+    .wpinvoice-slider-input-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+
+        input[type="number"] {
+            width: 48px;
+            padding: 4px 6px;
+            border: 1px solid $border-color;
+            border-radius: 3px;
+            font-size: 12px;
+            text-align: center;
+            background: var(--bg-primary);
+            color: var(--text-muted);
+
+            &:focus {
+                outline: none;
+                border-color: $primary-color;
+            }
+
+            &::-webkit-outer-spin-button,
+            &::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            -moz-appearance: textfield;
+        }
+
+        .wpinvoice-slider-unit {
+            font-size: 11px;
+            color: $text-muted;
+            min-width: 14px;
+        }
+    }
+}
+
+// Column widths control
+.wpinvoice-column-widths-control {
+    .wpinvoice-column-widths-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .wpinvoice-column-width-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .column-label {
+            min-width: 40px;
+            font-size: 11px;
+            color: $text-muted;
+            flex-shrink: 0;
+        }        
+
+        // Legacy styles (for backwards compatibility)
+        > input[type="range"] {
+            flex: 1;
+            accent-color: $primary-color;
+            height: 4px;
+        }
+
+        .width-value {
+            min-width: 40px;
+            text-align: right;
+            font-size: 12px;
+            color: $text-color;
+        }
+    }
+
+    .wpinvoice-column-presets {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid $border-color;
+
+        .preset-label {
+            font-size: 10px;
+            color: $text-muted;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+
+            button {
+                padding: 5px 10px;
+                background: $hover-color;
+                border: 1px solid $border-color;
+                border-radius: 3px;
+                color: $text-muted;
+                font-size: 11px;
+                cursor: pointer;
+
+                &:hover {
+                    color: $text-color;
+                    border-color: $text-muted;
+                }
+            }
+        }
+    }
+}
+
+// Drop error notification
+.wpinvoice-drop-error {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    background: #ff4444;
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 100001;
+    animation: wpinvoice-slide-up 0.3s ease-out, wpinvoice-fade-out 0.3s ease-in 2.7s;
+
+    &::before {
+        content: '\f534'; // dashicons-warning
+        font-family: 'dashicons';
+        margin-right: 8px;
+    }
+}
+
+@keyframes wpinvoice-slide-up {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@keyframes wpinvoice-fade-out {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+// Date picker control
+.wpinvoice-date-picker-control {
+    .wpinvoice-date-picker-wrapper {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        input[type="date"] {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid $border-color;
+            border-radius: 4px;
+            background: $hover-color;
+            color: $text-color;
+            font-size: 13px;
+
+            &:focus {
+                border-color: $primary-color;
+                outline: none;
+            }
+
+            &::-webkit-calendar-picker-indicator {
+                filter: invert(0.8);
+                cursor: pointer;
+            }
+        }
+
+        .wpinvoice-date-today-btn {
+            padding: 8px 12px;
+            background: $primary-color;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+
+            &:hover {
+                background: darken($primary-color, 10%);
+            }
+        }
+    }
+}
+
+// Spacing control
+.wpinvoice-spacing-control {
+    .wpinvoice-spacing-inputs {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        padding: 10px;
+        background: $hover-color;
+        border-radius: 4px;
+    }
+
+    .wpinvoice-spacing-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .wpinvoice-spacing-input {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+
+        .spacing-label {
+            font-size: 9px;
+            color: $text-muted;
+            text-transform: uppercase;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px 8px;
+            text-align: center;
+            background: $sidebar-bg;
+            border: 1px solid $border-color;
+            border-radius: 3px;
+            color: $text-color;
+            font-size: 12px;
+
+            &:focus {
+                border-color: $primary-color;
+                outline: none;
+            }
+        }
+    }
+}
+
+// Media control - global styles for image/logo upload
+.wpinvoice-media-control {
+    .wpinvoice-media-preview {
+        position: relative;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background: var(--input-bg);
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        // Show remove button on hover
+        &:hover .wpinvoice-media-remove {
+            opacity: 1;
+        }
+    }
+
+    .wpinvoice-media-remove {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        background: rgba(0, 0, 0, 0.7);
+        border: none;
+        border-radius: 4px;
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s ease, background 0.2s ease;
+
+        &:hover {
+            background: #dc3545;
+        }
+
+        .dashicons {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .wpinvoice-media-select {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        .dashicons {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+        }
+    }
+}
+
+// Document Settings Panel
+.wpinvoice-document-settings {
+    .wpinvoice-settings-section {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid $border-color;
+
+        &:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        h4 {
+            margin: 0 0 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: $text-color;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    .wpinvoice-margins-grid {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 15px;
+        background: $hover-color;
+        border-radius: 6px;
+
+        .margin-row {
+            display: flex;
+            gap: 15px;
+
+            &.margin-top,
+            &.margin-bottom {
+                .wpinvoice-property-control {
+                    input {
+                        width: 70px;
+                        text-align: center;
+                    }
+                }
+            }
+
+            &.margin-sides {
+                display: flex;
+                gap: 40px;
+
+                .wpinvoice-property-control {
+                    input {
+                        width: 70px;
+                        text-align: center;
+                    }
+                }
+            }
+        }
+
+        .wpinvoice-property-control {
+            margin-bottom: 0;
+
+            label {
+                font-size: 10px;
+                text-align: center;
+                display: block;
+            }
+        }
+    }
+
+    .wpinvoice-range-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: $primary-color;
+            height: 4px;
+        }
+
+        .range-value {
+            min-width: 45px;
+            text-align: right;
+            font-size: 12px;
+            color: $text-muted;
+        }
+    }
+
+    // Preview Order Section
+    .wpinvoice-settings-description {
+        font-size: 11px;
+        color: $text-muted;
+        margin: 0 0 12px;
+        line-height: 1.5;
+    }
+
+    .wpinvoice-preview-order-info {
+        margin-top: 12px;
+        padding: 12px;
+        background: $hover-color;
+        border-radius: 0px;
+        border-left: 3px solid $success-color;
+
+        .order-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        .order-info-label {
+            color: $text-muted;
+        }
+
+        .order-info-value {
+            color: $text-color;
+            font-weight: 500;
+        }
+    }
+
+    .wpinvoice-update-all-btn {
+        width: 100%;
+        margin-top: 12px;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        .dashicons {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+            line-height: 1;
+            &.is-loading {
+                animation: wpinvoice-spin 1s linear infinite;
+            }
+        }
+
+        &:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    }
+
+    .wpinvoice-no-orders-notice {
+        font-size: 11px;
+        color: $text-muted;
+        margin: 12px 0 0;
+        padding: 10px;
+        background: $hover-color;
+        border-radius: 4px;
+        text-align: center;
+    }
+}
+
+// Preview Order Section (standalone)
+.wpinvoice-preview-order-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid $border-color;
+
+    .wpinvoice-properties-element-type {
+        margin-bottom: 12px;
+    }
+
+    .wpinvoice-properties-controls {
+        padding: 0;
+    }
+
+    .wpinvoice-settings-description {
+        font-size: 11px;
+        color: $text-muted;
+        margin: 0 0 10px;
+        line-height: 1.4;
+    }
+
+    .wpinvoice-property-control {
+        margin-bottom: 0;
+
+        select {
+            width: 100%;
+            background-image: none !important;
+
+            &:disabled {
+                background-image: none !important;
+                background-color: $hover-color;
+                opacity: 0.7;
+                cursor: wait;
+            }
+        }
+    }
+
+    .wpinvoice-order-loading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 12px;
+        background: $hover-color;
+        border-radius: 6px;
+        font-size: 12px;
+        color: $text-muted;
+    }
+
+    .wpinvoice-spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid $border-color;
+        border-top-color: $primary-color;
+        border-radius: 50%;
+        animation: wpinvoice-spin 0.8s linear infinite;
+    }
+
+    .wpinvoice-preview-order-info {
+        margin-top: 12px;
+        padding: 12px;
+        background: $hover-color;
+        border-radius: 0px;
+        border-left: 3px solid $success-color;
+
+        .order-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        .order-info-label {
+            color: $text-muted;
+        }
+
+        .order-info-value {
+            color: $text-color;
+            font-weight: 500;
+        }
+    }
+
+    .wpinvoice-no-orders-notice {
+        font-size: 11px;
+        color: $text-muted;
+        margin: 10px 0 0;
+        padding: 10px;
+        background: $hover-color;
+        border-radius: 4px;
+        text-align: center;
+    }
+}
+
+@keyframes wpinvoice-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Preview Modal - Real Order Indicator
+.wpinvoice-preview-note {
+    &.is-real-order {
+        background: rgba($success-color, 0.15);
+        color: lighten($success-color, 10%);
+        padding: 8px 12px;
+        border-radius: 4px;
+
+        .dashicons {
+            color: $success-color;
+        }
+
+        strong {
+            color: lighten($success-color, 15%);
+        }
+    }
+}
+
+// Collapsible Section Styles
+.wpinvoice-collapsible-section {
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    background: $panel-bg;
+    overflow: hidden;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    .wpinvoice-collapsible-header {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 12px 14px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s ease;
+
+        &:hover {
+            background: $hover-color;
+        }
+    }
+
+    .wpinvoice-collapsible-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        margin-right: 10px;
+        background: $hover-color;
+        border-radius: 4px;
+
+        .dashicons {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            color: $primary-color;
+        }
+    }
+
+    .wpinvoice-collapsible-title {
+        flex: 1;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 600;
+        color: $text-color;
+    }
+
+    .wpinvoice-collapsible-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .dashicons {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+            color: $text-muted;
+            transition: transform 0.2s ease;
+        }
+    }
+
+    .wpinvoice-collapsible-content {
+        padding: 0 14px 14px;
+        border-top: 1px solid $border-color;
+        background: rgba(0, 0, 0, 0.02);
+    }
+
+    &.is-open {
+        .wpinvoice-collapsible-header {
+            background: $hover-color;
+        }
+
+        .wpinvoice-collapsible-icon {
+            background: $primary-color;
+
+            .dashicons {
+                color: #ffffff;
+            }
+        }
+    }
+
+    // Nested styles for content
+    .wpinvoice-settings-description {
+        font-size: 11px;
+        color: $text-muted;
+        margin: 12px 0 10px;
+        line-height: 1.4;
+    }
+
+    .wpinvoice-property-control {
+        margin-top: 12px;
+
+        select {
+            width: 100%;
+            background-image: none !important;
+
+            &:disabled {
+                background-image: none !important;
+                background-color: $hover-color;
+                opacity: 0.7;
+                cursor: wait;
+            }
+        }
+    }
+
+    .wpinvoice-order-loading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 12px;
+        background: $hover-color;
+        border-radius: 6px;
+        font-size: 12px;
+        color: $text-muted;
+    }
+
+    .wpinvoice-spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid $border-color;
+        border-top-color: $primary-color;
+        border-radius: 50%;
+        animation: wpinvoice-spin 0.8s linear infinite;
+    }
+
+    .wpinvoice-preview-order-info {
+        margin-top: 12px;
+        padding: 12px;
+        background: $hover-color;
+        border-radius: 0px;
+        border-left: 3px solid $success-color;
+
+        .order-info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        .order-info-label {
+            color: $text-muted;
+        }
+
+        .order-info-value {
+            color: $text-color;
+            font-weight: 500;
+        }
+    }
+
+    .wpinvoice-no-orders-notice {
+        font-size: 11px;
+        color: $text-muted;
+        margin: 10px 0 0;
+        padding: 10px;
+        background: $hover-color;
+        border-radius: 4px;
+        text-align: center;
+    }
+
+    .wpinvoice-settings-section {
+        margin-top: 12px;
+
+        &:first-child {
+            margin-top: 12px;
+        }
+
+        h4 {
+            margin: 0 0 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: $text-muted;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+    }
+}
+
+// Watermark Styles
+.wpinvoice-canvas {
+    position: relative;
+
+    .wpinvoice-canvas-watermark {
+        position: absolute;
+        pointer-events: none;
+        z-index: 0;
+
+        img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+    }
+
+    // Ensure sections are above watermark
+    .wpinvoice-canvas-section {
+        position: relative;
+        z-index: 1;
+        border-top:1px dashed var(--border-color);
+    }
+}
+
+.wpinvoice-preview-paper {
+    .wpinvoice-preview-watermark {
+        position: absolute;
+        pointer-events: none;
+        z-index: 0;
+
+        img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+    }
+
+    // Ensure sections are above watermark
+    .wpinvoice-preview-section {
+        position: relative;
+        z-index: 1;
+    }
+}
+
+// Watermark Position Controls
+.wpinvoice-watermark-position {
+    margin-top: 12px;
+
+    > label {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 11px;
+        font-weight: 500;
+        color: $text-color;
+    }
+
+    .wpinvoice-position-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+
+        .position-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            .position-label {
+                flex: 0 0 70px;
+                font-size: 11px;
+                color: $text-muted;
+            }
+
+            input[type="range"] {
+                flex: 1;
+                accent-color: $primary-color;
+                height: 4px;
+            }
+
+            .position-value {
+                flex: 0 0 35px;
+                text-align: right;
+                font-size: 11px;
+                color: $text-muted;
+            }
+        }
+    }
+
+    .wpinvoice-position-presets {
+        display: flex;
+        gap: 6px;
+
+        button {
+            flex: 1;
+            padding: 6px 8px;
+            font-size: 10px;
+            background: $hover-color;
+            border: 1px solid $border-color;
+            border-radius: 4px;
+            color: $text-color;
+            cursor: pointer;
+            transition: all 0.15s ease;
+
+            &:hover {
+                background: $border-color;
+                border-color: $primary-color;
+            }
+        }
+    }
+}
+
+// ============================================
+// Variable Placeholders
+// ============================================
+
+// Variable highlighting in canvas and preview
+.wpinvoice-variable-highlight {
+    background-color: rgba($primary-color, 0.15);
+    border-radius: 3px;
+    padding: 1px 4px;
+    color: $primary-color;
+    font-family: monospace;
+    font-size: 0.95em;
+    /*white-space: nowrap;*/
+
+    &:hover {
+        background-color: rgba($primary-color, 0.25);
+    }
+}
+
+// When showing preview values - no special styling, inherit from parent
+.wpinvoice-variable-preview {
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+
+    &:hover {
+        background-color: transparent;
+    }
+}
+
+// Variable dropdown
+.wpinvoice-variable-dropdown {
+    position: absolute;
+    z-index: 1000;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    max-height: 320px;
+    overflow-y: auto;
+    width: 280px;
+    top: 100%;
+    right: 0;
+    margin-top: 4px;
+
+    .wpinvoice-variable-search {
+        padding: 8px;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        background: var(--panel-bg);
+
+        input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 13px;
+
+            &:focus {
+                outline: none;
+                border-color: $primary-color;
+            }
+
+            &::placeholder {
+                color: var(--text-muted);
+            }
+        }
+    }
+
+    .wpinvoice-variable-list {
+        padding: 4px 0;
+    }
+
+    .wpinvoice-variable-no-results {
+        padding: 12px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 13px;
+    }
+
+    .wpinvoice-variable-group {
+        margin-bottom: 4px;
+    }
+
+    .wpinvoice-variable-category {
+        padding: 8px 12px 4px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+    }
+
+    .wpinvoice-variable-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 12px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+
+        &:hover {
+            background: var(--hover-color);
+        }
+
+        .variable-key {
+            font-family: monospace;
+            font-size: 12px;
+            color: $primary-color;
+            flex-shrink: 0;
+        }
+
+        .variable-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+}
+
+// Property control header with label and button
+.wpinvoice-property-control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+
+    label {
+        margin-bottom: 0;
+    }
+
+    .wpinvoice-variable-insert-btn {
+        padding: 2px 6px;
+        background: transparent;
+        border: 1px solid var(--border-color);
+        border-radius: 3px;
+        color: $primary-color;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            background: rgba($primary-color, 0.1);
+            border-color: $primary-color;
+        }
+
+        .dashicons {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+        }
+    }
+}
+
+// Text control with variable dropdown
+.wpinvoice-text-with-variable-btn {
+    position: relative;
+
+    input,
+    textarea {
+        width: 100%;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 60px;
+    }
+}
+
+// ============================================
+// Searchable Font Select
+// ============================================
+.wpinvoice-font-select {
+    position: relative;
+    width: 100%;
+}
+
+.wpinvoice-font-select-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: var(--input-bg, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+    color: var(--text-color, #333);
+    transition: border-color 0.15s ease;
+
+    &:hover {
+        border-color: $primary-color;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: $primary-color;
+        box-shadow: 0 0 0 1px rgba($primary-color, 0.2);
+    }
+}
+
+.wpinvoice-font-select-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wpinvoice-font-select-arrow {
+    margin-left: 8px;
+    color: var(--text-muted, #999);
+    display: flex;
+    align-items: center;
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.wpinvoice-font-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: var(--panel-bg, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    margin-top: 2px;
+    max-height: 450px;
+    display: flex;
+    flex-direction: column;
+}
+
+.wpinvoice-font-select-search {
+    padding: 8px;
+    border-bottom: 1px solid var(--border-color, #ddd);
+    position: relative;
+
+    input {
+        width: 100%;
+        padding: 6px 30px 6px 10px;
+        border: 1px solid var(--border-color, #ddd);
+        border-radius: 4px;
+        font-size: 13px;
+
+        &:focus {
+            outline: none;
+            border-color: $primary-color;
+        }
+    }
+}
+
+.wpinvoice-font-select-clear {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 2px;
+    cursor: pointer;
+    color: var(--text-muted, #999);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+        color: var(--text-color, #333);
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.wpinvoice-font-select-options {
+    overflow-y: auto;
+    // Keep the wheel inside the list: reaching either end must not carry on
+    // scrolling the properties panel behind it.
+    overscroll-behavior: contain;
+    max-height: 260px;
+    padding: 4px 0;
+}
+
+.wpinvoice-font-select-group {
+    &:not(:last-child) {
+        border-bottom: 1px solid var(--border-color-light, #eee);
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+    }
+}
+
+.wpinvoice-font-select-group-label {
+    padding: 6px 12px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted, #999);
+}
+
+.wpinvoice-font-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+    color: var(--text-color, #333);
+    transition: background-color 0.1s ease;
+
+    &:hover {
+        background-color: rgba($primary-color, 0.08);
+    }
+
+    &.is-selected {
+        background-color: rgba($primary-color, 0.12);
+        color: $primary-color;
+    }
+
+    &.is-highlighted {
+        background-color: rgba($primary-color, 0.15);
+        outline: 2px solid rgba($primary-color, 0.4);
+        outline-offset: -2px;
+    }
+
+    &.is-highlighted.is-selected {
+        background-color: rgba($primary-color, 0.2);
+    }
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: $primary-color;
+    }
+}
+
+.wpinvoice-font-select-no-results {
+    padding: 16px 12px;
+    text-align: center;
+    color: var(--text-muted, #999);
+    font-size: 13px;
+}
+
+.wpinvoice-font-select-more-hint {
+    padding: 8px 12px;
+    text-align: center;
+    color: var(--text-muted, #999);
+    font-size: 11px;
+    font-style: italic;
+}
+
+.wpinvoice-font-select-hint {
+    display: flex;
+    flex-direction: column;;
+    align-items: start;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--panel-bg-alt, #f5f5f5);
+    border-top: 1px solid var(--border-color, #ddd);
+    font-size: 11px;
+    color: var(--text-muted, #999);
+
+    .dashicons {
+        font-size: 12px;
+        width: 12px;
+        height: 12px;
+    }
+    .wpinvoice-font-select-hint-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        .wpinvoice-font-select-hint-keyboard-arrows {
+            display:flex;
+            min-width:50px;
+            justify-content: center;
+            align-items: center;
+        }
+    }
+    .wpinvoice-font-select-enter-item, .wpinvoice-font-select-esc-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        .wpinvoice-font-select-hint-key {
+            display:flex;
+            min-width:38px;
+            justify-content: center;
+            align-items: center;
+        }
+    }
+}
+
+.wpinvoice-font-select-hint-key {
+    display: inline-block;
+    padding: 1px 5px;
+    background: var(--panel-bg, #fff);
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-color, #333);
+}
+
+// ============================================
+// Page Break Indicators
+// ============================================
+.wpinvoice-page-break-indicator {
+    border-top: 2px dashed #e74c3c;
+    position: relative;
+
+    .wpinvoice-page-break-label {
+        position: absolute;
+        right: 10px;
+        top: -12px;
+        background: #e74c3c;
+        color: white;
+        padding: 2px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        border-radius: 3px;
+        white-space: nowrap;
+    }
+}
+
+// ============================================
+// Preview Mode (clean view, no editor guides)
+// ============================================
+.wpinvoice-editor.is-preview-mode {
+
+    // Hide sidebars
+    .wpinvoice-editor-sidebar,
+    .wpinvoice-editor-properties {
+        display: none;
+    }
+
+    // Hide header
+    .wpinvoice-editor-header {
+        display: none;
+    }
+
+    // Hide section labels, placeholders, and element actions
+    .wpinvoice-section-label,
+    .wpinvoice-section-placeholder,
+    .wpinvoice-element-actions,
+    .wpinvoice-element-drag-handle,
+    .wpinvoice-element-type-label {
+        display: none !important;
+    }
+
+    // Hide column controls
+    .wpinvoice-columns-toolbar,
+    .wpinvoice-column-label,
+    .wpinvoice-column-empty,
+    .wpinvoice-column-element-actions,
+    .wpinvoice-column-element-drag-handle,
+    .wpinvoice-column-element-label {
+        display: none !important;
+    }
+
+    // Remove element outlines/borders
+    .wpinvoice-canvas-element {
+        border-color: transparent !important;
+        cursor: default !important;
+
+        &:hover {
+            border-color: transparent !important;
+        }
+    }
+
+    // Remove column element outlines
+    .wpinvoice-column-element {
+        border-color: transparent !important;
+        cursor: default !important;
+
+        &:hover,
+        &.is-selected {
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+    }
+
+    // Remove column editor outlines (user borders are on inner .wpinvoice-column-inner div)
+    .wpinvoice-column {
+        border-color: transparent !important;
+        outline: none !important;
+
+        &:hover,
+        &.is-selected,
+        &.is-over {
+            border-color: transparent !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+    }
+
+    // Remove section outlines
+    .wpinvoice-canvas-section {
+        border-color: transparent !important;
+        outline: none !important;
+
+        &.is-section-selected,
+        &.is-label-hovered,
+        &:hover {
+            outline: none !important;
+            border-color: transparent !important;
+        }
+    }
+
+    // Remove droppable slot indicators
+    .wpinvoice-section-slot.is-over::before,
+    .wpinvoice-column-slot.is-over::before {
+        display: none;
+    }
+}
+
+// Exit preview floating button
+.wpinvoice-exit-preview {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(30, 30, 30, 0.7);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s ease;
+    opacity: 0.6;
+
+    .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover {
+        opacity: 1;
+        background: rgba(30, 30, 30, 0.9);
+    }
+}
+
+// ============================================
+// Print Styles
+// ============================================
+@media print {
+    // Reset html/body margins
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    // Hide ALL WordPress admin content (the preview modal is a direct child of body via createPortal,
+    // so it's a sibling of #wpwrap, not a child — it remains visible and in flow).
+    #wpwrap {
+        display: none !important;
+    }
+
+    // Modal containers - use display:contents to remove from layout
+    // while keeping children in the document flow
+    .wpinvoice-preview-modal-overlay {
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    .wpinvoice-preview-modal {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    // Hide modal UI elements
+    .wpinvoice-preview-modal-header,
+    .wpinvoice-preview-modal-footer,
+    .wpinvoice-preview-toolbar,
+    .wpinvoice-preview-close {
+        display: none !important;
+    }
+
+    .wpinvoice-preview-modal-content {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        overflow: visible !important;
+    }
+
+    .wpinvoice-preview-zoom-container {
+        display: block !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: none !important;
+    }
+
+    // The invoice paper itself - use flexbox to push footer to bottom
+    .wpinvoice-preview-paper {
+        display: flex !important;
+        flex-direction: column !important;
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100vh !important; // At least one page height
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    // Hide page break indicators when printing
+    .wpinvoice-page-break-indicator {
+        display: none !important;
+    }
+
+    // Section styles for printing with flexbox
+    .wpinvoice-preview-header {
+        flex-shrink: 0 !important;
+        page-break-inside: avoid !important;
+        page-break-after: auto !important;
+    }
+
+    .wpinvoice-preview-content {
+        flex-grow: 1 !important;
+        page-break-inside: auto !important;
+    }
+
+    .wpinvoice-preview-footer {
+        flex-shrink: 0 !important;
+        margin-top: auto !important; // Push to bottom
+        page-break-inside: avoid !important;
+        page-break-before: auto !important;
+    }
+
+    // Products table pagination - repeat header on each page
+    .products-table,
+    .wpinvoice-table-element table,
+    table {
+        page-break-inside: auto !important;
+    }
+
+    // Collapse borders for pagination — but NOT the Columns container table, which
+    // must keep its inline `border-collapse: separate` so the element-level
+    // border-radius and the column gap render in print (it doesn't paginate like
+    // the products table).
+    .products-table,
+    .wpinvoice-table-element table,
+    table:not(.wpinvoice-columns-element) {
+        border-collapse: collapse !important;
+    }
+
+    .products-table thead,
+    .wpinvoice-table-element table thead,
+    table thead {
+        display: table-header-group !important; // Repeat header on each page
+    }
+
+    .products-table tbody,
+    .wpinvoice-table-element table tbody,
+    table tbody {
+        display: table-row-group !important;
+    }
+
+    .products-table tr,
+    .wpinvoice-table-element table tr,
+    table tr {
+        page-break-inside: avoid !important;
+        page-break-after: auto !important;
+    }
+
+    .products-table th,
+    .products-table td {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    // Note: @page size is injected dynamically via JS to support portrait/landscape
+}

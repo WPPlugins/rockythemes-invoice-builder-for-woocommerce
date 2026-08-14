@@ -1,0 +1,745 @@
+{
+  "wpinvoice_version": "1.6.9",
+  "export_date": "2026-07-01 17:56:31",
+  "template": {
+    "name": "Objekt",
+    "type": "invoice",
+    "orientation": "portrait",
+    "settings": {
+      "paddingTop": 10,
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingBottom": 10,
+      "defaultFontSize": 14,
+      "defaultLineHeight": 1.6,
+      "defaultFontFamily": "\"Sora\", sans-serif"
+    },
+    "elements": [
+      {
+        "element_type": "products_table",
+        "section": "content",
+        "sort_order": null,
+        "settings": {
+          "showImage": false,
+          "showSku": false,
+          "showSalePrice": false,
+          "regularPriceColor": "#999999",
+          "salePriceColor": "#e74c3c",
+          "headerFontSize": "",
+          "headerFontFamily": "",
+          "headerFontWeight": "",
+          "headerFontStyle": "",
+          "headerBackground": "#ffffff",
+          "headerColor": "",
+          "fontSize": "",
+          "lineHeight": 2,
+          "fontFamily": "",
+          "fontWeight": "",
+          "fontStyle": "",
+          "textTransform": "",
+          "letterSpacing": "",
+          "color": "",
+          "borderColor": "#eeeeee",
+          "alternateRowColor": "",
+          "margin": {
+            "top": 30,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          },
+          "headingBorderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 2,
+            "left": 0
+          },
+          "headingBorderStyle": "solid",
+          "headingBorderColor": "#1c1c1c",
+          "headingBorderRadius": 0,
+          "tableBorderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "tableBorderStyle": "solid",
+          "tableBorderColor": "",
+          "tableBorderRadius": 0
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "content",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 20,
+          "columnWidths": [
+            53,
+            47
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderStyle": "solid",
+          "borderColor": "",
+          "borderRadius": 0,
+          "columns": [
+            [],
+            [
+              {
+                "id": "element-1782928458135-29880b8b8",
+                "element_type": "subtotal",
+                "settings": {
+                  "label": "Subtotal:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782928543038-78ghex8gm",
+                "element_type": "fees",
+                "settings": {
+                  "label": "Fees:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782928462668-9yyr0ffac",
+                "element_type": "shipping",
+                "settings": {
+                  "label": "Shipping:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782928475818-vxf60bnmv",
+                "element_type": "total",
+                "settings": {
+                  "label": "Total:",
+                  "alignment": "justify-full",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": 12,
+                  "lineHeight": 2,
+                  "fontFamily": "",
+                  "fontWeight": "normal",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "",
+                  "valueFontSize": 22,
+                  "valueFontWeight": "bold",
+                  "valueColor": "",
+                  "backgroundColor": "#ffffff",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  },
+                  "borderWidth": {
+                    "top": 1,
+                    "right": 1,
+                    "bottom": 1,
+                    "left": 1
+                  },
+                  "borderStyle": "solid",
+                  "borderColor": "",
+                  "borderRadius": 0
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 20,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "footer",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 20,
+          "columnWidths": [
+            50,
+            50
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          },
+          "borderStyle": "solid",
+          "borderColor": "",
+          "borderRadius": 0,
+          "columns": [
+            [
+              {
+                "id": "element_1782927200779_nlu3i34tb",
+                "element_type": "invoice_heading",
+                "settings": {
+                  "text": "Payment",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "#8a8a8a",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782927221387-rbtmpe4ht",
+                "element_type": "payment_method",
+                "settings": {
+                  "label": "",
+                  "alignment": "left",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "id": "element-1782927322193-m1fgqiu2f",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "Where form, meets function.",
+                  "alignment": "right",
+                  "fontSize": 16,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "bold",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "#333333",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 5,
+                    "left": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "header",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 0,
+          "columnWidths": [
+            50,
+            50
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 1,
+            "right": 1,
+            "bottom": 1,
+            "left": 1
+          },
+          "borderStyle": "solid",
+          "borderColor": "#1c1c1c",
+          "borderRadius": 0,
+          "columns": [
+            [
+              {
+                "id": "element-1782926645638-54f2o75v7",
+                "element_type": "image",
+                "settings": {
+                  "imageUrl": "images/objekt-logo.jpg",
+                  "alignment": "left",
+                  "maxWidth": 300,
+                  "margin": {
+                    "top": 10,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 20
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "id": "element-1782926782324-8il4jz6fz",
+                "element_type": "invoice_heading",
+                "settings": {
+                  "text": "INVOICE",
+                  "alignment": "left",
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": 1,
+                  "color": "#8a8a8a",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782926872309-gq2azez0y",
+                "element_type": "custom_text",
+                "settings": {
+                  "text": "{order_id}",
+                  "alignment": "left",
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "backgroundColor": "",
+                  "padding": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  },
+                  "width": "100%",
+                  "margin": {
+                    "top": 5,
+                    "right": 0,
+                    "bottom": 0,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782926892890-kygbzl9si",
+                "element_type": "issue_date",
+                "settings": {
+                  "label": "",
+                  "alignment": "left",
+                  "innerAlignment": "right",
+                  "valueWidth": 100,
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "dateFormat": "MMMM DD, YYYY",
+                  "previewDate": "2026-07-01",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 3,
+                    "left": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 20,
+                "right": 20,
+                "bottom": 20,
+                "left": 20
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 1,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "#1c1c1c",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 20,
+                "right": 20,
+                "bottom": 20,
+                "left": 20
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "#1c1c1c",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      },
+      {
+        "element_type": "columns",
+        "section": "header",
+        "sort_order": null,
+        "settings": {
+          "columnCount": 2,
+          "columnGap": 0,
+          "columnWidths": [
+            50,
+            50
+          ],
+          "backgroundColor": "",
+          "borderWidth": {
+            "top": 0,
+            "right": 1,
+            "bottom": 1,
+            "left": 1
+          },
+          "borderStyle": "solid",
+          "borderColor": "#1c1c1c",
+          "borderRadius": 0,
+          "columns": [
+            [
+              {
+                "id": "element_1782926968149_8bm1wcblw",
+                "element_type": "invoice_heading",
+                "settings": {
+                  "text": "Billed to\n",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "#8a8a8a",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782926990195-yr8w8bsdo",
+                "element_type": "customer_details",
+                "settings": {
+                  "label": "Bill To:",
+                  "showLabel": false,
+                  "showName": true,
+                  "showAddress": true,
+                  "showCity": true,
+                  "showCountry": true,
+                  "alignment": "left",
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              }
+            ],
+            [
+              {
+                "id": "element_1782927019803_g0tt7y08q",
+                "element_type": "invoice_heading",
+                "settings": {
+                  "text": "Billed to\n",
+                  "alignment": "left",
+                  "fontSize": 12,
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "uppercase",
+                  "letterSpacing": 1,
+                  "color": "#8a8a8a",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 10,
+                    "left": 0
+                  }
+                }
+              },
+              {
+                "id": "element-1782927026551-7b06hwamh",
+                "element_type": "customer_shipping",
+                "settings": {
+                  "label": "Ship To:",
+                  "showLabel": false,
+                  "showName": true,
+                  "showAddress": true,
+                  "showCity": true,
+                  "showCountry": true,
+                  "alignment": "left",
+                  "fontSize": "",
+                  "lineHeight": "",
+                  "fontFamily": "",
+                  "fontWeight": "",
+                  "fontStyle": "",
+                  "textTransform": "",
+                  "letterSpacing": "",
+                  "color": "",
+                  "margin": {
+                    "top": 0,
+                    "right": 0,
+                    "bottom": 32,
+                    "left": 0
+                  }
+                }
+              }
+            ]
+          ],
+          "columnSettings": [
+            {
+              "padding": {
+                "top": 20,
+                "right": 20,
+                "bottom": 20,
+                "left": 30
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 1,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "#1c1c1c",
+              "borderRadius": 0
+            },
+            {
+              "padding": {
+                "top": 20,
+                "right": 20,
+                "bottom": 20,
+                "left": 20
+              },
+              "backgroundColor": "",
+              "backgroundImage": "",
+              "backgroundPosition": "center center",
+              "borderWidth": {
+                "top": 0,
+                "right": 0,
+                "bottom": 0,
+                "left": 0
+              },
+              "borderColor": "#1c1c1c",
+              "borderRadius": 0
+            }
+          ],
+          "margin": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      }
+    ]
+  }
+}

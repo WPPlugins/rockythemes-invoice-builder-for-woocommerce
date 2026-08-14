@@ -1,0 +1,2204 @@
+{
+  "version": "1.0",
+  "elements": {
+    "logo": {
+      "label": "Logo",
+      "icon": "dashicons-format-image",
+      "category": "header",
+      "renderer": "Image",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "properties": {
+        "imageUrl": {
+          "type": "string",
+          "default": ""
+        },
+        "imageLink": {
+          "type": "string",
+          "default": ""
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "maxWidth": {
+          "type": "number",
+          "default": 200
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "text_logo": {
+      "label": "Text Logo",
+      "icon": "dashicons-editor-textcolor",
+      "category": "header",
+      "hidden": true,
+      "renderer": "Text",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "supportsVariables": true,
+      "properties": {
+        "text": {
+          "type": "string",
+          "default": "Company Name"
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      }
+    },
+    "invoice_heading": {
+      "label": "Invoice Heading",
+      "icon": "dashicons-heading",
+      "category": "invoice",
+      "renderer": "Text",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "supportsVariables": true,
+      "isHeading": true,
+      "typeOverrides": {
+        "receipt": {
+          "label": "Receipt Heading",
+          "defaults": {
+            "text": "RECEIPT"
+          }
+        }
+      },
+      "properties": {
+        "text": {
+          "type": "string",
+          "default": "INVOICE"
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 28
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultHeadingColor",
+          "fallbackInherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      }
+    },
+    "company_details": {
+      "label": "Company Details",
+      "icon": "dashicons-building",
+      "category": "header",
+      "renderer": "CompanyDetails",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "company",
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "",
+          "supportsVariables": true
+        },
+        "showCompanyName": {
+          "type": "boolean",
+          "default": true
+        },
+        "showAddress": {
+          "type": "boolean",
+          "default": true
+        },
+        "showPhone": {
+          "type": "boolean",
+          "default": true
+        },
+        "showEmail": {
+          "type": "boolean",
+          "default": true
+        },
+        "showWebsite": {
+          "type": "boolean",
+          "default": false
+        },
+        "showTaxId": {
+          "type": "boolean",
+          "default": false
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 12
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor",
+          "defaultFallback": "#666666"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "customer_details": {
+      "label": "Customer Billing",
+      "icon": "dashicons-admin-users",
+      "category": "customer",
+      "renderer": "CustomerDetails",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.customer",
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Bill To:",
+          "supportsVariables": true
+        },
+        "showLabel": {
+          "type": "boolean",
+          "default": true
+        },
+        "showName": {
+          "type": "boolean",
+          "default": true
+        },
+        "showAddress": {
+          "type": "boolean",
+          "default": true
+        },
+        "showCity": {
+          "type": "boolean",
+          "default": true
+        },
+        "showCountry": {
+          "type": "boolean",
+          "default": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 12
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "customer_shipping": {
+      "label": "Customer Shipping",
+      "icon": "dashicons-location",
+      "category": "customer",
+      "renderer": "CustomerDetails",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.shipping_address",
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Ship To:",
+          "supportsVariables": true
+        },
+        "showLabel": {
+          "type": "boolean",
+          "default": true
+        },
+        "showName": {
+          "type": "boolean",
+          "default": true
+        },
+        "showAddress": {
+          "type": "boolean",
+          "default": true
+        },
+        "showCity": {
+          "type": "boolean",
+          "default": true
+        },
+        "showCountry": {
+          "type": "boolean",
+          "default": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 12
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "invoice_number": {
+      "label": "Invoice Number",
+      "icon": "dashicons-editor-ol",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.invoice_number",
+      "typeOverrides": {
+        "receipt": {
+          "label": "Receipt Number",
+          "defaults": {
+            "label": "Receipt #:"
+          }
+        }
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Invoice #:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "bold": true
+      }
+    },
+    "issue_date": {
+      "label": "Issue Date",
+      "icon": "dashicons-calendar-alt",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.date_created",
+      "typeOverrides": {},
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Date:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "dateFormat": {
+          "type": "string",
+          "default": "MM/DD/YYYY",
+          "options": [
+            "MM/DD/YYYY",
+            "DD/MM/YYYY",
+            "YYYY-MM-DD",
+            "DD-MM-YYYY",
+            "MMM DD, YYYY",
+            "DD MMM YYYY",
+            "MMMM DD, YYYY"
+          ]
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "date"
+      }
+    },
+    "due_date": {
+      "label": "Due Date",
+      "icon": "dashicons-calendar",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.date_due",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Due Date:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "dateFormat": {
+          "type": "string",
+          "default": "MM/DD/YYYY",
+          "options": [
+            "MM/DD/YYYY",
+            "DD/MM/YYYY",
+            "YYYY-MM-DD",
+            "DD-MM-YYYY",
+            "MMM DD, YYYY",
+            "DD MMM YYYY",
+            "MMMM DD, YYYY"
+          ]
+        },
+        "daysAfterIssue": {
+          "type": "number",
+          "default": 30
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "date"
+      }
+    },
+    "payment_method": {
+      "label": "Payment Method",
+      "icon": "dashicons-money-alt",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.payment_method",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Payment Method:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      }
+    },
+    "payment_date": {
+      "label": "Payment Date",
+      "icon": "dashicons-calendar-alt",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.date_paid",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Payment Date:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "dateFormat": {
+          "type": "string",
+          "default": "MM/DD/YYYY",
+          "options": [
+            "MM/DD/YYYY",
+            "DD/MM/YYYY",
+            "YYYY-MM-DD",
+            "DD-MM-YYYY",
+            "MMM DD, YYYY",
+            "DD MMM YYYY",
+            "MMMM DD, YYYY"
+          ]
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "date"
+      }
+    },
+    "transaction_id": {
+      "label": "Transaction ID",
+      "icon": "dashicons-randomize",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.transaction_id",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Transaction ID:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      }
+    },
+    "shipping_method": {
+      "label": "Shipping Method",
+      "icon": "dashicons-car",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.shipping_method",
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Shipping Method:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      }
+    },
+    "tracking_number": {
+      "label": "Tracking Number",
+      "icon": "dashicons-location-alt",
+      "category": "invoice",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.tracking_number",
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Tracking #:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      }
+    },
+    "products_table": {
+      "label": "Products Table",
+      "icon": "dashicons-editor-table",
+      "category": "products",
+      "renderer": "ProductsTable",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.items",
+      "typeOverrides": {},
+      "properties": {
+        "hidePrices": {
+          "type": "boolean",
+          "default": false
+        },
+        "showSku": {
+          "type": "boolean",
+          "default": false
+        },
+        "headerFontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "headerFontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "headerFontWeight": {
+          "type": "string",
+          "default": "bold"
+        },
+        "headerFontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "headerBackground": {
+          "type": "color",
+          "default": "#f0f0f0"
+        },
+        "headerColor": {
+          "type": "color",
+          "inherits": "defaultHeadingColor",
+          "fallbackInherits": "defaultColor"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 12
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "borderColor": {
+          "type": "color",
+          "default": "#eeeeee"
+        },
+        "alternateRowColor": {
+          "type": "color",
+          "default": ""
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 10,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "subtotal": {
+      "label": "Subtotal",
+      "icon": "dashicons-money-alt",
+      "category": "products",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.subtotal",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Subtotal:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "currency",
+        "bold": true
+      }
+    },
+    "tax": {
+      "label": "Tax",
+      "icon": "dashicons-calculator",
+      "category": "products",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.tax",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Tax:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "currency"
+      }
+    },
+    "discount": {
+      "label": "Discount",
+      "icon": "dashicons-tag",
+      "category": "products",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.discount",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Discount:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "currency",
+        "prefix": "-"
+      }
+    },
+    "shipping": {
+      "label": "Shipping",
+      "icon": "dashicons-car",
+      "category": "products",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.shipping",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Shipping:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "currency",
+        "freeText": "Free"
+      }
+    },
+    "fees": {
+      "label": "Fees",
+      "icon": "dashicons-money-alt",
+      "category": "products",
+      "renderer": "LabelValue",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.fees",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Fees:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "currency"
+      }
+    },
+    "total": {
+      "label": "Total",
+      "icon": "dashicons-money",
+      "category": "products",
+      "renderer": "Total",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "dataSource": "order.total",
+      "documentTypes": {
+        "invoice": true,
+        "receipt": true
+      },
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Total:",
+          "supportsVariables": true
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "right",
+          "options": [
+            "left",
+            "center",
+            "right",
+            "justify"
+          ]
+        },
+        "innerAlignment": {
+          "type": "string",
+          "default": "right",
+          "showWhen": "alignment=justify",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        "valueWidth": {
+          "type": "number",
+          "default": 100,
+          "showWhen": "alignment=justify"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 18
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "default": "bold"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor",
+          "defaultFallback": "#000000"
+        },
+        "backgroundColor": {
+          "type": "color",
+          "default": "#f0f0f0"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 5,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      },
+      "valueFormatting": {
+        "type": "currency"
+      }
+    },
+    "thank_you": {
+      "label": "Thank You Message",
+      "icon": "dashicons-heart",
+      "category": "footer",
+      "renderer": "Text",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "supportsVariables": true,
+      "properties": {
+        "text": {
+          "type": "string",
+          "default": "Thank you for your business!"
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "center"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 10,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "terms": {
+      "label": "Terms & Conditions",
+      "icon": "dashicons-clipboard",
+      "category": "footer",
+      "renderer": "Text",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "supportsVariables": true,
+      "properties": {
+        "text": {
+          "type": "string",
+          "default": "Terms and conditions apply."
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize",
+          "defaultFallback": 10
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor",
+          "defaultFallback": "#999999"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 10,
+            "right": 0,
+            "bottom": 0,
+            "left": 0
+          }
+        }
+      }
+    },
+    "columns": {
+      "label": "Columns",
+      "icon": "dashicons-columns",
+      "category": "common",
+      "renderer": "Columns",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "isContainer": true,
+      "properties": {
+        "width": {
+          "type": "string",
+          "default": "100%"
+        },
+        "blockAlign": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "columnCount": {
+          "type": "number",
+          "default": 2,
+          "min": 2,
+          "max": 3
+        },
+        "columnGap": {
+          "type": "number",
+          "default": 20
+        },
+        "columnWidths": {
+          "type": "array",
+          "default": [
+            50,
+            50
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "default": [
+            [],
+            []
+          ]
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 0,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "divider": {
+      "label": "Divider",
+      "icon": "dashicons-minus",
+      "category": "common",
+      "renderer": "Divider",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "properties": {
+        "dividerStyle": {
+          "type": "string",
+          "default": "solid",
+          "options": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
+        "color": {
+          "type": "color",
+          "default": "#dddddd"
+        },
+        "thickness": {
+          "type": "number",
+          "default": 1
+        },
+        "width": {
+          "type": "string",
+          "default": "100%"
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "center"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 10,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    },
+    "custom_text": {
+      "label": "Custom Text",
+      "icon": "dashicons-editor-textcolor",
+      "category": "common",
+      "renderer": "Text",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "supportsVariables": true,
+      "properties": {
+        "text": {
+          "type": "string",
+          "default": "Custom text here"
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "left"
+        },
+        "fontSize": {
+          "type": "number",
+          "inherits": "defaultFontSize"
+        },
+        "lineHeight": {
+          "type": "string",
+          "inherits": "defaultLineHeight"
+        },
+        "fontFamily": {
+          "type": "string",
+          "inherits": "defaultFontFamily"
+        },
+        "fontWeight": {
+          "type": "string",
+          "inherits": "defaultFontWeight"
+        },
+        "fontStyle": {
+          "type": "string",
+          "inherits": "defaultFontStyle"
+        },
+        "textTransform": {
+          "type": "string"
+        },
+        "letterSpacing": {
+          "type": "string"
+        },
+        "color": {
+          "type": "color",
+          "inherits": "defaultColor"
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 5,
+            "right": 0,
+            "bottom": 5,
+            "left": 0
+          }
+        }
+      }
+    },
+    "image": {
+      "label": "Image",
+      "icon": "dashicons-format-image",
+      "category": "common",
+      "renderer": "Image",
+      "allowedSections": [
+        "header",
+        "content",
+        "footer"
+      ],
+      "properties": {
+        "imageUrl": {
+          "type": "string",
+          "default": ""
+        },
+        "alignment": {
+          "type": "alignment",
+          "default": "center"
+        },
+        "maxWidth": {
+          "type": "number",
+          "default": 300
+        },
+        "margin": {
+          "type": "margin",
+          "default": {
+            "top": 10,
+            "right": 0,
+            "bottom": 10,
+            "left": 0
+          }
+        }
+      }
+    }
+  },
+  "renderers": {
+    "Text": {
+      "description": "Simple text block with optional variable support",
+      "layout": "block",
+      "supportsVariables": true
+    },
+    "LabelValue": {
+      "description": "Label and value pair with justify alignment support",
+      "layout": "table",
+      "supportsJustify": true,
+      "supportsVariables": true
+    },
+    "Total": {
+      "description": "Total element with background color",
+      "layout": "table",
+      "supportsJustify": true,
+      "supportsVariables": true,
+      "hasBackground": true
+    },
+    "CompanyDetails": {
+      "description": "Company details with toggle fields",
+      "layout": "block"
+    },
+    "CustomerDetails": {
+      "description": "Customer billing/shipping details",
+      "layout": "block",
+      "supportsVariables": true
+    },
+    "ProductsTable": {
+      "description": "Order items table with header and body styling",
+      "layout": "table"
+    },
+    "Image": {
+      "description": "Image or logo with optional link",
+      "layout": "block"
+    },
+    "Divider": {
+      "description": "Horizontal line separator",
+      "layout": "block"
+    },
+    "Columns": {
+      "description": "Multi-column container layout",
+      "layout": "table",
+      "isContainer": true
+    }
+  },
+  "categories": {
+    "common": {
+      "label": "Common",
+      "order": 1
+    },
+    "header": {
+      "label": "Header",
+      "order": 2
+    },
+    "customer": {
+      "label": "Customer",
+      "order": 3
+    },
+    "invoice": {
+      "label": "Invoice",
+      "order": 4,
+      "typeOverrides": {}
+    },
+    "products": {
+      "label": "Products",
+      "order": 5
+    },
+    "footer": {
+      "label": "Footer",
+      "order": 6
+    }
+  },
+  "defaults": {
+    "fontFamily": "Arial, sans-serif",
+    "fontSize": 12,
+    "fontWeight": "normal",
+    "fontStyle": "normal",
+    "color": "#333333",
+    "lineHeight": "1.4"
+  }
+}
