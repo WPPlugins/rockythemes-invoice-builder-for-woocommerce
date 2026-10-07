@@ -1,8 +1,5 @@
 /**
- * Preview Modal component.
- *
- * Shows a preview of the invoice template with sample data.
- * This preview is designed to match the PDF output exactly.
+ * Template preview modal.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -31,7 +28,7 @@ const ZOOM_LEVELS = [ 50, 75, 100, 125, 150 ];
  * @return {JSX.Element|null} PreviewModal component.
  */
 export default function PreviewModal( { isOpen, onClose, templateData, elementsData, orderData: orderDataProp } ) {
-	// Use Redux if available (in editor), props if passed (for standalone preview)
+	// Props take precedence over the store, for use outside the editor.
 	const reduxState = useSelector( ( state ) => state?.template ) || {};
 	const template = templateData || reduxState.template;
 	const elements = elementsData || reduxState.elements;
@@ -40,10 +37,8 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 	const modalRef = useRef( null );
 	const printRef = useRef( null );
 
-	// Zoom state
 	const [ zoomLevel, setZoomLevel ] = useState( 100 );
 
-	// Use previewOrder if available, otherwise fall back to SAMPLE_ORDER
 	const orderData = useMemo( () => {
 		if ( previewOrder ) {
 			return previewOrder;
@@ -51,13 +46,10 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 		return SAMPLE_ORDER;
 	}, [ previewOrder ] );
 
-	// Check if using real order data
 	const isRealOrder = !! previewOrder;
 
-	// Document settings for rendering
 	const documentSettings = template?.settings || {};
 
-	// Load image dimensions for each section's background
 	const headerBgUrl = documentSettings.headerBackgroundImage || '';
 	const contentBgUrl = documentSettings.contentBackgroundImage || '';
 	const footerBgUrl = documentSettings.footerBackgroundImage || '';
@@ -87,20 +79,16 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 	};
 
 	/**
-	 * Handle print.
-	 * Injects dynamic @page styles for correct orientation and margins.
+	 * Print with an @page rule matching the template orientation.
 	 */
 	const handlePrint = () => {
-		// Get orientation from template
 		const orientation = template?.orientation === 'landscape' ? 'landscape' : 'portrait';
 
-		// Get padding from document settings (in mm) - use as page margins
 		const paddingTop = documentSettings.paddingTop ?? 20;
 		const paddingRight = documentSettings.paddingRight ?? 20;
 		const paddingBottom = documentSettings.paddingBottom ?? 20;
 		const paddingLeft = documentSettings.paddingLeft ?? 20;
 
-		// Create dynamic print styles
 		const printStyleId = 'wpinvoice-print-styles';
 		let printStyle = document.getElementById( printStyleId );
 
@@ -110,8 +98,7 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 			document.head.appendChild( printStyle );
 		}
 
-		// Set @page with zero margins so the paper's own padding and background
-		// cover the full physical page (browser can't color @page margin area).
+		// Zero @page margins: the browser cannot paint the margin area, so the paper covers the page.
 		printStyle.textContent = `
 			@page {
 				size: A4 ${ orientation };
@@ -119,11 +106,9 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 			}
 		`;
 
-		// Trigger print
 		window.print();
 	};
 
-	// Close on Escape key
 	useEffect( () => {
 		const handleKeyDown = ( e ) => {
 			if ( e.key === 'Escape' && isOpen ) {
@@ -134,7 +119,6 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 		return () => document.removeEventListener( 'keydown', handleKeyDown );
 	}, [ isOpen, onClose ] );
 
-	// Close on click outside
 	const handleBackdropClick = ( e ) => {
 		if ( e.target === e.currentTarget ) {
 			onClose();
@@ -145,14 +129,13 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 		return null;
 	}
 
-	// Prepare background dimensions for InvoicePaper.
 	const sectionBgDimensions = {
 		header: headerBgDimensions,
 		content: contentBgDimensions,
 		footer: footerBgDimensions,
 	};
 
-	// Use portal to render outside editor DOM hierarchy (fixes print not working)
+	// Rendered in a portal, outside the editor DOM, so printing works.
 	return createPortal(
 		<div className="wpinvoice-preview-modal-overlay" onClick={ handleBackdropClick }>
 			<div className="wpinvoice-preview-modal" ref={ modalRef }>

@@ -1,8 +1,6 @@
 <?php
 /**
- * Renderer Factory class.
- *
- * Creates renderer instances based on element type.
+ * Element renderer factory.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -26,9 +24,7 @@ use RockyThemes\WPInvoicePro\Elements\Renderers\DividerRenderer;
 use RockyThemes\WPInvoicePro\Elements\Renderers\ColumnsRenderer;
 
 /**
- * Class RendererFactory
- *
- * Factory for creating element renderer instances.
+ * Creates renderer instances by element type.
  */
 class RendererFactory {
 
@@ -106,17 +102,14 @@ class RendererFactory {
 		$element_type = $element['element_type'];
 		$settings     = $element['settings'] ?? array();
 
-		// Get renderer name from schema.
 		$renderer_name = SchemaLoader::get_element_renderer( $element_type );
 
 		if ( ! isset( self::$renderer_map[ $renderer_name ] ) ) {
-			// Fallback to TextRenderer.
 			$renderer_name = 'Text';
 		}
 
 		$renderer_class = self::$renderer_map[ $renderer_name ];
 
-		// Create renderer instance with mode.
 		$renderer = new $renderer_class(
 			$element_type,
 			$settings,

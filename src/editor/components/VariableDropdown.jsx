@@ -1,7 +1,5 @@
 /**
- * Variable Dropdown Component.
- *
- * Displays a dropdown list of available variables grouped by category.
+ * Dropdown of available variables, grouped by category.
  *
  * @package WPInvoicePro
  */
@@ -23,14 +21,12 @@ export default function VariableDropdown( { onSelect, onClose } ) {
     const dropdownRef = useRef( null );
     const searchRef = useRef( null );
 
-    // Focus search input on mount.
     useEffect( () => {
         if ( searchRef.current ) {
             searchRef.current.focus();
         }
     }, [] );
 
-    // Close on click outside.
     useEffect( () => {
         function handleClickOutside( event ) {
             if ( dropdownRef.current && ! dropdownRef.current.contains( event.target ) ) {
@@ -44,7 +40,6 @@ export default function VariableDropdown( { onSelect, onClose } ) {
         };
     }, [ onClose ] );
 
-    // Close on Escape key.
     useEffect( () => {
         function handleKeyDown( event ) {
             if ( event.key === 'Escape' ) {
@@ -88,7 +83,6 @@ export default function VariableDropdown( { onSelect, onClose } ) {
         );
     }
 
-    // Check if there are any results.
     const hasResults = Object.keys( variables ).some( ( category ) => {
         const filtered = filterVariables( variables[ category ].variables, search );
         return filtered.length > 0;

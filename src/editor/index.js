@@ -1,7 +1,5 @@
 /**
- * Invoice Builder - Visual Template Editor
- *
- * Main entry point for the React-based template editor.
+ * Entry point of the visual template editor.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -23,7 +21,6 @@ document.addEventListener( 'DOMContentLoaded', () => {
         return;
     }
 
-    // Get template ID from localized data.
     const templateId = window.wpinvoiceProEditor?.templateId || 0;
 
     if ( ! templateId ) {
@@ -38,7 +35,6 @@ document.addEventListener( 'DOMContentLoaded', () => {
         return;
     }
 
-    // Create React root and render app.
     const root = createRoot( container );
     root.render(
         <Provider store={ store }>

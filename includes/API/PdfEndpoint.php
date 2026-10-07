@@ -16,42 +16,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class PdfEndpoint
- *
- * Hosts the /pdf/{order_id} and /pdf/preview REST callbacks and the
- * permission check that lets both admins and the order's own customer
- * through. Extracted from RestController.
+ * REST callbacks for order and preview PDFs, with their permission checks.
  */
 class PdfEndpoint {
 
     /**
-     * Permission callback — admins with manage_woocommerce AND customers
-     * who own the order they're asking about are both allowed.
+     * Permission callback for order PDFs: admin, or the customer who owns the order.
      *
      * @param \WP_REST_Request $request Request object.
      * @return bool
      */
     public function check_pdf_permission( $request ) {
-        // Admin can always access.
         if ( current_user_can( 'manage_woocommerce' ) ) {
             return true;
         }
 
-        // Everyone else has to be signed in. Without this, an anonymous request
-        // has user id 0 and a guest order has customer id 0, so the ownership
-        // test below would match and hand the document to whoever asked.
+        // Anonymous requests have user id 0, the same as a guest order's customer id.
         if ( ! is_user_logged_in() ) {
             return false;
         }
 
-        // Customer access is opt-in, and the My Account viewer honours the same
-        // setting — otherwise this route would be a way around it.
-        $settings = get_option( 'wpinvoice_pro_settings', array() );
-        if ( $settings['disable_customer_downloads'] ?? true ) {
+        // Same "Enable Customer Downloads" check as the My Account viewer, with defaults merged in.
+        $settings = \RockyThemes\WPInvoicePro\Admin\SettingsPage::get_instance()->get_settings();
+        if ( ! empty( $settings['disable_customer_downloads'] ) ) {
             return false;
         }
 
-        // Check if customer owns the order.
         $order_id = $request->get_param( 'order_id' );
         if ( ! $order_id ) {
             return false;
@@ -80,18 +70,18 @@ class PdfEndpoint {
         $action      = $request->get_param( 'action' ) ?? 'download';
 
         try {
-            // Generate invoice number if not already set.
+            // No-op when the order already has a number.
             InvoiceNumberGenerator::get_instance()->generate( $order_id );
 
             $invoice_service = new InvoiceService();
 
             if ( 'view' === $action ) {
-                // Stream PDF inline (for viewing in browser).
+                // Inline, for viewing in the browser.
                 $invoice_service->streamInvoice( $order_id, $template_id, false );
                 exit;
             }
 
-            // Stream PDF as attachment (force download).
+            // As an attachment, forcing a download.
             $invoice_service->streamInvoice( $order_id, $template_id, true );
             exit;
         } catch ( \Exception $e ) {
@@ -115,10 +105,8 @@ class PdfEndpoint {
         try {
             $invoice_service = new InvoiceService();
 
-            // Get raw PDF content.
             $pdf_content = $invoice_service->generatePreview( $template_id );
 
-            // Set headers for inline PDF display.
             header( 'Content-Type: application/pdf' );
             header( 'X-Content-Type-Options: nosniff' );
             header( 'Content-Disposition: inline; filename="preview.pdf"' );

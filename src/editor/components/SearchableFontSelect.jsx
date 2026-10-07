@@ -1,9 +1,5 @@
 /**
- * Searchable Font Select component.
- *
- * A dropdown with search functionality for font selection.
- * Displays fonts in categories: System (Sans-Serif, Serif, Monospace) and the
- * families bundled with the plugin. Supports keyboard navigation with live preview.
+ * Searchable font select with categories, keyboard navigation and live preview.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -12,7 +8,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from '@wordpress/el
 import { __ } from '@wordpress/i18n';
 
 /**
- * SearchableFontSelect component.
+ * Font dropdown with search and keyboard navigation with live preview.
  *
  * @param {Object}   props          Component props.
  * @param {string}   props.value    Current font value.
@@ -29,20 +25,17 @@ export default function SearchableFontSelect( { value, onChange } ) {
 	const optionsRef = useRef( null );
 	const optionRefs = useRef( [] );
 
-	// Get fonts data from localized script
 	const fontsData = window.wpinvoiceProEditor?.fonts || {};
 
-	// Build categorized font list
 	const categorizedFonts = useMemo( () => {
 		const categories = [];
 
-		// Default option
 		categories.push( {
 			label: __( 'Default', 'rockythemes-invoice-builder-for-woocommerce' ),
 			fonts: [ { value: '', label: __( 'Default (inherit)', 'rockythemes-invoice-builder-for-woocommerce' ) } ],
 		} );
 
-		// System Fonts (web-safe; sans-serif, serif and monospace merged into one group).
+		// System fonts: sans-serif, serif and monospace merged into one group.
 		const systemFonts = fontsData.system || {};
 		const systemList = [
 			...( systemFonts.sansSerif || [] ),
@@ -71,13 +64,11 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		return categories;
 	}, [ fontsData ] );
 
-	// Calculate total fonts for search threshold
 	const totalFonts = useMemo( () => {
 		return categorizedFonts.reduce( ( sum, cat ) => sum + cat.fonts.length, 0 );
 	}, [ categorizedFonts ] );
 
-	// Filter fonts based on search term, capping the (huge) Google Fonts group so
-	// we never render ~1900 option buttons at once.
+	// Filter by search term and cap the Google group, so about 1900 options never render at once.
 	const filteredFonts = useMemo( () => {
 		const term = searchTerm.toLowerCase().trim();
 
@@ -96,7 +87,7 @@ export default function SearchableFontSelect( { value, onChange } ) {
 			.filter( ( category ) => category.fonts.length > 0 );
 	}, [ categorizedFonts, searchTerm ] );
 
-	// Create flat list of fonts for keyboard navigation (filtered by search)
+	// Flat list of the filtered fonts, for keyboard navigation.
 	const flatFontList = useMemo( () => {
 		const fonts = [];
 		filteredFonts.forEach( ( category ) => {
@@ -107,7 +98,7 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		return fonts;
 	}, [ filteredFonts ] );
 
-	// Full flat list for closed-state navigation (ignores search filter)
+	// Unfiltered flat list, for navigating while the dropdown is closed.
 	const allFontsList = useMemo( () => {
 		const fonts = [];
 		categorizedFonts.forEach( ( category ) => {
@@ -118,13 +109,11 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		return fonts;
 	}, [ categorizedFonts ] );
 
-	// Get current font label
 	const currentFontLabel = useMemo( () => {
 		if ( ! value ) {
 			return __( 'Default (inherit)', 'rockythemes-invoice-builder-for-woocommerce' );
 		}
 
-		// Search through all categories
 		for ( const category of categorizedFonts ) {
 			const found = category.fonts.find( ( font ) => font.value === value );
 			if ( found ) {
@@ -132,17 +121,15 @@ export default function SearchableFontSelect( { value, onChange } ) {
 			}
 		}
 
-		// If not found, try to extract font name from CSS value
+		// Unknown font: show the first family name from the CSS value.
 		const match = value.match( /^["']?([^"',]+)/ );
 		return match ? match[ 1 ] : value;
 	}, [ value, categorizedFonts ] );
 
-	// Find current value index in flat list
 	const currentValueIndex = useMemo( () => {
 		return flatFontList.findIndex( ( font ) => font.value === value );
 	}, [ flatFontList, value ] );
 
-	// Close dropdown when clicking outside
 	useEffect( () => {
 		const handleClickOutside = ( event ) => {
 			if ( containerRef.current && ! containerRef.current.contains( event.target ) ) {
@@ -162,16 +149,13 @@ export default function SearchableFontSelect( { value, onChange } ) {
 	}, [ isOpen ] );
 
 	/**
-	 * Move an option into view inside the list, and nowhere else.
+	 * Scroll an option into view inside the list only.
 	 *
-	 * scrollIntoView() scrolls every scrollable ancestor, so revealing an option
-	 * also scrolled the properties panel and the page: opening the dropdown threw
-	 * the panel down and left the list itself sitting off the top of the screen.
+	 * scrollIntoView() would also scroll every scrollable ancestor.
 	 *
 	 * @param {HTMLElement} option          The option to reveal.
 	 * @param {Object}      options         Scrolling options.
-	 * @param {boolean}     options.toTop   Put the option at the top of the list,
-	 *                                      rather than moving as little as possible.
+	 * @param {boolean}     options.toTop   Put the option at the top of the list.
 	 * @param {boolean}     options.smooth  Animate the scroll.
 	 */
 	const revealOption = useCallback( ( option, { toTop = false, smooth = false } = {} ) => {
@@ -198,14 +182,11 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		}
 	}, [] );
 
-	// Focus search input when dropdown opens and set initial highlighted index
 	useEffect( () => {
 		if ( isOpen ) {
-			// Set highlighted index to current value
 			const initialIndex = currentValueIndex >= 0 ? currentValueIndex : 0;
 			setHighlightedIndex( initialIndex );
 
-			// Focus search input if search is visible
 			if ( searchInputRef.current && totalFonts > 20 ) {
 				searchInputRef.current.focus();
 			}
@@ -217,16 +198,13 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		}
 	}, [ isOpen, currentValueIndex, totalFonts, revealOption ] );
 
-	// Reset highlighted index when search changes
 	useEffect( () => {
 		if ( searchTerm ) {
 			setHighlightedIndex( 0 );
 		}
 	}, [ searchTerm ] );
 
-	// Scroll highlighted option into view during keyboard navigation
 	useEffect( () => {
-		// Skip if dropdown just opened (handled above with 'start')
 		if ( ! isOpen ) {
 			return;
 		}
@@ -235,7 +213,6 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		}
 	}, [ highlightedIndex, isOpen, revealOption ] );
 
-	// Handle font selection
 	const handleSelect = useCallback( ( fontValue ) => {
 		onChange( fontValue );
 		setIsOpen( false );
@@ -247,10 +224,9 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		}
 	}, [ onChange ] );
 
-	// Handle keyboard navigation
 	const handleKeyDown = useCallback( ( e ) => {
 		if ( ! isOpen ) {
-			// Navigate through fonts without opening dropdown
+			// Closed: the arrow keys step through the fonts directly.
 			if ( e.key === 'ArrowDown' ) {
 				e.preventDefault();
 				const currentIdx = allFontsList.findIndex( ( f ) => f.value === value );
@@ -265,7 +241,6 @@ export default function SearchableFontSelect( { value, onChange } ) {
 				onChange( allFontsList[ nextIdx ].value );
 				return;
 			}
-			// Open dropdown on Enter or Space
 			if ( e.key === 'Enter' || e.key === ' ' ) {
 				e.preventDefault();
 				setIsOpen( true );
@@ -323,7 +298,6 @@ export default function SearchableFontSelect( { value, onChange } ) {
 				break;
 
 			case 'Tab':
-				// Close dropdown on tab
 				setIsOpen( false );
 				setSearchTerm( '' );
 				setHighlightedIndex( -1 );
@@ -331,7 +305,6 @@ export default function SearchableFontSelect( { value, onChange } ) {
 		}
 	}, [ isOpen, allFontsList, flatFontList, highlightedIndex, value, onChange, handleSelect ] );
 
-	// Show search only if many fonts
 	const showSearch = totalFonts > 20;
 
 	// Track option index across categories

@@ -1,8 +1,6 @@
 <?php
 /**
- * Dompdf PDF Generator.
- *
- * Implementation of PDF generation using Dompdf library.
+ * Dompdf PDF generator.
  *
  * @package RockyThemes\WPInvoicePro\PDF
  */
@@ -19,9 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class DompdfGenerator
- *
- * Generates PDFs using the Dompdf library.
+ * Generates PDFs with Dompdf.
  */
 class DompdfGenerator implements PDFGeneratorInterface {
 
@@ -61,14 +57,13 @@ class DompdfGenerator implements PDFGeneratorInterface {
     private function init_dompdf() {
         $options = new Options();
 
-        // Everything the PDF needs is on this server, so Dompdf never fetches
-        // anything over the network.
+        // Every asset is local, so Dompdf never fetches over the network.
         $options->set( 'isRemoteEnabled', false );
 
-        // With remote loading off, every asset must be reachable on disk. The
-        // chroot is widened just enough to cover them — by default it spans only
-        // Dompdf's own directory, which would silently refuse both the bundled
-        // fonts and anything from the media library.
+        /*
+         * The default chroot spans only Dompdf's own directory. Widened to reach the bundled
+         * fonts and the media library.
+         */
         $upload_basedir = wp_upload_dir();
         $options->setChroot( array(
             WPINVOICE_IBWC_PATH . 'assets',
@@ -79,12 +74,10 @@ class DompdfGenerator implements PDFGeneratorInterface {
         $options->set( 'isFontSubsettingEnabled', true );
         $options->set( 'defaultFont', 'DejaVu Sans' );
 
-        // Set temp and font directories.
         $upload_dir = wp_upload_dir();
         $temp_dir   = $upload_dir['basedir'] . '/wpinvoice-pro/temp';
         $font_dir   = $upload_dir['basedir'] . '/wpinvoice-pro/fonts';
 
-        // Create directories if they don't exist.
         if ( ! file_exists( $temp_dir ) ) {
             wp_mkdir_p( $temp_dir );
         }
@@ -92,8 +85,7 @@ class DompdfGenerator implements PDFGeneratorInterface {
             wp_mkdir_p( $font_dir );
         }
 
-        // The temp directory holds intermediate render artifacts and can be
-        // created here rather than at activation, so protect it on the spot.
+        // The temp directory may first be created here, not at activation, so it is protected here too.
         $temp_htaccess = $temp_dir . '/.htaccess';
         if ( is_dir( $temp_dir ) && ! file_exists( $temp_htaccess ) ) {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
@@ -104,18 +96,15 @@ class DompdfGenerator implements PDFGeneratorInterface {
         $options->set( 'fontDir', $font_dir );
         $options->set( 'fontCache', $font_dir );
 
-        // Create Dompdf instance.
         $this->dompdf = new Dompdf( $options );
 
-        // Register fonts bundled with the plugin.
         $this->register_bundled_fonts();
     }
 
     /**
      * Register the bundled font families with Dompdf.
      *
-     * Dompdf reads TTF/OTF only, which is why the bundled set ships as TTF —
-     * the same files the browser loads through @font-face.
+     * Dompdf reads TTF/OTF only, so the bundled set ships as TTF.
      *
      * @return void
      */
@@ -133,32 +122,20 @@ class DompdfGenerator implements PDFGeneratorInterface {
                     $font['path']
                 );
 
-                // registerFont() returns false instead of throwing — for example
-                // when the path falls outside the chroot — so the result has to
-                // be checked or the font silently falls back to DejaVu.
+                // registerFont() returns false instead of throwing, and the font then falls back to DejaVu.
                 if ( ! $registered ) {
-                    if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                        // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                        error_log( 'Invoice Builder: Dompdf refused bundled font ' . $font['family'] . ' ' . $font['weight'] );
-                    }
+                    wc_get_logger()->error( 'Dompdf refused bundled font ' . $font['family'] . ' ' . $font['weight'], array( 'source' => 'rockythemes-invoice-builder-for-woocommerce' ) );
                 }
             } catch ( \Exception $e ) {
-                if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                    // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                    error_log( 'Invoice Builder: Failed to register bundled font ' . $font['family'] . ': ' . $e->getMessage() );
-                }
+                wc_get_logger()->error( 'Could not register bundled font ' . $font['family'] . ': ' . $e->getMessage(), array( 'source' => 'rockythemes-invoice-builder-for-woocommerce' ) );
             }
         }
     }
 
     /**
-     * Point media-library references at the file on disk.
+     * Rewrite media-library URLs to their paths on disk.
      *
-     * Renderers emit ordinary upload URLs because the same markup drives the
-     * on-screen preview. Dompdf no longer fetches anything over HTTP, so every
-     * such URL is rewritten to its path under uploads before rendering —
-     * otherwise logos, product thumbnails and background images vanish from the
-     * PDF. Scheme is ignored so an https URL still matches an http upload base.
+     * Dompdf fetches nothing over HTTP. The scheme is ignored when matching the upload base.
      *
      * @param string $html Rendered document HTML.
      * @return string HTML with local paths.
@@ -231,7 +208,6 @@ class DompdfGenerator implements PDFGeneratorInterface {
     public function save( $html, $filepath, $options = array() ) {
         $pdf_content = $this->generate( $html, $options );
 
-        // Ensure directory exists.
         $dir = dirname( $filepath );
         if ( ! file_exists( $dir ) ) {
             wp_mkdir_p( $dir );

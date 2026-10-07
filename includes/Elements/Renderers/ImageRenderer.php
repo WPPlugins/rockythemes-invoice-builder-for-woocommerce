@@ -2,8 +2,6 @@
 /**
  * Image Renderer.
  *
- * Renders image and logo elements.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -17,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 
 /**
- * Class ImageRenderer
+ * Renders image and logo elements.
  */
 class ImageRenderer extends BaseRenderer {
 
@@ -31,7 +29,7 @@ class ImageRenderer extends BaseRenderer {
 		$max_width = $this->get_setting( 'maxWidth', $this->element_type === 'logo' ? 200 : 300 );
 		$alignment = $this->get_alignment();
 
-		// For logo, check plugin settings as fallback (convert attachment ID to URL).
+		// A logo without its own image falls back to the company logo from the settings.
 		if ( $this->element_type === 'logo' && empty( $image_url ) ) {
 			$logo_id = $this->plugin_settings['company_logo'] ?? '';
 			if ( ! empty( $logo_id ) ) {
@@ -39,17 +37,14 @@ class ImageRenderer extends BaseRenderer {
 			}
 		}
 
-		// Container style.
 		$container_style = sprintf(
 			'text-align: %s; %s',
 			$alignment,
 			$this->get_margin_style()
 		);
 
-		// Image style.
 		$image_style = sprintf( 'max-width: %spx; height: auto;', $max_width );
 
-		// Build HTML.
 		if ( ! empty( $image_url ) ) {
 			$image_html = sprintf(
 				'<img src="%s" alt="%s" style="%s">',
@@ -58,7 +53,6 @@ class ImageRenderer extends BaseRenderer {
 				esc_attr( $image_style )
 			);
 
-			// Wrap in link for logo.
 			if ( $this->element_type === 'logo' ) {
 				$image_link = $this->get_setting( 'imageLink', '' );
 				if ( ! empty( $image_link ) ) {
@@ -77,7 +71,6 @@ class ImageRenderer extends BaseRenderer {
 			);
 		}
 
-		// Placeholder for empty image.
 		$placeholder_style = sprintf(
 			'display: inline-block; padding: %s; background: #f5f5f5; border: 1px dashed #ccc; max-width: %spx;',
 			$this->element_type === 'logo' ? '15px 30px' : '20px 40px',

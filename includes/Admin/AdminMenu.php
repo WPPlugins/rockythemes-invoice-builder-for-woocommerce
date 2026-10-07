@@ -1,8 +1,6 @@
 <?php
 /**
- * Admin Menu class.
- *
- * Registers admin menu items under WooCommerce.
+ * Admin menu registration.
  *
  * @package RockyThemes\WPInvoicePro\Admin
  */
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class AdminMenu
- *
- * Handles admin menu registration.
+ * Registers the plugin admin menu and renders its pages.
  */
 class AdminMenu {
 
@@ -66,17 +62,15 @@ class AdminMenu {
     }
 
     /**
-     * Fix admin title for hidden submenu pages (PHP 8.1+ compatibility).
+     * Set the admin title for hidden submenu pages.
      *
-     * Hidden pages (with empty parent slug) may have null $title which causes
-     * strip_tags() deprecation warning in admin-header.php.
+     * A hidden page has a null $title, which triggers a strip_tags() deprecation on PHP 8.1+.
      *
      * @return void
      */
     public function fix_hidden_page_title() {
         global $title, $pagenow;
 
-        // Only run on admin.php pages.
         if ( $pagenow !== 'admin.php' ) {
             return;
         }
@@ -99,7 +93,6 @@ class AdminMenu {
      * @return void
      */
     public function register_menu() {
-        // Main menu item - standalone menu.
         $dashboard_hook = add_menu_page(
             'RockyThemes Invoice Builder for WooCommerce',
             'Invoices',
@@ -110,10 +103,9 @@ class AdminMenu {
             56 // Right after WooCommerce (55).
         );
 
-        // Add screen options for dashboard page.
         add_action( "load-{$dashboard_hook}", array( $this, 'add_dashboard_screen_options' ) );
 
-        // Dashboard submenu (duplicates main but with correct label).
+        // Same slug as the parent, so the first submenu reads Dashboard.
         add_submenu_page(
             'wpinvoice',
             __( 'Dashboard', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -123,7 +115,6 @@ class AdminMenu {
             array( $this, 'render_dashboard_page' )
         );
 
-        // Templates submenu.
         add_submenu_page(
             'wpinvoice',
             __( 'Invoice Templates', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -133,7 +124,6 @@ class AdminMenu {
             array( $this, 'render_templates_page' )
         );
 
-        // Settings submenu.
         add_submenu_page(
             'wpinvoice',
             __( 'Invoice Settings', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -143,9 +133,8 @@ class AdminMenu {
             array( $this, 'render_settings_page' )
         );
 
-        // Editor page (hidden from menu, accessed via edit links).
         add_submenu_page(
-            '', // Hidden from menu (use empty string instead of null for PHP 8.1+ compatibility).
+            '', // Empty slug hides the page from the menu. Null triggers deprecation notices on PHP 8.1+.
             __( 'Template Editor', 'rockythemes-invoice-builder-for-woocommerce' ),
             __( 'Editor', 'rockythemes-invoice-builder-for-woocommerce' ),
             $this->capability,
@@ -160,7 +149,6 @@ class AdminMenu {
      * @return void
      */
     public function render_dashboard_page() {
-        // Check permissions.
         if ( ! current_user_can( $this->capability ) ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
@@ -168,7 +156,6 @@ class AdminMenu {
         echo '<div class="wrap wpinvoice-pro-wrap">';
         echo '<h1>Invoice Builder</h1>';
 
-        // Navigation tabs.
         $this->render_navigation_tabs( 'dashboard' );
 
         echo '<div class="wpinvoice-pro-content">';
@@ -183,7 +170,6 @@ class AdminMenu {
      * @return void
      */
     public function render_templates_page() {
-        // Check permissions.
         if ( ! current_user_can( $this->capability ) ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
@@ -191,7 +177,6 @@ class AdminMenu {
         echo '<div class="wrap wpinvoice-pro-wrap">';
         echo '<h1>' . esc_html__( 'Invoice Templates', 'rockythemes-invoice-builder-for-woocommerce' ) . '</h1>';
 
-        // Navigation tabs.
         $this->render_navigation_tabs( 'templates' );
 
         echo '<div class="wpinvoice-pro-content">';
@@ -206,7 +191,6 @@ class AdminMenu {
      * @return void
      */
     public function render_settings_page() {
-        // Check permissions.
         if ( ! current_user_can( $this->capability ) ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
@@ -214,7 +198,6 @@ class AdminMenu {
         echo '<div class="wrap wpinvoice-pro-wrap">';
         echo '<h1>' . esc_html__( 'Invoice Settings', 'rockythemes-invoice-builder-for-woocommerce' ) . '</h1>';
 
-        // Navigation tabs.
         $this->render_navigation_tabs( 'settings' );
 
         echo '<div class="wpinvoice-pro-content">';
@@ -229,15 +212,12 @@ class AdminMenu {
      * @return void
      */
     public function render_editor_page() {
-        // Check permissions.
         if ( ! current_user_can( $this->capability ) ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
 
-        // Enqueue editor assets.
         \RockyThemes\WPInvoicePro\Core\Assets::get_instance()->enqueue_editor_assets();
 
-        // Render editor container.
         echo '<div class="wrap wpinvoice-pro-editor-wrap">';
         echo '<div id="wpinvoice-editor" class="wpinvoice-editor-root">';
         echo '<div class="wpinvoice-editor-loading">';

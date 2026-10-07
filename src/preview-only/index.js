@@ -1,8 +1,5 @@
 /**
- * Preview-Only Bundle Entry Point.
- *
- * Lightweight React bundle for template preview on Templates List page.
- * Reuses PreviewModal from the editor but without the full editor dependencies.
+ * Entry point of the preview-only bundle for the Templates list page.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -13,8 +10,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import PreviewApp from './PreviewApp';
 import './styles/preview.scss';
 
-// Create a minimal Redux store (PreviewModal uses useSelector)
-// This provides an empty state as fallback - actual data comes via props
+// PreviewModal calls useSelector, so it needs a store. The data itself comes in via props.
 const minimalStore = configureStore( {
 	reducer: {
 		template: ( state = {} ) => state,
@@ -42,10 +38,8 @@ function initPreviewApp() {
 	}
 }
 
-// Initialize when DOM is ready, or immediately if already loaded
 if ( document.readyState === 'loading' ) {
 	document.addEventListener( 'DOMContentLoaded', initPreviewApp );
 } else {
-	// DOM already loaded, initialize immediately
 	initPreviewApp();
 }

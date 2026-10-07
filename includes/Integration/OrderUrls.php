@@ -13,13 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class OrderUrls
- *
- * Static utilities for building the PDF REST URL and the HTML document
- * viewer URL. Kept separate from WooCommerceIntegration so the order meta
- * box, the order list actions, the bulk print handler and MyAccount can
- * all reuse the exact same URL builders without pulling in the full
- * integration class.
+ * Static builders for the PDF REST URL and the document viewer URL.
  */
 class OrderUrls {
 
@@ -32,10 +26,7 @@ class OrderUrls {
      * @return string Nonced REST URL.
      */
     public static function get_pdf_url( $order_id, $action = 'download', $template_id = null ) {
-        // Build the route, then add query args separately. On Plain permalinks
-        // rest_url() returns ?rest_route=..., so a "?action=" baked into the
-        // path would be swallowed into the rest_route value and the route would
-        // 404. add_query_arg keeps action/template_id as real query params.
+        // On Plain permalinks rest_url() returns ?rest_route=..., so a "?action=" in the path would 404.
         $url = rest_url( sprintf( 'wpinvoice/v1/pdf/%d', $order_id ) );
         $url = add_query_arg( 'action', $action, $url );
 

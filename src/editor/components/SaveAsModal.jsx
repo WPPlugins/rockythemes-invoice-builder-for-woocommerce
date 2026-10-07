@@ -1,7 +1,5 @@
 /**
- * Save As Modal component.
- *
- * Allows saving current template as a new template.
+ * Save As modal: saves the current template under a new name.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -44,11 +42,9 @@ export default function SaveAsModal( { isOpen, onClose } ) {
     const [ isSaving, setIsSaving ] = useState( false );
     const [ error, setError ] = useState( '' );
 
-    // Get resolved theme for modal styling
     const resolvedTheme = useMemo( () => getResolvedTheme(), [ isOpen ] );
     const overlayClassName = `wpinvoice-modal-overlay${ resolvedTheme === 'light' ? ' theme-light' : '' }`;
 
-    // Extract template properties
     const name = template?.name || '';
     const type = template?.type || 'invoice';
     const orientation = template?.orientation || 'portrait';
@@ -71,7 +67,6 @@ export default function SaveAsModal( { isOpen, onClose } ) {
         setError( '' );
 
         try {
-            // Flatten elements from sections to array.
             const flatElements = [
                 ...( elements.header || [] ).map( ( el, i ) => ( { ...el, section: 'header', sort_order: i } ) ),
                 ...( elements.content || [] ).map( ( el, i ) => ( { ...el, section: 'content', sort_order: i } ) ),
@@ -91,7 +86,6 @@ export default function SaveAsModal( { isOpen, onClose } ) {
             } );
 
             if ( response?.id ) {
-                // Success - ask user what to do next.
                 const choice = await dialog.decision( {
                     title: __( 'Template Created', 'rockythemes-invoice-builder-for-woocommerce' ),
                     message: sprintf( __( 'Template "%s" created successfully!', 'rockythemes-invoice-builder-for-woocommerce' ), newName ),

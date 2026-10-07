@@ -1,13 +1,13 @@
 === RockyThemes Invoice Builder for WooCommerce ===
 Contributors: rockythemes
-Tags: invoice, pdf invoice, woocommerce, receipt, invoice template
+Tags: woocommerce invoice, woocommerce pdf invoice, invoice generator, print invoice, invoice template
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 WC requires at least: 8.0
-WC tested up to: 11.0
+WC tested up to: 11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -181,10 +181,25 @@ The ten bundled font families — Inter, Sora, Bodoni Moda, Libre Franklin, Gloo
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed: an order email could carry a blank PDF. With no receipt template, an empty receipt was attached to the Processing and Completed emails. A document whose template has no elements is no longer attached.
+* Fixed: the default settings (attach invoices and receipts to emails, show the invoice buttons in My Account) only took effect after the settings had been saved once. They now apply from the first order.
+* The My Account invoice buttons appear once the default invoice template has at least one element, instead of opening an empty page.
+* Fixed: the customer's invoice page in My Account could turn into a 404 after the rewrite rules were rebuilt from wp-admin, for example by saving Settings > Permalinks. Its address is now registered on every request.
+* In the setup wizard, Back and Continue stay visible while you scroll the template list.
+* Once the store has three invoices and a designed invoice template, the plugin's Dashboard, Templates and Settings screens ask for a review on WordPress.org. "Maybe later" hides the request for 30 days; "Leave a review" and "I already did" hide it for good. It never appears on other admin screens or in the editor.
+* The Support link on the plugin's Dashboard opens this plugin's support forum on WordPress.org.
+* Errors while attaching a PDF to an email, or loading a font into a PDF, go to the WooCommerce log (WooCommerce > Status > Logs) instead of the PHP error log.
+* Compatibility: explicit html_entity_decode() flags for PHP 8.1 and later, and no PHP 8.4 deprecation notice from the PDF service.
+* Compatibility: tested with WordPress 7.1 and WooCommerce 11.1.
+
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Stops blank PDF attachments on order emails and makes the default email settings work without saving them first.
 
 = 1.0.0 =
 First release.

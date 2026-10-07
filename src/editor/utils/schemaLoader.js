@@ -1,7 +1,5 @@
 /**
- * Schema Loader for JavaScript.
- *
- * Loads and provides access to the unified element schema.
+ * Loader for the unified element schema.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -42,11 +40,7 @@ export function getElementDefinition( type ) {
 /**
  * Check whether an element type is allowed to appear in a document type.
  *
- * Mirrors SchemaLoader::is_element_allowed_in_type() in PHP. An element may
- * declare a positive `documentTypes` show-map in the schema, e.g.
- * { invoice: true, receipt: false }. The element is allowed for a given
- * document type unless that key is explicitly false. An absent map, an absent
- * key, or a true value all mean "allowed" (default-allow).
+ * Mirrors the PHP SchemaLoader: allowed unless `documentTypes` sets the type to false.
  *
  * @param {string} type         Element type (e.g. 'payment_status').
  * @param {string} templateType Document type (invoice|receipt).
@@ -63,7 +57,7 @@ export function isElementAllowedInType( type, templateType ) {
 		return true;
 	}
 
-	// Only an explicit false hides the element; absent key ⇒ allowed.
+	// Only an explicit false hides the element. A missing key means allowed.
 	return map[ templateType ] !== false;
 }
 
@@ -80,7 +74,6 @@ export function getElementLabel( type, templateType ) {
 		return type;
 	}
 
-	// Check for template type overrides.
 	if ( templateType && definition.typeOverrides?.[ templateType ]?.label ) {
 		return __( definition.typeOverrides[ templateType ].label, 'rockythemes-invoice-builder-for-woocommerce' );
 	}
@@ -178,14 +171,13 @@ export function getAllowedSections( type ) {
 /**
  * Check if element can be placed in section.
  *
- * Note: Restrictions have been removed - all elements can be placed anywhere.
+ * No restrictions apply: every element fits every section.
  *
  * @param {string} elementType Element type.
  * @param {string} section     Section name.
- * @return {boolean} Always returns true (no restrictions).
+ * @return {boolean} Always true.
  */
 export function canPlaceInSection( elementType, section ) {
-	// No restrictions - all elements can be placed in any section.
 	return true;
 }
 
@@ -236,7 +228,6 @@ export function getDefaultSettings( type, templateType ) {
 	const defaults = {};
 	for ( const [ key, prop ] of Object.entries( definition.properties ) ) {
 		if ( prop.default !== undefined ) {
-			// Handle special date defaults
 			if ( prop.default === 'today' ) {
 				defaults[ key ] = new Date().toISOString().split( 'T' )[ 0 ];
 			} else if ( prop.default === 'today+30' ) {
@@ -252,7 +243,6 @@ export function getDefaultSettings( type, templateType ) {
 		}
 	}
 
-	// Apply template type default overrides.
 	if ( templateType && definition.typeOverrides?.[ templateType ]?.defaults ) {
 		Object.assign( defaults, definition.typeOverrides[ templateType ].defaults );
 	}
@@ -291,7 +281,7 @@ export function getVariableProperties( type ) {
 		}
 	}
 
-	// Also check element-level supportsVariables for text property
+	// Element-level supportsVariables covers the text property.
 	if ( definition.supportsVariables && definition.properties.text ) {
 		if ( ! variableProps.includes( 'text' ) ) {
 			variableProps.push( 'text' );
@@ -326,7 +316,6 @@ export function getElementsByCategory( category ) {
 export function getCategorizedElements( templateType ) {
 	const categorized = {};
 
-	// Initialize categories in order
 	for ( const [ name, cat ] of Object.entries( schema.categories ) ) {
 		categorized[ name ] = {
 			label: __( cat.label, 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -335,7 +324,6 @@ export function getCategorizedElements( templateType ) {
 		};
 	}
 
-	// Apply category label overrides for template type.
 	if ( templateType ) {
 		for ( const [ name, cat ] of Object.entries( categorized ) ) {
 			const catDef = schema.categories[ name ];
@@ -345,19 +333,16 @@ export function getCategorizedElements( templateType ) {
 		}
 	}
 
-	// Add elements to categories
 	for ( const [ type, definition ] of Object.entries( schema.elements ) ) {
-		// Skip globally hidden elements (e.g. text_logo).
 		if ( definition.hidden ) {
 			continue;
 		}
 
-		// Skip elements not allowed for this template/document type.
 		if ( ! isElementAllowedInType( type, templateType ) ) {
 			continue;
 		}
 
-		// Skip elements hidden by server-side conditions (e.g. missing plugins).
+		// Hidden by the server, e.g. when a required plugin is missing.
 		const hiddenElements = window.wpinvoiceProEditor?.hiddenElements || [];
 		if ( hiddenElements.includes( type ) ) {
 			continue;
@@ -365,7 +350,6 @@ export function getCategorizedElements( templateType ) {
 
 		const category = definition.category || 'common';
 		if ( categorized[ category ] ) {
-			// Apply template type label override if available.
 			const rawLabel = ( templateType && definition.typeOverrides?.[ templateType ]?.label )
 				? definition.typeOverrides[ templateType ].label
 				: definition.label;
@@ -392,8 +376,7 @@ export function getSchemaDefaults() {
 }
 
 /**
- * Apply inheritance to element settings.
- * Fills in empty values with inherited values from document settings.
+ * Fill empty element settings with values inherited from the document settings.
  *
  * @param {Object} settings         Element settings.
  * @param {string} elementType      Element type.
@@ -410,22 +393,17 @@ export function applyInheritance( settings, elementType, documentSettings ) {
 	const result = { ...settings };
 
 	for ( const [ key, prop ] of Object.entries( definition.properties ) ) {
-		// Skip if already has a value
 		if ( result[ key ] !== '' && result[ key ] !== undefined && result[ key ] !== null ) {
 			continue;
 		}
 
-		// Try to inherit from document settings
 		if ( prop.inherits && documentSettings?.[ prop.inherits ] ) {
 			result[ key ] = documentSettings[ prop.inherits ];
 		} else if ( prop.fallbackInherits && documentSettings?.[ prop.fallbackInherits ] ) {
-			// Try fallback inheritance
 			result[ key ] = documentSettings[ prop.fallbackInherits ];
 		} else if ( prop.defaultFallback !== undefined ) {
-			// Use default fallback value
 			result[ key ] = prop.defaultFallback;
 		} else if ( prop.inherits && defaults[ prop.inherits.replace( 'default', '' ).toLowerCase() ] ) {
-			// Use schema defaults
 			const schemaKey = prop.inherits.replace( 'default', '' ).toLowerCase();
 			result[ key ] = defaults[ schemaKey ];
 		}
@@ -435,8 +413,7 @@ export function applyInheritance( settings, elementType, documentSettings ) {
 }
 
 /**
- * Convert ELEMENT_DEFINITIONS format to array for backward compatibility.
- * Used during migration period.
+ * Convert the schema to the legacy ELEMENT_DEFINITIONS array.
  *
  * @return {Array} Array of element definitions in legacy format.
  */

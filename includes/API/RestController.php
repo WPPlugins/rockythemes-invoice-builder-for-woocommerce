@@ -1,8 +1,6 @@
 <?php
 /**
- * REST API Controller class.
- *
- * Handles REST API endpoints registration and routing.
+ * REST API controller.
  *
  * @package RockyThemes\WPInvoicePro\API
  */
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class RestController
- *
- * Base REST API controller.
+ * Registers the wpinvoice/v1 REST routes.
  */
 class RestController {
 
@@ -107,7 +103,6 @@ class RestController {
      * @return void
      */
     public function register_routes() {
-        // Templates endpoints.
         register_rest_route(
             $this->namespace,
             '/templates',
@@ -165,7 +160,6 @@ class RestController {
             )
         );
 
-        // Template export endpoint.
         register_rest_route(
             $this->namespace,
             '/templates/(?P<id>\d+)/export',
@@ -184,7 +178,7 @@ class RestController {
             )
         );
 
-        // Template preview endpoint (HTML preview for admin templates list).
+        // HTML preview for the admin templates list.
         register_rest_route(
             $this->namespace,
             '/templates/(?P<id>\d+)/preview',
@@ -203,7 +197,6 @@ class RestController {
             )
         );
 
-        // Template import endpoint.
         register_rest_route(
             $this->namespace,
             '/templates/import',
@@ -214,7 +207,6 @@ class RestController {
             )
         );
 
-        // Predefined templates endpoints.
         register_rest_route(
             $this->namespace,
             '/predefined-templates',
@@ -261,7 +253,6 @@ class RestController {
             )
         );
 
-        // Settings endpoints.
         register_rest_route(
             $this->namespace,
             '/settings',
@@ -279,7 +270,6 @@ class RestController {
             )
         );
 
-        // PDF endpoints.
         register_rest_route(
             $this->namespace,
             '/pdf/(?P<order_id>\d+)',
@@ -307,7 +297,6 @@ class RestController {
             )
         );
 
-        // PDF preview endpoint (without order).
         register_rest_route(
             $this->namespace,
             '/pdf/preview',
@@ -324,7 +313,7 @@ class RestController {
             )
         );
 
-        // Orders endpoint (for preview).
+        // Order list for the preview selector.
         register_rest_route(
             $this->namespace,
             '/orders',
@@ -335,7 +324,6 @@ class RestController {
             )
         );
 
-        // Single order endpoint (for preview with real data).
         register_rest_route(
             $this->namespace,
             '/orders/(?P<id>\d+)',
@@ -354,7 +342,6 @@ class RestController {
             )
         );
 
-        // Category assignments endpoints.
         register_rest_route(
             $this->namespace,
             '/category-assignments',
@@ -402,7 +389,6 @@ class RestController {
             )
         );
 
-        // Batch save category assignments.
         register_rest_route(
             $this->namespace,
             '/category-assignments/batch',
@@ -413,7 +399,6 @@ class RestController {
             )
         );
 
-        // Get available categories for assignment.
         register_rest_route(
             $this->namespace,
             '/categories',

@@ -1,8 +1,6 @@
 <?php
 /**
- * Assets management class.
- *
- * Handles enqueueing of CSS and JavaScript files.
+ * Admin CSS and JavaScript enqueueing.
  *
  * @package RockyThemes\WPInvoicePro\Core
  */
@@ -17,9 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Assets
- *
- * Manages plugin assets (CSS, JS) enqueueing.
+ * Enqueues the admin, wizard, preview and editor assets.
  */
 class Assets {
 
@@ -126,7 +122,6 @@ class Assets {
      * @return bool
      */
     private function is_templates_page( $hook ) {
-        // Check by hook name.
         $valid_hooks = array(
             'wpinvoice_page_wpinvoice-templates',
             'woocommerce_page_wpinvoice-templates',
@@ -151,23 +146,20 @@ class Assets {
      * @return void
      */
     public function enqueue_admin_assets( $hook ) {
-        // Only load on plugin pages.
         if ( ! $this->is_plugin_page( $hook ) ) {
             return;
         }
 
-        // Wizard page has its own assets.
         if ( $this->is_wizard_page( $hook ) ) {
             $this->enqueue_wizard_assets();
             return;
         }
 
-        // Templates page gets the React preview bundle.
         if ( $this->is_templates_page( $hook ) ) {
             $this->enqueue_preview_assets();
         }
 
-        // Enqueue media library for logo upload on settings page.
+        // Media library for the logo upload on the settings page.
         if ( in_array( $hook, array(
             'wpinvoice_page_wpinvoice-settings',
             'woocommerce_page_wpinvoice-settings',
@@ -176,7 +168,6 @@ class Assets {
             wp_enqueue_media();
         }
 
-        // Enqueue admin CSS.
         wp_enqueue_style(
             'wpinvoice-pro-admin',
             WPINVOICE_IBWC_URL . 'assets/css/admin.css',
@@ -184,7 +175,6 @@ class Assets {
             WPINVOICE_IBWC_VERSION . '.' . filemtime( WPINVOICE_IBWC_PATH . 'assets/css/admin.css' )
         );
 
-        // Enqueue admin JS.
         wp_enqueue_script(
             'wpinvoice-pro-admin',
             WPINVOICE_IBWC_URL . 'assets/js/admin.js',
@@ -193,7 +183,6 @@ class Assets {
             true
         );
 
-        // Localize script with data.
         wp_localize_script(
             'wpinvoice-pro-admin',
             'wpinvoiceProAdmin',
@@ -224,10 +213,8 @@ class Assets {
      * @return void
      */
     public function enqueue_wizard_assets() {
-        // Enqueue dashicons.
         wp_enqueue_style( 'dashicons' );
 
-        // Enqueue wizard CSS.
         wp_enqueue_style(
             'wpinvoice-pro-wizard',
             WPINVOICE_IBWC_URL . 'assets/css/wizard.css',
@@ -235,7 +222,6 @@ class Assets {
             WPINVOICE_IBWC_VERSION . '.' . filemtime( WPINVOICE_IBWC_PATH . 'assets/css/wizard.css' )
         );
 
-        // Enqueue wizard JS.
         wp_enqueue_script(
             'wpinvoice-pro-wizard',
             WPINVOICE_IBWC_URL . 'assets/js/wizard.js',
@@ -244,7 +230,6 @@ class Assets {
             true
         );
 
-        // Localize wizard script.
         wp_localize_script(
             'wpinvoice-pro-wizard',
             'wpinvoiceWizard',
@@ -282,15 +267,11 @@ class Assets {
     }
 
     /**
-     * Enqueue preview-only React bundle for Templates page.
-     *
-     * This lightweight bundle allows previewing templates using the same
-     * React component as the Canvas Editor, ensuring consistent rendering.
+     * Enqueue the preview-only React bundle for the Templates page.
      *
      * @return void
      */
     public function enqueue_preview_assets() {
-        // Get asset file for dependencies.
         $asset_file = WPINVOICE_IBWC_PATH . 'build/preview-only/index.asset.php';
         $asset      = file_exists( $asset_file )
             ? require $asset_file
@@ -299,7 +280,6 @@ class Assets {
                 'version'      => WPINVOICE_IBWC_VERSION,
             );
 
-        // Ensure React dependencies are included.
         $dependencies = $asset['dependencies'];
         if ( ! in_array( 'react', $dependencies, true ) ) {
             $dependencies[] = 'react';
@@ -308,19 +288,16 @@ class Assets {
             $dependencies[] = 'react-dom';
         }
 
-        // Enqueue preview CSS.
         wp_enqueue_style(
             'wpinvoice-pro-preview',
             WPINVOICE_IBWC_URL . 'build/preview-only/index.css',
-            array( 'dashicons' ), // Dashicons for spinner and icons
+            array( 'dashicons' ), // Spinner and icons.
             $asset['version']
         );
 
-        // Without these the preview renders a template's fonts in whatever the
-        // browser falls back to, while the PDF uses the real ones.
+        // Without these the preview falls back to browser fonts while the PDF uses the real ones.
         self::add_bundled_fonts_css( 'wpinvoice-pro-preview' );
 
-        // Enqueue preview JS.
         wp_enqueue_script(
             'wpinvoice-pro-preview',
             WPINVOICE_IBWC_URL . 'build/preview-only/index.js',
@@ -329,14 +306,8 @@ class Assets {
             true
         );
 
-        // Get plugin settings for company data.
         $settings = get_option( 'wpinvoice_pro_settings', array() );
 
-        // Enqueue Google Fonts if enabled (same as editor).
-
-        // Enqueue custom fonts (same as editor).
-
-        // Localize script with preview data.
         wp_localize_script(
             'wpinvoice-pro-preview',
             'wpinvoicePreview',
@@ -363,7 +334,6 @@ class Assets {
             )
         );
 
-        // Set script translations for preview.
         wp_set_script_translations(
             'wpinvoice-pro-preview',
             'rockythemes-invoice-builder-for-woocommerce',
@@ -377,10 +347,8 @@ class Assets {
      * @return void
      */
     public function enqueue_editor_assets() {
-        // Enqueue WordPress media library.
         wp_enqueue_media();
 
-        // Get asset file for dependencies.
         $asset_file = WPINVOICE_IBWC_PATH . 'build/editor/index.asset.php';
         $asset      = file_exists( $asset_file )
             ? require $asset_file
@@ -389,7 +357,6 @@ class Assets {
                 'version'      => WPINVOICE_IBWC_VERSION,
             );
 
-        // Enqueue editor CSS.
         wp_enqueue_style(
             'wpinvoice-pro-editor',
             WPINVOICE_IBWC_URL . 'build/editor/index.css',
@@ -397,12 +364,9 @@ class Assets {
             $asset['version']
         );
 
-        // The canvas has to show the same faces the PDF embeds — that promise is
-        // the whole point of the editor. This also covers Inter, which the
-        // editor chrome itself is set in.
+        // The canvas must show the faces the PDF embeds. Also covers Inter, used by the editor chrome.
         self::add_bundled_fonts_css( 'wpinvoice-pro-editor' );
 
-        // Enqueue editor JS.
         wp_enqueue_script(
             'wpinvoice-pro-editor',
             WPINVOICE_IBWC_URL . 'build/editor/index.js',
@@ -411,14 +375,12 @@ class Assets {
             true
         );
 
-        // Localize script with editor data.
         wp_localize_script(
             'wpinvoice-pro-editor',
             'wpinvoiceProEditor',
             $this->get_editor_data()
         );
 
-        // Set script translations.
         wp_set_script_translations(
             'wpinvoice-pro-editor',
             'rockythemes-invoice-builder-for-woocommerce',
@@ -432,11 +394,9 @@ class Assets {
      * @return string Template type ('invoice' or 'receipt').
      */
     /**
-     * The template id requested by the editor deep link, after validating both
-     * the link nonce (every generated editor URL carries one, action
-     * wpinvoice_open_editor) and the caller's capability. Anything invalid or
-     * missing resolves to 0, which the editor front end treats as "no template
-     * selected" and shows its guidance screen.
+     * Template id from the editor deep link, after the nonce and capability checks.
+     *
+     * Returns 0 for an invalid link, which the editor treats as no template selected.
      *
      * @return int
      */
@@ -474,13 +434,11 @@ class Assets {
      * @return array
      */
     private function get_editor_data() {
-        // Get company settings from plugin options.
         $settings = get_option( 'wpinvoice_pro_settings', array() );
 
-        // Get WooCommerce currency settings for price formatting.
         $wc_settings = array(
             'currency'           => function_exists( 'get_woocommerce_currency_symbol' )
-                ? html_entity_decode( get_woocommerce_currency_symbol() )
+                ? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 )
                 : '$',
             'decimals'           => function_exists( 'wc_get_price_decimals' )
                 ? wc_get_price_decimals()
@@ -543,7 +501,6 @@ class Assets {
     private function get_hidden_elements() {
         $hidden = array();
 
-        // Hide tracking_number if no tracking plugin is active.
         if ( ! $this->has_tracking_plugin() ) {
             $hidden[] = 'tracking_number';
         }
@@ -557,7 +514,7 @@ class Assets {
      * @return bool
      */
     private function has_tracking_plugin() {
-        // WC Shipment Tracking (official) / AST / DHL — share the same class or meta key.
+        // WC Shipment Tracking, AST and DHL share the same class or meta key.
         if ( class_exists( 'WC_Shipment_Tracking' ) || class_exists( 'WC_Advanced_Shipment_Tracking' ) ) {
             return true;
         }

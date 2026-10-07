@@ -1,9 +1,6 @@
 <?php
 /**
- * Predefined Templates Registry.
- *
- * Central source for all predefined template data, categories, and JSON files.
- * Used by Templates Page, Setup Wizard, and Import Modal.
+ * Predefined templates registry.
  *
  * @package RockyThemes\WPInvoicePro\Templates
  */
@@ -16,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class PredefinedTemplates
+ * Registry of predefined templates and their categories.
  */
 class PredefinedTemplates {
 
@@ -36,8 +33,7 @@ class PredefinedTemplates {
 	 * @return array Categories with id, name, and description.
 	 */
 	public static function get_categories(): array {
-		// Only categories that actually have a design behind them: an empty grid
-		// in a plugin cut down from a paid one reads as removed functionality.
+		// Only categories with a design behind them, so no category grid is empty.
 		$used = array();
 		foreach ( self::get_templates() as $template ) {
 			foreach ( $template['categories'] as $category ) {
@@ -204,8 +200,7 @@ class PredefinedTemplates {
 	/**
 	 * Read a bundled design.
 	 *
-	 * The ZIP carries the layout plus its images, which are sideloaded into the
-	 * Media Library on import.
+	 * Its images are sideloaded into the Media Library.
 	 *
 	 * @param int $id Template ID.
 	 * @return array|null Template data, or null when the design is not bundled.
@@ -220,9 +215,7 @@ class PredefinedTemplates {
 	}
 
 	/**
-	 * Get templates for REST API response.
-	 *
-	 * Returns templates without internal paths, suitable for public API.
+	 * Get templates for the REST API response, without internal paths.
 	 *
 	 * @return array Templates for API.
 	 */

@@ -24,7 +24,6 @@
          */
         bindEvents: function() {
 
-            // Template actions
             $(document).on('click', '.wpinvoice-trash-template', this.trashTemplate);
             $(document).on('click', '.wpinvoice-restore-template', this.restoreTemplate);
             $(document).on('click', '.wpinvoice-delete-permanently', this.deletePermanently);
@@ -32,64 +31,51 @@
             $(document).on('click', '.wpinvoice-duplicate-template', this.duplicateTemplate);
             $(document).on('click', '.wpinvoice-set-default', this.setDefaultTemplate);
 
-            // Quick Edit
             $(document).on('click', '.wpinvoice-quick-edit', this.openQuickEdit);
             $(document).on('click', '.wpinvoice-quick-edit-cancel', this.cancelQuickEdit);
             $(document).on('click', '.wpinvoice-quick-edit-save', this.saveQuickEdit);
             $(document).on('keydown', '.wpinvoice-quick-edit-name', this.handleQuickEditKeydown);
 
-            // Modal
             $(document).on('click', '.wpinvoice-add-template', this.openModal);
             $(document).on('click', '.wpinvoice-admin-modal-close, .wpinvoice-admin-modal-cancel, .wpinvoice-admin-modal-overlay', this.closeModal);
             $(document).on('click', '.wpinvoice-create-template-btn', this.createTemplate);
 
-            // Template card selection
             $(document).on('change', '.wpinvoice-template-card input', this.selectTemplateCard);
 
-            // Category filter
             $(document).on('click', '.wpinvoice-category-pill', this.filterByCategory);
 
-            // Template preview (Add New modal - predefined templates)
             $(document).on('click', '.wpinvoice-template-preview-btn', this.showTemplatePreview.bind(this));
             $(document).on('click', '.wpinvoice-tpl-preview-back', this.hideTemplatePreview);
             $(document).on('click', '.wpinvoice-use-template-btn', this.useTemplateFromPreview);
             $(document).on('click', '.wpinvoice-tpl-preview-nav-btn', this.navigatePreview.bind(this));
 
-            // Template list preview modal (scoped to #wpinvoice-template-preview-modal to avoid conflicts with Canvas Editor)
+            // Scoped to #wpinvoice-template-preview-modal to stay clear of the canvas editor's modal.
             $(document).on('click', '.wpinvoice-preview-template', this.openTemplatePreview);
             $(document).on('click', '#wpinvoice-template-preview-modal .wpinvoice-preview-modal-close, #wpinvoice-template-preview-modal .wpinvoice-preview-modal-overlay', this.closeTemplatePreview);
             $(document).on('keydown', this.handlePreviewEscape);
 
-            // Settings
             $(document).on('submit', '#wpinvoice-settings-form', this.saveSettings);
             $(document).on('change', 'input[name="invoice_number_mode"]', this.toggleCustomNumberSettings);
             $(document).on('change', 'input[name="attach_to_emails"]', this.toggleEmailTypes);
             $(document).on('change', '#auto_generate_invoice', this.toggleAutoGenerateStatuses);
 
-            // Invoice number live preview
             $(document).on('input', '#invoice_number_prefix, #invoice_number_start, #invoice_number_padding, #invoice_number_suffix', this.updateInvoiceNumberPreview);
 
-            // Logo upload
             $(document).on('click', '.wpinvoice-upload-logo', this.uploadLogo);
             $(document).on('click', '.wpinvoice-remove-logo', this.removeLogo);
 
-            // Fetch WooCommerce info
             $(document).on('click', '.wpinvoice-fetch-wc-info', this.fetchWooCommerceInfo);
 
-            // Bulk actions (Templates page)
             $(document).on('change', '#cb-select-all-1, #cb-select-all-2', this.toggleSelectAll);
             $(document).on('change', 'input[name="template_ids[]"]', this.updateSelectAllState);
             $(document).on('submit', '#wpinvoice-templates-form', this.handleBulkAction);
 
-            // Dashboard bulk selection
             $(document).on('change', '#wpinvoice-select-all', this.dashboardSelectAll);
             $(document).on('change', '#wpinvoice-dashboard-bulk-form input[name="order_ids[]"]', this.dashboardUpdateSelection);
             $(document).on('click', '#wpinvoice-bulk-bar button[value="generate_invoice"]', this.dashboardGenerateInvoices);
 
-            // Dashboard order status filter
             $(document).on('change', '#wpinvoice-order-filter', this.dashboardApplyOrderFilter);
 
-            // Category assignments (Settings -> Assignments tab)
             $(document).on('click', '.wpinvoice-add-assignment', this.addAssignment);
             $(document).on('click', '.wpinvoice-delete-assignment', this.deleteAssignment);
         },
@@ -297,11 +283,9 @@
             var $row = $(this).closest('tr');
             var templateName = $(this).data('template-name');
 
-            // Close any other open quick edit forms
             $('.wpinvoice-quick-edit-form').hide();
             $('.wpinvoice-template-name-display').show();
 
-            // Show this row's quick edit form
             $row.find('.wpinvoice-template-name-display').hide();
             $row.find('.wpinvoice-quick-edit-form').show();
             $row.find('.wpinvoice-quick-edit-name').val(templateName).focus().select();
@@ -371,11 +355,9 @@
                 },
                 success: function(response) {
                     if (response.success) {
-                        // Update the displayed name
                         $row.find('.row-title').text(response.data.name);
                         $row.find('.wpinvoice-quick-edit').data('template-name', response.data.name);
 
-                        // Close the quick edit form
                         $row.find('.wpinvoice-quick-edit-form').hide();
                         $row.find('.wpinvoice-template-name-display').show();
 
@@ -401,7 +383,6 @@
          * @param {string} message Notice message.
          */
         showNotice: function(type, message) {
-            // Other pages: show at top.
             $('.wpinvoice-pro-wrap > .notice').remove();
 
             var $notice = $('<div class="notice notice-' + type + ' is-dismissible"><p>' + message + '</p>' +
@@ -437,7 +418,6 @@
                 onConfirm: function() {}
             }, options);
 
-            // Remove any existing confirm modal.
             $('#wpinvoice-confirm-modal').remove();
 
             var confirmBtnClass = settings.destructive
@@ -463,10 +443,9 @@
 
             $('body').append(html);
 
-            // Close on dismiss buttons and overlay.
             $('#wpinvoice-confirm-modal').on('click', '.wpinvoice-confirm-dismiss', function(e) {
                 e.preventDefault();
-                // Don't close if clicking inside modal content (unless it's a dismiss button).
+                // Don't close on clicks inside the modal content, except on a dismiss button.
                 if ($(e.target).closest('.wpinvoice-admin-modal-content').length &&
                     !$(e.target).hasClass('wpinvoice-confirm-dismiss')) {
                     return;
@@ -474,14 +453,12 @@
                 $('#wpinvoice-confirm-modal').remove();
             });
 
-            // Confirm action.
             $('#wpinvoice-confirm-modal').on('click', '.wpinvoice-confirm-accept', function(e) {
                 e.preventDefault();
                 $('#wpinvoice-confirm-modal').remove();
                 settings.onConfirm();
             });
 
-            // Close on Escape key.
             $(document).one('keydown.wpinvoiceConfirm', function(e) {
                 if (e.key === 'Escape' && $('#wpinvoice-confirm-modal').length) {
                     $('#wpinvoice-confirm-modal').remove();
@@ -525,7 +502,6 @@
             $('#wpinvoice-add-template-modal').hide();
             $('#wpinvoice-new-template-form')[0].reset();
 
-            // Reset to main view and default states
             $('.wpinvoice-modal-preview-view').hide();
             $('.wpinvoice-modal-main-view').show();
             $('.wpinvoice-template-card').removeClass('selected hidden');
@@ -535,8 +511,7 @@
         },
 
         /**
-         * Open template preview modal (from templates list).
-         * Dispatches event for React preview component.
+         * Ask the React preview component to open a template from the list.
          *
          * @param {Event} e Click event.
          */
@@ -547,7 +522,6 @@
             var templateId = $btn.data('template-id');
             var templateName = $btn.data('template-name');
 
-            // Dispatch custom event for React preview component
             window.dispatchEvent(new CustomEvent('wpinvoiceOpenPreview', {
                 detail: {
                     templateId: templateId,
@@ -557,8 +531,7 @@
         },
 
         /**
-         * Close template preview modal.
-         * Note: React handles its own modal closing now.
+         * Close handler for the template preview modal.
          *
          * @param {Event} e Click event.
          */
@@ -570,8 +543,7 @@
         },
 
         /**
-         * Handle Escape key to close preview modal.
-         * Note: React handles its own Escape key now.
+         * Escape handler for the preview modal.
          *
          * @param {Event} e Keydown event.
          */
@@ -643,11 +615,9 @@
             var $pill = $(this);
             var category = $pill.data('category');
 
-            // Update active pill
             $('.wpinvoice-category-pill').removeClass('active');
             $pill.addClass('active');
 
-            // Filter templates
             $('.wpinvoice-template-card').each(function() {
                 var $card = $(this);
                 var categories = $card.data('categories');
@@ -655,7 +625,7 @@
                 if (category === 'all') {
                     $card.removeClass('hidden');
                 } else if (categories === '' || categories === undefined) {
-                    // Blank template - always show
+                    // The blank template has no categories and is always shown.
                     $card.removeClass('hidden');
                 } else {
                     var categoryArray = categories.split(',');
@@ -685,18 +655,14 @@
             if ($preview.length) {
                 var imgSrc = $preview.attr('src');
 
-                // Store the template value for "Use This Template"
                 var templateValue = $card.find('input[type="radio"]').val();
                 $('.wpinvoice-modal-preview-view').data('template-value', templateValue);
 
-                // Store current card for navigation
                 $('.wpinvoice-modal-preview-view').data('current-card', $card);
 
-                // Update preview view
                 $('.wpinvoice-tpl-preview-title').text(templateName);
                 $('.wpinvoice-tpl-preview-image').attr('src', imgSrc);
 
-                // Switch views
                 $('.wpinvoice-modal-main-view').hide();
                 $('.wpinvoice-modal-preview-view').show();
 
@@ -727,17 +693,14 @@
             var templateValue = $('.wpinvoice-modal-preview-view').data('template-value');
 
             if (templateValue) {
-                // Select the template
                 var $radio = $('input[name="starting_point"][value="' + templateValue + '"]');
                 $radio.prop('checked', true);
                 $('.wpinvoice-template-card').removeClass('selected');
                 $radio.closest('.wpinvoice-template-card').addClass('selected');
 
-                // Go back to main view
                 $('.wpinvoice-modal-preview-view').hide();
                 $('.wpinvoice-modal-main-view').show();
 
-                // Focus on template name input
                 $('#template_name').focus();
             }
         },
@@ -753,7 +716,7 @@
             var $currentCard = $('.wpinvoice-modal-preview-view').data('current-card');
             if (!$currentCard) return;
 
-            // Get visible template cards with preview images (excludes blank)
+            // Visible cards with a preview image. The blank template has none.
             var $visibleCards = $('.wpinvoice-template-card:not(.hidden)').filter(function() {
                 return $(this).find('.wpinvoice-template-preview img').length > 0;
             });
@@ -845,13 +808,10 @@
             var padding = parseInt($('#invoice_number_padding').val(), 10) || 4;
             var suffix = $('#invoice_number_suffix').val() || '';
 
-            // Pad the number with leading zeros
             var paddedNumber = String(start).padStart(padding, '0');
 
-            // Build preview
             var preview = prefix + paddedNumber + suffix;
 
-            // Update preview element
             $('.wpinvoice-number-preview').text(preview);
         },
 
@@ -938,7 +898,6 @@
                 },
                 success: function(response) {
                     if (response.success) {
-                        // Populate form fields
                         if (response.data.company_name) {
                             $('#company_name').val(response.data.company_name);
                         }
@@ -996,7 +955,7 @@
 
             var action = $('#bulk-action-selector-top').val();
 
-            // Check bottom selector if top is default
+            // Fall back to the bottom selector when the top one is unset.
             if (action === '-1') {
                 action = $('#bulk-action-selector-bottom').val();
             }
@@ -1014,7 +973,6 @@
                 return;
             }
 
-            // Confirmation messages by action
             var confirmMessages = {
                 'trash': 'Move ' + ids.length + ' template(s) to trash?',
                 'restore': 'Restore ' + ids.length + ' template(s)?',
@@ -1074,7 +1032,6 @@
             $('#wpinvoice-selected-num').text(count);
 
             if (count > 0) {
-                // Check if any selected order doesn't have invoice
                 var hasOrdersWithoutInvoice = false;
                 $checked.each(function() {
                     if ($(this).data('has-invoice') == 0) {
@@ -1114,7 +1071,6 @@
             var $checked = $('#wpinvoice-dashboard-bulk-form input[name="order_ids[]"]:checked');
             var ordersToGenerate = [];
 
-            // Collect orders without invoice
             $checked.each(function() {
                 if ($(this).data('has-invoice') == 0) {
                     ordersToGenerate.push($(this).val());
@@ -1125,10 +1081,8 @@
                 return;
             }
 
-            // Disable button during processing
             $btn.prop('disabled', true).html('<span class="dashicons dashicons-update spin"></span> Generating...');
 
-            // Show spinners in Actions column for orders being processed
             ordersToGenerate.forEach(function(orderId) {
                 var $row = $('input[name="order_ids[]"][value="' + orderId + '"]').closest('tr');
                 $row.find('td:last-child').html('<span class="spinner is-active" style="float:none;margin:0;"></span>');
@@ -1137,7 +1091,6 @@
             // Generate invoices sequentially
             var generateNext = function(index) {
                 if (index >= ordersToGenerate.length) {
-                    // All done - update button
                     $btn.prop('disabled', false);
                     WPInvoiceProAdmin.dashboardUpdateBulkBar();
                     return;
@@ -1159,7 +1112,6 @@
                         generateNext(index + 1);
                     },
                     error: function() {
-                        // On error, show error icon or restore original
                         var $row = $('input[name="order_ids[]"][value="' + orderId + '"]').closest('tr');
                         $row.find('td:last-child').html('<span class="dashicons dashicons-warning" style="color:#d63638;"></span>');
                         generateNext(index + 1);
@@ -1180,13 +1132,11 @@
             var $checkbox = $('input[name="order_ids[]"][value="' + orderId + '"]');
             var $row = $checkbox.closest('tr');
 
-            // Update has-invoice data attribute
             $checkbox.data('has-invoice', 1);
 
-            // Update Invoice # column (second column after checkbox)
+            // Invoice # is the second column, after the checkbox.
             $row.find('td:eq(1)').html('<strong>' + data.invoice_number + '</strong>');
 
-            // Update Actions column with view button
             $row.find('td:last-child').html(
                 '<a href="' + data.view_url + '" class="button button-small" target="_blank" title="View Invoice">' +
                 '<span class="dashicons dashicons-visibility"></span></a>'
@@ -1269,7 +1219,6 @@
         }
     };
 
-    // Initialize on document ready
     $(document).ready(function() {
         WPInvoiceProAdmin.init();
     });

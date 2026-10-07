@@ -1,8 +1,6 @@
 /**
  * Products Table Renderer component.
  *
- * Renders order items table with header and body styling.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -26,12 +24,10 @@ export default function ProductsTableRenderer( {
 	elementType = 'products_table',
 	mode = 'preview',
 } ) {
-	// Use real order data if available
 	const order = orderData || SAMPLE_ORDER;
 	const items = order.items || SAMPLE_ORDER.items;
 	const currency = order.currency || SAMPLE_ORDER.currency;
 
-	// Body typography (with inheritance)
 	const bodyTypography = getTypographyStyle( settings, documentSettings, elementType );
 	const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 12;
 	const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
@@ -40,7 +36,6 @@ export default function ProductsTableRenderer( {
 	const lineHeight = settings.lineHeight || documentSettings?.defaultLineHeight || '';
 	const color = settings.color || documentSettings?.defaultColor || '#333333';
 
-	// Header typography (separate settings)
 	const headerFontSize = settings.headerFontSize || fontSize;
 	const headerFontFamily = settings.headerFontFamily || fontFamily;
 	const headerFontWeight = settings.headerFontWeight || documentSettings?.defaultFontWeight || 'bold';
@@ -49,16 +44,13 @@ export default function ProductsTableRenderer( {
 	const headerBg = settings.headerBackground || '#f0f0f0';
 	const headerColor = settings.headerColor || documentSettings?.defaultHeadingColor || documentSettings?.defaultColor || '#333333';
 
-	// Other styles
 	const borderColor = settings.borderColor || '#eeeeee';
 	const alternateRowColor = settings.alternateRowColor || '';
 
-	// Sale price colors
 	const regularPriceColor = settings.regularPriceColor || '#999999';
 	const salePriceColor = settings.salePriceColor || '#e74c3c';
 
-	// Heading border (per-side). Defaults reproduce the legacy 1px solid bottom
-	// underline; empty color falls back to the row Border Color.
+	// Heading border defaults to a 1px solid bottom line. An empty color falls back to the row border color.
 	const headingBorderColor = settings.headingBorderColor || borderColor;
 	const hb = getBorderStyle( {
 		width: settings.headingBorderWidth || { top: 0, right: 0, bottom: 1, left: 0 },
@@ -67,8 +59,7 @@ export default function ProductsTableRenderer( {
 		radius: settings.headingBorderRadius || 0,
 	} );
 
-	// Header cell base (top/bottom borders apply to every <th>; left/right and the
-	// outer corner radii are added only to the first/last cell below).
+	// Top and bottom borders go on every th. Left, right and the outer radii only on the first and last cell.
 	const baseTh = {
 		padding: '10px 12px',
 		textAlign: 'left',
@@ -91,8 +82,7 @@ export default function ProductsTableRenderer( {
 		...( hb.borderRadius ? { borderTopRightRadius: hb.borderRadius, borderBottomRightRadius: hb.borderRadius } : {} ),
 	};
 
-	// Heading cells (Item; SKU; Qty; Price + Total) — built as a list so the
-	// first/last cells are unambiguous for the left/right edge borders.
+	// Built as a list so the first and last cells are known for the edge borders.
 	const headerCells = [
 		{ key: 'item', label: 'Item', align: 'left' },
 		...( settings.showSku ? [ { key: 'sku', label: 'SKU', align: 'left' } ] : [] ),
@@ -106,8 +96,7 @@ export default function ProductsTableRenderer( {
 	];
 	const lastHeaderIdx = headerCells.length - 1;
 
-	// Body cell style. The last row drops the bottom border so the table doesn't
-	// end with a trailing line.
+	// The last row drops the bottom border, so the table does not end with a line.
 	const tdStyle = {
 		padding: '10px 12px',
 		borderBottom: `1px solid ${ borderColor }`,
@@ -120,9 +109,7 @@ export default function ProductsTableRenderer( {
 		...( lineHeight ? { lineHeight } : {} ),
 	};
 
-	// Table style. border-collapse: separate (+ zero spacing) so per-cell radius
-	// on the heading can render; visually identical to collapse for bottom-only
-	// cell borders.
+	// border-collapse: separate with zero spacing, so the heading cells can render a radius.
 	const tableStyle = {
 		width: '100%',
 		borderCollapse: 'separate',
@@ -134,7 +121,7 @@ export default function ProductsTableRenderer( {
 		...( lineHeight ? { lineHeight } : {} ),
 	};
 
-	// Whole-table (exterior) border lives on the wrapper so radius + clipping work.
+	// The outer table border lives on the wrapper so radius and clipping work.
 	const tableBorder = getBorderStyle( {
 		width: settings.tableBorderWidth || { top: 0, right: 0, bottom: 0, left: 0 },
 		style: settings.tableBorderStyle || 'solid',
@@ -142,7 +129,6 @@ export default function ProductsTableRenderer( {
 		radius: settings.tableBorderRadius || 0,
 	} );
 
-	// Container style
 	const containerStyle = {
 		...getMarginStyle( settings.margin ),
 		...tableBorder,
@@ -150,7 +136,6 @@ export default function ProductsTableRenderer( {
 		...( tableBorder.borderRadius ? { overflow: 'hidden' } : {} ),
 	};
 
-	// Get row style with alternate background
 	const getRowStyle = ( index ) => {
 		if ( alternateRowColor && index % 2 === 1 ) {
 			return { backgroundColor: alternateRowColor };
@@ -158,7 +143,6 @@ export default function ProductsTableRenderer( {
 		return {};
 	};
 
-	// Body cell style for a row: the last row has no bottom border.
 	const getTd = ( index ) => ( index === items.length - 1 ? tdStyleLast : tdStyle );
 
 	return (

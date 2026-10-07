@@ -1,22 +1,15 @@
-/**
- * Preview-Only Bundle Styles
- *
- * Imports the full editor stylesheet to ensure consistent rendering
- * between Canvas Editor preview and Templates List preview.
+/*
+ * Preview-only bundle styles.
  *
  * @package RockyThemes\WPInvoicePro
  */
 
-// Import the full editor styles to ensure elements render correctly
-// This includes all element renderers, preview paper, and preview modal styles
+// The full editor styles: element renderers, preview paper and preview modal.
 @import '../../editor/styles/editor';
 
-// ============================================
-// Standalone Preview-Specific Styles
-// These are only needed for the Templates List preview context
-// ============================================
+// Styles used only by the Templates list preview.
 
-// Loading Overlay (for standalone preview - fetching template data)
+// Loading overlay, shown while the template data is fetched.
 .wpinvoice-preview-loading-overlay {
     position: fixed;
     top: 0;
@@ -45,7 +38,7 @@
     }
 }
 
-// Error Overlay (for standalone preview - failed to load template)
+// Error overlay, shown when the template fails to load.
 .wpinvoice-preview-error-overlay {
     position: fixed;
     top: 0;

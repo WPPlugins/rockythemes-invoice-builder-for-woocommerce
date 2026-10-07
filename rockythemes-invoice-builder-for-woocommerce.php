@@ -3,18 +3,18 @@
  * Plugin Name: RockyThemes Invoice Builder for WooCommerce
  * Plugin URI: https://wpinvoice.pro
  * Description: Design WooCommerce invoices and receipts in a drag-and-drop editor, then attach the PDF to order emails automatically.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: RockyThemes
  * Author URI: https://rockythemes.com
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: rockythemes-invoice-builder-for-woocommerce
  * Requires at least: 6.2
- * Tested up to: 7.0
+ * Tested up to: 7.1
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 8.0
- * WC tested up to: 11.0
+ * WC tested up to: 11.1
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin version.
  */
-define( 'WPINVOICE_IBWC_VERSION', '1.0.0' );
+define( 'WPINVOICE_IBWC_VERSION', '1.0.1' );
 
 /**
  * Plugin file path.
@@ -65,7 +65,6 @@ define( 'WPINVOICE_IBWC_MIN_WP_VERSION', '6.2' );
  * @return bool
  */
 function wpinvoice_ibwc_is_woocommerce_active() {
-    // Check if WooCommerce class exists (handles both single site and multisite).
     if ( class_exists( 'WooCommerce' ) ) {
         return true;
     }
@@ -153,18 +152,14 @@ function wpinvoice_ibwc_woocommerce_version_notice() {
 }
 
 /**
- * Activation hook - prevent activation if WooCommerce is not active.
+ * Activation hook. Aborts when WooCommerce is not active.
  *
  * @return void
  */
 function wpinvoice_ibwc_activate() {
     /*
-     * Refuse to run alongside a paid WPInvoice build. Both write the same
-     * tables and options, so two of them in one request is not a supported
-     * state - and the paid build already does everything this one does.
-     *
-     * wp_die() here aborts the activation cleanly: WordPress fires this hook
-     * before it adds the plugin to active_plugins, so nothing is left half on.
+     * Both builds write the same tables and options, so only one may be active.
+     * wp_die() aborts cleanly: this hook fires before the plugin is added to active_plugins.
      */
     if ( defined( 'WPINVOICE_PRO_FILE' ) && WPINVOICE_PRO_FILE !== __FILE__ ) {   // paid-build-symbol
         wp_die(
@@ -181,7 +176,6 @@ function wpinvoice_ibwc_activate() {
         );
     }
 
-    // Check if WooCommerce is active.
     if ( ! wpinvoice_ibwc_is_woocommerce_active() ) {
         deactivate_plugins( plugin_basename( __FILE__ ) );
         wp_die(
@@ -198,7 +192,6 @@ function wpinvoice_ibwc_activate() {
         );
     }
 
-    // Load the Activator class and run activation.
     require_once WPINVOICE_IBWC_PATH . 'vendor/autoload.php';
     \RockyThemes\WPInvoicePro\Core\Activator::activate();
 }
@@ -218,12 +211,7 @@ register_deactivation_hook( __FILE__, 'wpinvoice_ibwc_deactivate' );
 /**
  * Stand down when a paid WPInvoice build is running.
  *
- * Both builds read and write the same tables and the same options, so only one
- * of them may run at a time. The paid build is detected by its own constant
- * rather than by a folder name, so renaming either plugin directory changes
- * nothing. This runs on plugins_loaded, by which point WordPress has included
- * every active plugin's main file, so it does not matter which build loaded
- * first.
+ * Both builds share the same tables and options, so only one may run at a time.
  *
  * @return bool True when this build has stood down for the other one.
  */
@@ -231,10 +219,10 @@ function wpinvoice_ibwc_hand_over() {
     static $handed_over = null;
 
     if ( null === $handed_over ) {
-        // The paid build's constant, read deliberately. The second test keeps
-        // this correct in the source tree, where this build still declares the
-        // same name; in the packaged build the name belongs to the paid plugin
-        // alone.
+        /*
+         * The paid build's constant. The second test covers the source tree, where this build
+         * declares the same name.
+         */
         $handed_over = defined( 'WPINVOICE_PRO_FILE' )      // paid-build-symbol
             && WPINVOICE_PRO_FILE !== __FILE__;            // paid-build-symbol
     }
@@ -243,24 +231,20 @@ function wpinvoice_ibwc_hand_over() {
         return false;
     }
 
-    // Only touch the database from a real admin pageview: never from a customer
-    // request, an AJAX call or cron.
+    // Only touch the database from a real admin pageview.
     if ( ! is_admin() || wp_doing_ajax() || ( defined( 'DOING_CRON' ) && DOING_CRON ) ) {
         return true;
     }
 
-    // The stored data is now shared with another build. Neither build's
-    // uninstall routine may drop it while the other one is still installed.
+    // The data is now shared: neither build's uninstall may drop it while the other is installed.
     update_option( 'wpinvoice_pro_preserve_data', 1 );
 
     // Let the paid build tell the user what happened, and when.
     update_option( 'wpinvoice_handed_over_from_free', time() );
 
     /*
-     * Both builds read the same onboarding flag. This site is already
-     * configured, so do not let the other build re-run its setup wizard over
-     * live data - its "Blank Template" step moves the default away from the
-     * template this shop actually uses.
+     * Both builds read the same onboarding flag. Set it on a configured site so the paid
+     * build does not re-run its setup wizard over live data.
      */
     if ( ! get_option( 'wpinvoice_pro_wizard_completed', false ) && wpinvoice_ibwc_install_has_data() ) {
         update_option( 'wpinvoice_pro_wizard_completed', true );
@@ -269,12 +253,8 @@ function wpinvoice_ibwc_hand_over() {
     require_once ABSPATH . 'wp-admin/includes/plugin.php';
 
     /*
-     * Silent, deliberately. A non-silent deactivation fires this build's
-     * deactivation hook, which loads its Composer autoloader inside a request
-     * the other build is still booting in. Nothing is lost by skipping it:
-     * Activator::deactivate() only clears a cron hook nothing schedules and
-     * flushes rewrite rules, and the other build re-flushes anyway because
-     * wpinvoice_pro_rewrite_version changes.
+     * Silent: the deactivation hook would load this build's Composer autoloader while the other
+     * build is still booting. It only flushes rewrite rules, which the other build does anyway.
      */
     deactivate_plugins( plugin_basename( __FILE__ ), true );
 
@@ -284,10 +264,7 @@ function wpinvoice_ibwc_hand_over() {
 }
 
 /**
- * Has this install actually been used?
- *
- * Used to decide whether the other build's setup wizard would be re-running
- * over real work, rather than onboarding a genuinely fresh site.
+ * Whether this install holds real data: a company name or a non-blank active template.
  *
  * @return bool
  */
@@ -309,8 +286,7 @@ function wpinvoice_ibwc_install_has_data() {
 
     $table = $wpdb->prefix . 'wpinvoice_templates';
 
-    // The table goes in through the %i identifier placeholder and each blank id
-    // through its own %d, so nothing is interpolated into the SQL.
+    // The table goes through %i and each blank id through its own %d, so nothing is interpolated.
     if ( $blanks ) {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom plugin table with no WP_Query equivalent, and this one-off check has to see the rows as they are right now.
         return (int) $wpdb->get_var(
@@ -360,19 +336,16 @@ function wpinvoice_ibwc_init() {
         return;
     }
 
-    // Check if WooCommerce is active.
     if ( ! wpinvoice_ibwc_is_woocommerce_active() ) {
         add_action( 'admin_notices', 'wpinvoice_ibwc_woocommerce_missing_notice' );
         return;
     }
 
-    // Check WooCommerce version compatibility.
     if ( ! wpinvoice_ibwc_is_woocommerce_version_compatible() ) {
         add_action( 'admin_notices', 'wpinvoice_ibwc_woocommerce_version_notice' );
         return;
     }
 
-    // Load Composer autoloader.
     if ( file_exists( WPINVOICE_IBWC_PATH . 'vendor/autoload.php' ) ) {
         require_once WPINVOICE_IBWC_PATH . 'vendor/autoload.php';
     } else {
@@ -385,7 +358,6 @@ function wpinvoice_ibwc_init() {
         return;
     }
 
-    // Initialize the plugin.
     \RockyThemes\WPInvoicePro\Core\Plugin::get_instance();
 }
 add_action( 'plugins_loaded', 'wpinvoice_ibwc_init' );
@@ -396,10 +368,10 @@ add_action( 'plugins_loaded', 'wpinvoice_ibwc_init' );
  * @return void
  */
 function wpinvoice_ibwc_declare_hpos_compatibility() {
-    // Runs before plugins_loaded, so it cannot rely on the stand-down having
-    // happened yet - test the paid build's constant directly. Declaring
-    // compatibility twice for two different files is not fatal, but the paid
-    // build is the one that will actually handle the orders.
+    /*
+     * Runs before plugins_loaded, so the stand-down has not happened yet. Test the paid
+     * build's constant directly.
+     */
     if ( defined( 'WPINVOICE_PRO_FILE' ) && WPINVOICE_PRO_FILE !== __FILE__ ) {   // paid-build-symbol
         return;
     }

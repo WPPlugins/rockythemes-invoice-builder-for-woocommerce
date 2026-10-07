@@ -183,7 +183,7 @@
     margin: 0 0 10px 0;
 }
 
-/* Template list table - use WordPress defaults, minimal overrides */
+/* Template list table */
 .wpinvoice-templates-table.wp-list-table {
     margin-top: 0;
 }
@@ -561,7 +561,6 @@
     padding: 15px 10px;
 }
 
-/* Logo upload */
 .wpinvoice-logo-upload {
     display: flex;
     flex-direction: column;
@@ -757,7 +756,7 @@
     gap: 20px;
 }
 
-/* Card body without padding adjustment */
+/* Card body */
 .wpinvoice-card-body {
     padding: 0;
 }
@@ -1462,10 +1461,7 @@ html.wpinvoice-modal-open body {
     margin-left: 5px;
 }
 
-/* ========================================
-   WP 7.0 button polish: a button's icon always
-   uses the same color as its text (icon = text).
-   ======================================== */
+/* Button icons inherit the button text color. */
 
 .wp-core-ui .button .dashicons,
 .wp-core-ui .button-primary .dashicons,

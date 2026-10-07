@@ -1,8 +1,5 @@
 /**
- * Label Value Renderer component.
- *
- * Renders label-value elements: invoice_number, issue_date, due_date,
- * payment_method, subtotal, tax, discount, shipping, fees.
+ * Renderer for label-value elements: invoice number, dates, payment method and totals.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -42,17 +39,15 @@ export default function LabelValueRenderer( {
 	const order = orderData || SAMPLE_ORDER;
 	const currency = order.currency || SAMPLE_ORDER.currency;
 
-	// Get styles
 	const tableStyle = getTableStyle( settings, documentSettings, elementType );
 	const { isJustifyFull, effectiveAlignment, labelStyle, valueStyle } = getJustifyConfig( settings );
 
-	// Get value from data source
 	const templateType = window.wpinvoiceProEditor?.templateType || 'invoice';
 	const dataSource = getDataSource( elementType, templateType );
 	const valueFormatting = getValueFormatting( elementType );
 	let rawValue = getValueFromDataSource( order, dataSource );
 
-	// Special handling for date elements — always use order data or today.
+	// Dates come from the order, falling back to today.
 	if ( valueFormatting?.type === 'date' ) {
 		const today = new Date().toISOString().split( 'T' )[ 0 ];
 
@@ -69,7 +64,6 @@ export default function LabelValueRenderer( {
 		}
 	}
 
-	// Format value based on type
 	let formattedValue = '';
 	if ( valueFormatting ) {
 		if ( valueFormatting.type === 'currency' ) {
@@ -84,19 +78,16 @@ export default function LabelValueRenderer( {
 			formattedValue = rawValue || '';
 		}
 
-		// Apply bold formatting
 		if ( valueFormatting.bold ) {
 			formattedValue = <strong>{ formattedValue }</strong>;
 		}
 	} else {
-		// Default: just show the raw value
 		formattedValue = rawValue !== null ? String( rawValue ) : '';
 	}
 
 	const label = settings.label ?? 'Label:';
 	const hasLabel = label.trim() !== '';
 
-	// Render label content based on mode
 	const labelContent = hasLabel ? (
 		mode === 'canvas' ? (
 			<VariableHighlight
@@ -109,7 +100,7 @@ export default function LabelValueRenderer( {
 		)
 	) : null;
 
-	// Justify Full: two-column layout with label left, value right
+	// Justify Full: two columns, label left and value right.
 	if ( isJustifyFull ) {
 		return (
 			<table

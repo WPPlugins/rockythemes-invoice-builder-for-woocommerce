@@ -1,7 +1,5 @@
 /**
- * Keyboard shortcuts hook.
- *
- * Handles global keyboard shortcuts for the editor.
+ * Global keyboard shortcuts for the editor.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -46,7 +44,6 @@ export default function useKeyboardShortcuts( { onPreview, dialog } = {} ) {
             const { key, ctrlKey, metaKey, shiftKey } = event;
             const isModifierKey = ctrlKey || metaKey;
 
-            // Don't capture shortcuts when typing in input/textarea
             const activeElement = document.activeElement;
             const isInputActive =
                 activeElement?.tagName === 'INPUT' ||
@@ -78,7 +75,7 @@ export default function useKeyboardShortcuts( { onPreview, dialog } = {} ) {
                 return;
             }
 
-            // Don't process other shortcuts when input is active
+            // The shortcuts below are ignored while typing in a field.
             if ( isInputActive ) {
                 return;
             }
@@ -86,7 +83,6 @@ export default function useKeyboardShortcuts( { onPreview, dialog } = {} ) {
             // Delete selected element: Delete or Backspace
             if ( ( key === 'Delete' || key === 'Backspace' ) && selectedElementId && selectedSection ) {
                 event.preventDefault();
-                // Use custom dialog if available, otherwise fallback to native confirm
                 const confirmDelete = async () => {
                     if ( dialog ) {
                         return await dialog.confirm( {
@@ -156,7 +152,6 @@ export default function useKeyboardShortcuts( { onPreview, dialog } = {} ) {
         ]
     );
 
-    // Add event listener
     useEffect( () => {
         document.addEventListener( 'keydown', handleKeyDown );
         return () => {

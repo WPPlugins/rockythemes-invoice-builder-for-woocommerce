@@ -2,8 +2,6 @@
 /**
  * Total Renderer.
  *
- * Renders the total element with background color.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -17,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 
 /**
- * Class TotalRenderer
+ * Renders the order total element.
  */
 class TotalRenderer extends BaseRenderer {
 
@@ -31,17 +29,13 @@ class TotalRenderer extends BaseRenderer {
 		$label    = $this->replace_variables( $label );
 		$bg_color = $this->get_setting( 'backgroundColor', '#f0f0f0' );
 
-		// Get total value from order.
 		$total = $this->order ? (float) $this->order->get_total() : 0;
 		$value = $this->format_currency( $total );
 
-		// Override font size and weight for total.
 		$font_size   = $this->get_setting( 'fontSize', 18 );
 		$font_weight = $this->get_setting( 'fontWeight', 'bold' );
 
-		// Build style. In PDF mode keep the margin off the width:100% table
-		// (DomPDF overflows on width:100% + horizontal margin) and carry it on a
-		// wrapper div instead.
+		// In PDF mode the margin goes on a wrapper div. DomPDF overflows on a width:100% table with horizontal margin.
 		$is_pdf       = ( $this->mode === 'pdf' );
 		$margin_style = $this->get_margin_style();
 		$style        = $this->get_typography_style( array(
@@ -51,8 +45,7 @@ class TotalRenderer extends BaseRenderer {
 		$style       .= $is_pdf ? '' : ' ' . $margin_style;
 		$style       .= " background-color: {$bg_color};";
 
-		// Border (per-side). Defaults to none. Carried on the table in both modes
-		// so editor and PDF match; the PDF margin wrapper stays margin-only.
+		// Border sits on the table in both modes so editor and PDF match. The PDF wrapper carries margin only.
 		$border_style = $this->get_border_style(
 			$this->get_setting( 'borderWidth', array( 'top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0 ) ),
 			$this->get_setting( 'borderStyle', 'solid' ),
@@ -67,8 +60,7 @@ class TotalRenderer extends BaseRenderer {
 		$inner_alignment  = $this->settings['innerAlignment'] ?? 'right';
 		$value_width      = $this->get_value_width();
 
-		// Value-only typography. Each property is emitted only when set, so an
-		// empty field inherits from the element typography on the table above.
+		// Value typography is emitted only when set, so an empty field inherits from the table.
 		$value_css   = '';
 		$value_fs    = $this->get_setting( 'valueFontSize', '' );
 		$value_fw    = $this->get_setting( 'valueFontWeight', '' );
@@ -86,8 +78,7 @@ class TotalRenderer extends BaseRenderer {
 			? '<span style="' . esc_attr( trim( $value_css ) ) . '">' . wp_kses_post( $value ) . '</span>'
 			: wp_kses_post( $value );
 
-		// Justify Full: two-column layout with label left, value right.
-		// Use wrapper div for margin to prevent overflow (table width:100% + margin = overflow).
+		// Justify full: label left, value right. Margin goes on a wrapper div, since a 100% table plus margin overflows.
 		if ( $is_justify_full ) {
 			$typography_style = $this->get_typography_style( array(
 				'fontSize'   => $font_size,
@@ -114,7 +105,6 @@ class TotalRenderer extends BaseRenderer {
 
 		// Use two-column table layout for consistent alignment in DomPDF.
 		if ( $is_justify ) {
-			// Justified: label on left, value on right (or vice versa).
 			if ( $inner_alignment === 'left' ) {
 				$content = sprintf(
 					'<table style="width: 100%%; border-collapse: separate; border-spacing: 0; %s">
@@ -143,7 +133,6 @@ class TotalRenderer extends BaseRenderer {
 				);
 			}
 		} else {
-			// Non-justified: single cell with both values.
 			$content = sprintf(
 				'<table style="width: 100%%; border-collapse: separate; border-spacing: 0; %s">
 					<tr>
@@ -157,7 +146,6 @@ class TotalRenderer extends BaseRenderer {
 			);
 		}
 
-		// PDF mode: wrap in a margin-carrying div so the width:100% table doesn't overflow.
 		if ( $is_pdf ) {
 			return sprintf( '<div style="%s">%s</div>', esc_attr( $margin_style ), $content );
 		}

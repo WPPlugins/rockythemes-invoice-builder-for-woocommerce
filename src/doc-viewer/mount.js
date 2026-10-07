@@ -1,10 +1,6 @@
 /**
  * Document viewer mount helper.
  *
- * Shared by the admin and customer-facing entries so both
- * get the same Redux context. InvoicePaper renders element components that may
- * call useSelector, which throws without a Provider.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -14,8 +10,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import DocumentViewer from './DocumentViewer';
 
 /**
- * Minimal store: the viewer never dispatches, it only needs the context to
- * exist for element renderers shared with the editor.
+ * Minimal store: the viewer never dispatches, but shared renderers need the Redux context.
  */
 const minimalStore = configureStore( {
 	reducer: {

@@ -15,11 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class OrderMetaBox
- *
- * Owns the "Invoice" meta box on the WooCommerce order edit screen (both
- * HPOS and legacy CPT) and the two AJAX endpoints it calls back into
- * (print + regenerate). Extracted from WooCommerceIntegration.
+ * "Invoice" meta box on the order edit screen (HPOS and legacy) and its two AJAX endpoints.
  */
 class OrderMetaBox {
 

@@ -1,8 +1,6 @@
 <?php
 /**
- * Dashboard Page class.
- *
- * Handles the plugin dashboard page with statistics and quick actions.
+ * Plugin dashboard page.
  *
  * @package RockyThemes\WPInvoicePro\Admin
  */
@@ -19,9 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class DashboardPage
- *
- * Manages the dashboard UI with statistics and quick actions.
+ * Dashboard screen: statistics, order list and quick actions.
  */
 class DashboardPage {
 
@@ -91,7 +87,6 @@ class DashboardPage {
             wp_send_json_error( array( 'message' => __( 'Order not found.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Generate invoice number using existing WooCommerceIntegration method.
         $integration    = \RockyThemes\WPInvoicePro\Integration\WooCommerceIntegration::get_instance();
         $invoice_number = $integration->generate_invoice_number( $order_id );
 
@@ -198,7 +193,7 @@ class DashboardPage {
         $result = array();
 
         foreach ( $orders as $order ) {
-            // Defensive: skip refunds or anything that isn't a real order.
+            // Skips refunds, which are not WC_Order instances.
             if ( ! $order instanceof \WC_Order ) {
                 continue;
             }
@@ -229,29 +224,22 @@ class DashboardPage {
      * @return void
      */
     public function render() {
-        // Handle bulk print form submission (redirects if valid).
-
         $stats = $this->get_statistics();
 
-        // Pagination parameters.
         $per_page = $this->get_per_page();
         $paged    = isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $filter   = isset( $_GET['order_filter'] ) ? sanitize_key( wp_unslash( $_GET['order_filter'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        // Validate filter.
         if ( ! in_array( $filter, array( 'all', 'with_invoice', 'without_invoice' ), true ) ) {
             $filter = 'all';
         }
 
-        // Calculate offset.
         $offset = ( $paged - 1 ) * $per_page;
 
-        // Get orders and total count.
         $orders      = $this->get_orders_for_dashboard( $per_page, $offset, $filter );
         $total_items = $this->get_orders_count( $filter );
         $total_pages = ceil( $total_items / $per_page );
 
-        // Build base URL for pagination and filter links.
         $base_url = admin_url( 'admin.php?page=wpinvoice' );
         ?>
         <div class="wpinvoice-dashboard">
@@ -537,8 +525,7 @@ class DashboardPage {
                                     <?php esc_html_e( 'Documentation', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                                 </a>
                                 <span class="separator">|</span>
-                                <?php // Support runs through Intercom on the main site, not a separate /support page. ?>
-                                <a href="https://wpinvoice.pro" target="_blank" rel="noopener noreferrer">
+                                <a href="https://wordpress.org/support/plugin/rockythemes-invoice-builder-for-woocommerce/" target="_blank" rel="noopener noreferrer">
                                     <?php esc_html_e( 'Support', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                                 </a>
                             </div>
@@ -556,7 +543,6 @@ class DashboardPage {
      * @return array Statistics data.
      */
     private function get_statistics() {
-        // Total invoices (orders with invoice number meta) - HPOS compatible.
         $invoiced_orders = wc_get_orders( array(
             'type'       => 'shop_order',
             'limit'      => -1,
@@ -571,7 +557,6 @@ class DashboardPage {
         ) );
         $total_invoices = count( $invoiced_orders );
 
-        // Invoices this month - HPOS compatible.
         $first_day_of_month = gmdate( 'Y-m-01 00:00:00' );
         $invoices_this_month_orders = wc_get_orders( array(
             'type'         => 'shop_order',
@@ -588,12 +573,10 @@ class DashboardPage {
         ) );
         $invoices_this_month = count( $invoices_this_month_orders );
 
-        // Total templates.
         $template_repo = new TemplateRepository();
         $templates = $template_repo->get_all();
         $total_templates = count( $templates );
 
-        // Total revenue from invoiced orders - HPOS compatible, grouped by currency.
         $revenue_by_currency = array();
         if ( ! empty( $invoiced_orders ) ) {
             foreach ( $invoiced_orders as $order_id ) {
@@ -623,7 +606,6 @@ class DashboardPage {
      * @return array Recent invoices data.
      */
     private function get_recent_invoices( $limit = 10 ) {
-        // Get orders with invoice numbers, ordered by date desc - HPOS compatible.
         $orders = wc_get_orders( array(
             'type'       => 'shop_order',
             'limit'      => $limit,
@@ -645,7 +627,7 @@ class DashboardPage {
         $invoices = array();
 
         foreach ( $orders as $order ) {
-            // Defensive: skip refunds or anything that isn't a real order.
+            // Skips refunds, which are not WC_Order instances.
             if ( ! $order instanceof \WC_Order ) {
                 continue;
             }

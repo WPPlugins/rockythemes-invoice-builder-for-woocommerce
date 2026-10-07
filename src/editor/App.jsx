@@ -46,55 +46,50 @@ import {
 import { getDefaultSettings, getElementLabel, getElementIcon, canPlaceInSection } from './utils/elements';
 
 /**
- * Context to share drag state with child components.
- * Used to prevent canvas click from deselecting immediately after drag ends.
+ * Drag state shared with child components.
+ *
+ * Keeps a canvas click from deselecting right after a drag ends.
  */
 export const DragContext = createContext( {
     justEndedDrag: { current: false },
 } );
 
 /**
- * Custom collision detection that prioritizes columns over sections.
- *
- * When dragging over a column inside a section, both the column and section
- * droppables match. This function ensures columns are prioritized.
+ * Collision detection that prioritizes columns over sections.
  *
  * @param {Object} args Collision detection arguments.
  * @return {Array} Collisions sorted by priority.
  */
 function customCollisionDetection( args ) {
-    // Get all collisions using pointerWithin
     const collisions = pointerWithin( args );
 
     if ( collisions.length === 0 ) {
-        // Fall back to rect intersection if pointer isn't within any droppable
         return rectIntersection( args );
     }
 
-    // Get dragged element type - Columns elements should NOT be droppable into columns
+    // A Columns element cannot be dropped into a column.
     const draggedType = args.active?.data?.current?.type;
     const isColumnsElement = draggedType === 'columns';
 
-    // Sort collisions by priority (higher = more specific/nested)
-    // Priority: isColumnSlot (6) > isColumnElement (5) > isColumn (4) > isSectionSlot (3) > section elements (2) > sections (1)
-    // Column-related droppables must have higher priority than isSectionSlot because
-    // columns are nested inside elements which are wrapped by section slots.
+    /*
+     * Higher priority means more nested. Column droppables must outrank section slots,
+     * because columns sit inside elements that section slots wrap.
+     */
     const sorted = [ ...collisions ].sort( ( a, b ) => {
         const aData = a.data?.droppableContainer?.data?.current || {};
         const bData = b.data?.droppableContainer?.data?.current || {};
 
         const getPriority = ( data ) => {
-            // If dragging Columns, SKIP column-related droppables entirely
             if ( isColumnsElement ) {
                 if ( data.isColumnSlot || data.isColumnElement || data.isColumn ) {
-                    return -1; // Lowest priority - will be filtered out
+                    return -1; // Filtered out below.
                 }
             }
 
             if ( data.isColumnSlot ) return 6;
             if ( data.isColumnElement ) return 5;
             if ( data.isColumn ) return 4;
-            if ( data.isSectionSlot ) return 3; // Section slots for reordering
+            if ( data.isSectionSlot ) return 3;
             if ( data.elementId ) return 2; // Regular element in section
             return 1; // Section droppable
         };
@@ -102,7 +97,6 @@ function customCollisionDetection( args ) {
         return getPriority( bData ) - getPriority( aData );
     } );
 
-    // Filter out column droppables when dragging Columns element
     if ( isColumnsElement ) {
         return sorted.filter( ( c ) => {
             const data = c.data?.droppableContainer?.data?.current || {};
@@ -162,14 +156,12 @@ function EditorContent( { templateId } ) {
         isPreviewMode,
     } = useSelector( ( state ) => state.template );
 
-    // Fetch template on mount.
     useEffect( () => {
         if ( templateId ) {
             dispatch( fetchTemplate( templateId ) );
         }
     }, [ templateId, dispatch ] );
 
-    // Track mouse position during drag.
     useEffect( () => {
         const handleMouseMove = ( e ) => {
             mousePositionRef.current = { x: e.clientX, y: e.clientY };
@@ -184,13 +176,11 @@ function EditorContent( { templateId } ) {
         };
     }, [ draggedElement ] );
 
-    // Initialize keyboard shortcuts with dialog support.
     useKeyboardShortcuts( {
         onPreview: () => setIsPreviewOpen( true ),
         dialog,
     } );
 
-    // Warn user before leaving page with unsaved changes.
     useEffect( () => {
         const handleBeforeUnload = ( e ) => {
             if ( hasUnsavedChanges ) {
@@ -207,19 +197,19 @@ function EditorContent( { templateId } ) {
         };
     }, [ hasUnsavedChanges ] );
 
-    // Configure drag sensors with activation constraints
     const sensors = useSensors(
         useSensor( PointerSensor, {
             activationConstraint: {
-                distance: 8, // Minimum drag distance before activating
+                distance: 8,
             },
         } ),
         useSensor( KeyboardSensor )
     );
 
     /**
-     * Custom modifier that snaps the drag overlay to the mouse cursor.
-     * Fixes positioning issues when dragging from scrolled containers.
+     * Modifier that snaps the drag overlay to the mouse cursor.
+     *
+     * Corrects the overlay position when dragging from a scrolled container.
      *
      * @param {Object} params Modifier parameters.
      * @return {Object} Transform with x and y values.
@@ -229,7 +219,6 @@ function EditorContent( { templateId } ) {
             return transform;
         }
 
-        // Store initial rect on first call
         if ( ! initialDragRectRef.current ) {
             initialDragRectRef.current = {
                 left: draggingNodeRect.left,
@@ -242,7 +231,7 @@ function EditorContent( { templateId } ) {
         const initial = initialDragRectRef.current;
         const mouse = mousePositionRef.current;
 
-        // Calculate offset to position the overlay centered on cursor
+        // Center the overlay on the cursor.
         const offsetX = mouse.x - initial.left - initial.width / 2;
         const offsetY = mouse.y - initial.top - initial.height / 2;
 
@@ -261,10 +250,8 @@ function EditorContent( { templateId } ) {
     const handleDragStart = ( event ) => {
         const { active } = event;
 
-        // Reset refs for new drag
         initialDragRectRef.current = null;
 
-        // Set initial mouse position from the activator event
         if ( event.activatorEvent ) {
             mousePositionRef.current = {
                 x: event.activatorEvent.clientX || 0,
@@ -302,14 +289,12 @@ function EditorContent( { templateId } ) {
     const getSectionAtMousePosition = () => {
         const { x, y } = mousePositionRef.current;
 
-        // Find all section droppables
         const sections = [ 'header', 'content', 'footer' ];
         for ( const section of sections ) {
             const sectionEl = document.querySelector( `[data-section="${ section }"]` );
             if ( sectionEl ) {
                 const rect = sectionEl.getBoundingClientRect();
                 if ( x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom ) {
-                    // Find the closest element slot within this section
                     const slots = sectionEl.querySelectorAll( '[data-slot-index]' );
                     let closestIndex = elements[ section ]?.length || 0;
 
@@ -342,12 +327,10 @@ function EditorContent( { templateId } ) {
             return false;
         }
 
-        // Valid if it's a section drop zone
         if ( overData.section && overData.section.match( /^(header|content|footer)$/ ) ) {
             return true;
         }
 
-        // Valid if it's a column within a Columns element
         if ( overData.isColumn && overData.parentElementId && overData.columnIndex !== undefined ) {
             return true;
         }
@@ -363,7 +346,7 @@ function EditorContent( { templateId } ) {
     const handleDragEnd = ( event ) => {
         const { active, over } = event;
 
-        // Set flag to prevent canvas click from deselecting immediately after drag
+        // Keeps the canvas click that follows a drag from deselecting.
         justEndedDragRef.current = true;
         setTimeout( () => {
             justEndedDragRef.current = false;
@@ -371,7 +354,6 @@ function EditorContent( { templateId } ) {
 
         dispatch( setDraggedElement( null ) );
 
-        // No drop target - don't add anything
         if ( ! over ) {
             return;
         }
@@ -379,7 +361,7 @@ function EditorContent( { templateId } ) {
         const activeData = active.data.current;
         const overData = over.data.current;
 
-        // Resolve element ID — Navigator uses prefixed IDs to avoid conflicts with Canvas sortables.
+        // Navigator uses prefixed IDs to avoid clashing with Canvas sortables.
         const activeId = activeData?.elementId || active.id;
 
         // Adding new element from sidebar
@@ -388,15 +370,12 @@ function EditorContent( { templateId } ) {
             const templateType = window.wpinvoiceProEditor?.templateType || 'invoice';
             const defaultSettings = getDefaultSettings( elementType, templateType );
 
-            // Dropped on a column, column slot, or element inside a column
             const isColumnDrop = overData?.isColumn && overData?.parentElementId;
             const isColumnSlotDrop = overData?.isColumnSlot && overData?.parentElementId;
             const isColumnElementDrop = overData?.isColumnElement && overData?.parentElementId;
 
             if ( isColumnDrop || isColumnSlotDrop || isColumnElementDrop ) {
-                // Check section restrictions (columns can't have columns inside)
                 if ( elementType === 'columns' ) {
-                    // Show error notification
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
                     notice.textContent = __( 'Columns cannot be nested inside other columns', 'rockythemes-invoice-builder-for-woocommerce' );
@@ -405,7 +384,6 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // Check if element is allowed in this section
                 if ( ! canPlaceInSection( elementType, overData.section ) ) {
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
@@ -421,15 +399,14 @@ function EditorContent( { templateId } ) {
                     columnIndex: overData.columnIndex,
                     elementType,
                     settings: defaultSettings,
-                    position: overData.slotIndex, // Insert at specific position if dropping on a slot
+                    position: overData.slotIndex, // Set only when dropped on a slot.
                 } ) );
                 return;
             }
 
-            // Dropped on a section (check section droppable OR element in section)
+            // Dropped on a section, or on an element inside one.
             const targetSection = overData?.section;
             if ( targetSection && targetSection.match( /^(header|content|footer)$/ ) ) {
-                // Check if element is allowed in this section
                 if ( ! canPlaceInSection( elementType, targetSection ) ) {
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
@@ -456,14 +433,12 @@ function EditorContent( { templateId } ) {
             const overSection = overData?.section;
             const elementType = activeData?.type;
 
-            // Handle drop on section slot (reordering with visual indicator)
-            // Skip this block if element is inside a column - that's handled separately below
+            // Drop on a section slot. Column children are handled further down.
             const isSectionSlotDrop = overData?.isSectionSlot;
             if ( isSectionSlotDrop && activeSection && ! activeData?.isColumnElement ) {
                 const targetSection = overData.section;
                 const targetIndex = overData.slotIndex;
 
-                // Same section - reorder
                 if ( activeSection === targetSection ) {
                     const sectionElements = elements[ activeSection ];
                     const fromIndex = sectionElements.findIndex( ( el ) => el.id === activeId );
@@ -478,7 +453,6 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // Different section - move with position
                 if ( elementType && ! canPlaceInSection( elementType, targetSection ) ) {
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
@@ -497,22 +471,20 @@ function EditorContent( { templateId } ) {
                 return;
             }
 
-            // Check if dragging an element inside a column
             const isActiveColumnElement = activeData?.isColumnElement;
             const activeParentId = activeData?.parentElementId;
             const activeColumnIndex = activeData?.columnIndex;
 
-            // Reordering within columns
+            // The dragged element is a column child.
             if ( isActiveColumnElement && activeParentId !== undefined && activeColumnIndex !== undefined ) {
                 const overParentId = overData?.parentElementId;
                 const overColumnIndex = overData?.columnIndex;
 
-                // Check if dropping directly on a section slot (moving OUT of column)
+                // Dropped on a section slot: move out of the column.
                 if ( overData?.isSectionSlot ) {
                     const targetSection = overData.section;
                     const targetIndex = overData.slotIndex;
 
-                    // Check section restrictions
                     if ( elementType && ! canPlaceInSection( elementType, targetSection ) ) {
                         const notice = document.createElement( 'div' );
                         notice.className = 'wpinvoice-drop-error';
@@ -533,8 +505,7 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // SECOND: Check if mouse is OUTSIDE the Columns element bounds
-                // If so, move element OUT to the section instead of reordering within columns
+                // Pointer outside the Columns element: move out to the section instead of reordering.
                 const isMouseOutsideColumns = isOutsideColumnsElement( activeParentId );
                 const sectionTarget = getSectionAtMousePosition();
 
@@ -542,7 +513,6 @@ function EditorContent( { templateId } ) {
                     const targetSection = sectionTarget.section;
                     const targetIndex = sectionTarget.index;
 
-                    // Check section restrictions
                     if ( elementType && ! canPlaceInSection( elementType, targetSection ) ) {
                         const notice = document.createElement( 'div' );
                         notice.className = 'wpinvoice-drop-error';
@@ -563,7 +533,6 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // Dropping on a column slot (for reordering) - only if mouse is INSIDE columns
                 if ( overData?.isColumnSlot && overParentId === activeParentId ) {
                     const parentElement = elements[ activeSection ].find( ( el ) => el.id === activeParentId );
                     if ( parentElement?.settings?.columns ) {
@@ -573,7 +542,6 @@ function EditorContent( { templateId } ) {
 
                         if ( fromIndex !== -1 ) {
                             if ( activeColumnIndex === overColumnIndex ) {
-                                // Same column - reorder
                                 if ( fromIndex !== toIndex ) {
                                     dispatch( moveColumnElement( {
                                         section: activeSection,
@@ -585,7 +553,6 @@ function EditorContent( { templateId } ) {
                                     } ) );
                                 }
                             } else {
-                                // Different column - move between columns
                                 dispatch( moveColumnElement( {
                                     section: activeSection,
                                     parentElementId: activeParentId,
@@ -600,7 +567,7 @@ function EditorContent( { templateId } ) {
                     }
                 }
 
-                // Dropping column element on empty column area
+                // Dropped on the empty area of a column.
                 if ( overData?.isColumn && overParentId === activeParentId ) {
                     const parentElement = elements[ activeSection ].find( ( el ) => el.id === activeParentId );
                     if ( parentElement?.settings?.columns ) {
@@ -622,9 +589,8 @@ function EditorContent( { templateId } ) {
                     }
                 }
 
-                // Moving column element to a DIFFERENT Columns element
+                // Moved to a different Columns element.
                 if ( ( overData?.isColumnSlot || overData?.isColumn ) && overParentId && overParentId !== activeParentId ) {
-                    // Check section restrictions
                     if ( elementType && ! canPlaceInSection( elementType, overSection ) ) {
                         const notice = document.createElement( 'div' );
                         notice.className = 'wpinvoice-drop-error';
@@ -647,13 +613,12 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // If we reach here, the drop wasn't handled - do nothing
+                // Unhandled column drop: stop before the section handlers.
                 return;
             }
 
-            // Moving to a column (from section-level element)
+            // Section-level element moved into a column.
             if ( ( overData?.isColumn || overData?.isColumnSlot ) && overData?.parentElementId && activeSection && ! isActiveColumnElement ) {
-                // Check if element type is allowed (columns can't be nested)
                 if ( elementType === 'columns' ) {
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
@@ -663,7 +628,6 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // Check section restrictions
                 if ( elementType && ! canPlaceInSection( elementType, overData.section ) ) {
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
@@ -684,7 +648,6 @@ function EditorContent( { templateId } ) {
                 return;
             }
 
-            // Moving within same section (reorder)
             if ( activeSection && overSection && activeSection === overSection && ! overData?.isColumn ) {
                 const sectionElements = elements[ activeSection ];
                 const fromIndex = sectionElements.findIndex( ( el ) => el.id === activeId );
@@ -700,9 +663,7 @@ function EditorContent( { templateId } ) {
                 return;
             }
 
-            // Moving to different section
             if ( activeSection && overSection && activeSection !== overSection && ! overData?.isColumn ) {
-                // Check section restrictions
                 if ( elementType && ! canPlaceInSection( elementType, overSection ) ) {
                     const notice = document.createElement( 'div' );
                     notice.className = 'wpinvoice-drop-error';
@@ -712,7 +673,7 @@ function EditorContent( { templateId } ) {
                     return;
                 }
 
-                // Find target index (if dropping on element, place after it; if on section, place at end)
+                // Dropped on an element: place after it. Dropped on the section: place at the end.
                 const isOverElement = over.id !== `section-${ overSection }`;
                 let toIndex = 0;
 
@@ -741,7 +702,6 @@ function EditorContent( { templateId } ) {
         dispatch( setDraggedElement( null ) );
     };
 
-    // Show loading state.
     if ( isLoading ) {
         return (
             <div className="wpinvoice-editor-loading">
@@ -751,7 +711,6 @@ function EditorContent( { templateId } ) {
         );
     }
 
-    // Show error state.
     if ( error ) {
         return (
             <div className="wpinvoice-editor-error">
@@ -838,9 +797,7 @@ function EditorContent( { templateId } ) {
 }
 
 /**
- * Main App component.
- *
- * Wraps EditorContent with DialogProvider for custom dialog support.
+ * Editor root, wrapped in DialogProvider.
  *
  * @param {Object} props           Component props.
  * @param {number} props.templateId Template ID to edit.

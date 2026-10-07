@@ -1,8 +1,6 @@
 <?php
 /**
- * Plugin Activator class.
- *
- * Handles plugin activation and deactivation tasks.
+ * Plugin activator.
  *
  * @package RockyThemes\WPInvoicePro\Core
  */
@@ -15,10 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Activator
- *
- * Handles plugin activation and deactivation tasks including
- * database table creation and cleanup.
+ * Activation, deactivation, schema upgrades and uninstall cleanup.
  */
 class Activator {
 
@@ -52,23 +47,9 @@ class Activator {
     const UPLOADS_SECURED_OPTION = 'wpinvoice_pro_uploads_secured';
 
     /**
-     * Option key holding the user's answer to "what happens to my data when
-     * this plugin is removed?".
+     * Option holding the owner's choice to keep data when the plugin is removed.
      *
-     * Absent means keep, so an install that predates the setting - or one whose
-     * owner never opened the screen - is protected. Deliberately a standalone
-     * option rather than a key inside wpinvoice_pro_settings: that array is
-     * itself deleted on uninstall, and both builds rewrite it through their own
-     * sanitisers.
-     *
-     * Not to be confused with wpinvoice_pro_preserve_data, which is a machine
-     * flag written by the free build when it hands over to the paid one, and
-     * which exists only because paid builds already in the field read it.
-     *
-     * Stored as 1 or 0, never as a boolean. update_option( $key, false ) on an
-     * option that does not exist yet writes NOTHING: get_option() returns the
-     * false default, WordPress compares it to the new false, decides nothing
-     * changed and returns early. Clearing the checkbox would silently not save.
+     * Absent means keep. Stored as 1 or 0: update_option() cannot save false to a new option.
      *
      * @var string
      */
@@ -80,30 +61,22 @@ class Activator {
      * @return void
      */
     public static function activate() {
-        // Create database tables.
         self::create_tables();
 
-        // Lock down the uploads directory.
         self::secure_upload_dir();
         update_option( self::UPLOADS_SECURED_OPTION, self::UPLOADS_SECURED_VERSION );
 
-        // Ensure blank templates exist (invoice + receipt).
         self::ensure_blank_template();
         self::ensure_blank_template( 'receipt' );
 
-        // Set database version.
         update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
 
         // Set activation flag for redirect to welcome page.
         set_transient( 'wpinvoice_pro_activated', true, 30 );
 
-        // Register the My Account "view-invoice" endpoint before flushing so the
-        // regenerated rules include it. During activation 'init' has already fired,
-        // so MyAccountIntegration's on-init registration has not run yet; without
-        // this, pretty-permalink sites 404 on /my-account/view-invoice/{id}/.
+        // 'init' has already fired during activation, so the endpoint is registered here before the flush.
         add_rewrite_endpoint( 'view-invoice', EP_ROOT | EP_PAGES );
 
-        // Flush rewrite rules.
         flush_rewrite_rules();
 
         // Mark the rewrite rules current so the on-init self-heal flush does not repeat.
@@ -116,24 +89,15 @@ class Activator {
      * @return void
      */
     public static function deactivate() {
-        // Clear scheduled events.
         wp_clear_scheduled_hook( 'wpinvoice_pro_daily_cleanup' );
 
-        // Flush rewrite rules.
         flush_rewrite_rules();
     }
 
     /**
      * Harden the plugin's uploads directory.
      *
-     * The per-document subdirectories (invoices, receipts, fonts)
-     * write their own .htaccess, but the parent directory had none, so anything
-     * sitting directly in it was served to anonymous visitors. Adds directory
-     * protection at the root, locks down the Dompdf temp directory, and removes
-     * a leftover HTML dump of the last generated document.
-     *
-     * Deliberately does NOT use "deny from all" at the root: the fonts
-     * subdirectory has to stay browser-readable for @font-face to work.
+     * No "deny from all" at the root: the fonts subdirectory must stay browser-readable.
      *
      * @return void
      */
@@ -150,9 +114,10 @@ class Activator {
             return;
         }
 
-        // Block directory listing and direct requests for markup/scripts, while
-        // leaving font files readable. Both Apache 2.2 and 2.4 syntaxes so the
-        // rules apply whether or not mod_access_compat is loaded.
+        /*
+         * Blocks directory listing and requests for markup or scripts, leaves fonts readable.
+         * Apache 2.2 and 2.4 syntax, so the rules apply with or without mod_access_compat.
+         */
         $htaccess = $base_dir . '/.htaccess';
         if ( ! file_exists( $htaccess ) ) {
             $rules = "Options -Indexes\n"
@@ -186,9 +151,7 @@ class Activator {
             }
         }
 
-        // Remove the leftover debug dump written by earlier versions. It held the
-        // full HTML of the last generated document, including billing name and
-        // address, line items and totals.
+        // Stale debug dump with the full HTML of the last document, customer data included.
         $stale_dump = $base_dir . '/debug-pdf-html.html';
         if ( file_exists( $stale_dump ) ) {
             wp_delete_file( $stale_dump );
@@ -205,7 +168,6 @@ class Activator {
 
         $charset_collate = $wpdb->get_charset_collate();
 
-        // Templates table.
         $templates_table = $wpdb->prefix . 'wpinvoice_templates';
         $templates_sql = "CREATE TABLE {$templates_table} (
             id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -223,7 +185,6 @@ class Activator {
             KEY status (status)
         ) {$charset_collate};";
 
-        // Template elements table.
         $elements_table = $wpdb->prefix . 'wpinvoice_template_elements';
         $elements_sql = "CREATE TABLE {$elements_table} (
             id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -240,7 +201,6 @@ class Activator {
             KEY position (position)
         ) {$charset_collate};";
 
-        // Category assignments table.
         $category_table = $wpdb->prefix . 'wpinvoice_category_assignments';
         $category_sql = "CREATE TABLE {$category_table} (
             id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -254,7 +214,6 @@ class Activator {
             KEY priority (priority)
         ) {$charset_collate};";
 
-        // Invoice numbers table.
         $numbers_table = $wpdb->prefix . 'wpinvoice_numbers';
         $numbers_sql = "CREATE TABLE {$numbers_table} (
             id bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -266,10 +225,8 @@ class Activator {
             UNIQUE KEY invoice_number (invoice_number)
         ) {$charset_collate};";
 
-        // Include WordPress database upgrade functions.
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
-        // Create/update tables.
         dbDelta( $templates_sql );
         dbDelta( $elements_sql );
         dbDelta( $category_sql );
@@ -292,8 +249,7 @@ class Activator {
      * @return void
      */
     public static function maybe_upgrade() {
-        // Plugin updates do not fire the activation hook, so existing installs
-        // are hardened here instead. Cheap option read, runs its work once.
+        // Updates do not fire the activation hook, so existing installs are hardened here.
         if ( get_option( self::UPLOADS_SECURED_OPTION ) !== self::UPLOADS_SECURED_VERSION ) {
             self::secure_upload_dir();
             update_option( self::UPLOADS_SECURED_OPTION, self::UPLOADS_SECURED_VERSION );
@@ -302,7 +258,6 @@ class Activator {
         if ( self::needs_upgrade() ) {
             $current_version = get_option( self::DB_VERSION_OPTION, '0.0.0' );
 
-            // Run migrations based on version.
             if ( version_compare( $current_version, '1.1.0', '<' ) ) {
                 self::migrate_to_1_1_0();
             }
@@ -315,12 +270,10 @@ class Activator {
             return;
         }
 
-        // Self-heal: the custom tables can be dropped externally (e.g. by a
-        // database reset tool) while the stored DB version still reads current,
-        // which would short-circuit the upgrade above. Recreate them so the
-        // plugin doesn't silently fail with "Failed to create template".
-        // Cache the healthy result so the SHOW TABLES check runs at most once
-        // per day instead of on every request.
+        /*
+         * The tables can be dropped externally while the stored DB version still reads current.
+         * A healthy schema is cached for a day, so SHOW TABLES does not run on every request.
+         */
         if ( get_transient( 'wpinvoice_pro_schema_ok' ) ) {
             return;
         }
@@ -334,10 +287,7 @@ class Activator {
         self::ensure_blank_template();
         self::ensure_blank_template( 'receipt' );
 
-        // Only cache the healthy state if the tables were actually created.
-        // If creation is blocked (e.g. orphaned InnoDB tablespace files left
-        // on disk), leave the transient unset so the next load retries instead
-        // of masking the failure.
+        // Cache only a schema that exists, so a blocked creation is retried on the next load.
         if ( self::tables_exist() ) {
             set_transient( 'wpinvoice_pro_schema_ok', 1, DAY_IN_SECONDS );
         }
@@ -362,10 +312,7 @@ class Activator {
     }
 
     /**
-     * Ensure a Blank Template exists in the database.
-     *
-     * Creates a completely empty template that is always available
-     * Stores its ID in wp_options.
+     * Ensure a blank template exists and store its ID in wp_options.
      *
      * @param string $type Template type ('invoice' or 'receipt').
      * @return void
@@ -379,7 +326,6 @@ class Activator {
 
         $blank_id = (int) get_option( $option_key, 0 );
 
-        // Check if template still exists in DB.
         if ( $blank_id > 0 ) {
             $exists = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
                 $wpdb->prepare(
@@ -397,7 +343,6 @@ class Activator {
             'receipt'      => 'Blank Receipt',
         );
 
-        // Create blank template via direct INSERT.
         $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
             $wpdb->prefix . 'wpinvoice_templates',
             array(
@@ -418,7 +363,7 @@ class Activator {
     }
 
     /**
-     * Migration to version 1.1.0 - Add status column to templates.
+     * Migration to 1.1.0: add the status column to templates.
      *
      * @return void
      */
@@ -452,9 +397,7 @@ class Activator {
     }
 
     /**
-     * Uninstall plugin - remove all data.
-     *
-     * Called from uninstall.php
+     * Remove all plugin data. Called from uninstall.php.
      *
      * @return void
      */
@@ -462,27 +405,19 @@ class Activator {
         global $wpdb;
 
         /*
-         * The owner's own choice, from Settings -> Advanced. Absent means keep,
-         * so deleting the plugin by accident cannot cost a shop its invoice
-         * history; removing everything has to be asked for.
-         *
-         * This guard lives here rather than in uninstall.php on purpose. Both
-         * builds declare this class, so whichever one is loaded first answers
-         * class_exists() for both - putting the check here means the answer is
-         * honoured no matter whose copy ends up running.
+         * Absent means keep: removing the data has to be asked for.
+         * Checked here, not in uninstall.php, so it holds whichever build's copy of this class runs.
          */
         if ( get_option( self::KEEP_DATA_OPTION, 1 ) ) {
             return;
         }
 
-        // Compatibility with paid builds already in the field: they write this
-        // flag when handing over, and read it here.
+        // Paid builds write this flag when handing over, and read it here.
         $preserve_data = get_option( 'wpinvoice_pro_preserve_data', false );
         if ( $preserve_data ) {
             return;
         }
 
-        // Drop custom tables.
         $tables = array(
             $wpdb->prefix . 'wpinvoice_templates',
             $wpdb->prefix . 'wpinvoice_template_elements',
@@ -496,7 +431,6 @@ class Activator {
             $wpdb->query( "DROP TABLE IF EXISTS `{$table}`" );
         }
 
-        // Delete options.
         $options = array(
             self::DB_VERSION_OPTION,
             'wpinvoice_pro_settings',
@@ -515,8 +449,9 @@ class Activator {
             delete_option( $option );
         }
 
-        // Clear any transients.
         delete_transient( 'wpinvoice_pro_activated' );
+
+        delete_metadata( 'user', 0, 'wpinvoice_review_notice', '', true );
 
         // Clear remote template transients.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -528,13 +463,9 @@ class Activator {
             )
         );
 
-        // Clear predefined template image maps.
         /*
-         * Guarded because the two builds share this namespace but not this
-         * class: the paid build ships RemoteTemplateService instead. If the
-         * wrong pairing of Activator copy and registered autoloader ever occurs,
-         * an unguarded call here is a fatal AFTER the tables have already been
-         * dropped - a half-finished uninstall with no way to resume.
+         * The paid build shares this namespace but not this class. An unguarded call could
+         * fatal after the tables are already dropped.
          */
         if ( class_exists( '\RockyThemes\WPInvoicePro\Templates\BundledTemplateService' ) ) {
             \RockyThemes\WPInvoicePro\Templates\BundledTemplateService::clear_image_maps();

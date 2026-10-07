@@ -16,11 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class OrdersEndpoint
- *
- * Hosts the /orders and /orders/{id} REST callbacks that feed the editor
- * and preview modals with real WooCommerce order data. Extracted from
- * RestController.
+ * REST callbacks that feed the editor and preview modals with real order data.
  */
 class OrdersEndpoint {
 
@@ -35,14 +31,7 @@ class OrdersEndpoint {
         $search = $request->get_param( 'search' ) ?? '';
 
         $args = array(
-            /*
-             * 'type' is not optional here. Passing 'status' without it lets
-             * refunds into the result set: a refund's status is 'completed'
-             * too, and WC_Order_Refund has no get_order_number(), so the very
-             * first refund fatals this endpoint and the editor's order picker
-             * silently falls back to sample data. Any shop that has issued one
-             * refund would hit it.
-             */
+            // Without 'type' the query also returns refunds, which have no get_order_number().
             'type'    => 'shop_order',
             'limit'   => min( absint( $limit ), 50 ),
             'orderby' => 'date',
@@ -58,8 +47,7 @@ class OrdersEndpoint {
         $result = array();
 
         foreach ( $orders as $order ) {
-            // Second layer: never call order-only methods on whatever the
-            // query hands back. One bad object must not take the list down.
+            // Skip non-orders so one bad object cannot take the list down.
             if ( ! $order instanceof \WC_Order ) {
                 continue;
             }
@@ -79,8 +67,7 @@ class OrdersEndpoint {
     }
 
     /**
-     * Get the full data for a single order, matching the PreviewModal
-     * SAMPLE_ORDER shape so the React previews can render against either.
+     * Get one order in the PreviewModal SAMPLE_ORDER shape.
      *
      * @param \WP_REST_Request $request Request object.
      * @return \WP_REST_Response|\WP_Error
@@ -89,8 +76,7 @@ class OrdersEndpoint {
         $order_id = $request->get_param( 'id' );
         $order    = wc_get_order( $order_id );
 
-        // wc_get_order() resolves refund IDs too, and a refund is not an order:
-        // it lacks the getters below. Treat it as not found rather than fatal.
+        // wc_get_order() also resolves refund IDs, and a refund lacks the getters used below.
         if ( ! $order instanceof \WC_Order ) {
             return new \WP_Error(
                 'order_not_found',
@@ -99,12 +85,10 @@ class OrdersEndpoint {
             );
         }
 
-        // Get order items.
         $items = array();
         foreach ( $order->get_items() as $item ) {
             $product = $item->get_product();
 
-            // Get product image URL.
             $image_url = '';
             if ( $product ) {
                 $image_id = $product->get_image_id();
@@ -113,7 +97,6 @@ class OrdersEndpoint {
                 }
             }
 
-            // Get price information.
             $unit_price    = floatval( $order->get_item_subtotal( $item, false, true ) );
             $regular_price = $product ? floatval( $product->get_regular_price() ) : $unit_price;
             $sale_price    = $product && $product->is_on_sale() ? floatval( $product->get_sale_price() ) : null;
@@ -132,7 +115,6 @@ class OrdersEndpoint {
             );
         }
 
-        // Calculate due date (30 days after creation).
         $date_created = $order->get_date_created();
         $due_date     = '';
         if ( $date_created ) {
@@ -193,17 +175,14 @@ class OrdersEndpoint {
             'fees'             => $this->get_total_fees_safe( $order ),
             'tax'              => $this->get_total_tax_safe( $order ),
             'total'            => floatval( $order->get_total() ),
-            'currency'         => html_entity_decode( get_woocommerce_currency_symbol( $order->get_currency() ) ),
+            'currency'         => html_entity_decode( get_woocommerce_currency_symbol( $order->get_currency() ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ),
         );
 
         return rest_ensure_response( $result );
     }
 
     /**
-     * Get total tax with fallback mechanisms.
-     *
-     * Handles cases where get_total_tax() returns 0 but tax exists in
-     * other places (manual tax edits in WC admin, for example).
+     * Order tax total, with fallbacks for when get_total_tax() returns 0.
      *
      * @param \WC_Order $order WooCommerce order object.
      * @return float
@@ -250,8 +229,7 @@ class OrdersEndpoint {
     }
 
     /**
-     * Look up the order tracking number from the common shipment-tracking
-     * plugins' meta keys.
+     * Tracking number from the common shipment-tracking plugins' meta keys.
      *
      * @param \WC_Order $order
      * @return string

@@ -1,8 +1,5 @@
 /**
- * Columns Renderer component.
- *
- * Renders multi-column container layout.
- * This is used for Preview mode. Canvas has its own ColumnsRenderer with drag-drop.
+ * Columns renderer for Preview mode. The canvas has its own, with drag and drop.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -35,35 +32,27 @@ function Column( { width, colSettings, elements, orderData, documentSettings, mo
 	const bgPosY = colSettings.backgroundPositionY ?? 0;
 	const bgScale = colSettings.backgroundWidth ?? 100;
 
-	// Calculate background size based on original image dimensions and scale
 	let backgroundSizeValue = 'auto';
 	if ( bgDimensions && bgScale !== 100 ) {
 		const scaledWidth = Math.round( bgDimensions.width * bgScale / 100 );
 		backgroundSizeValue = `${ scaledWidth }px auto`;
 	}
 
-	// Build border styles from per-side borderWidth
 	const borderW = colSettings.borderWidth || { top: 0, right: 0, bottom: 0, left: 0 };
 	const borderColor = colSettings.borderColor || '#000000';
 	const borderStyle = colSettings.borderStyle || 'solid';
 	const borderRadius = colSettings.borderRadius ?? 0;
 
-	// Equal-height columns: the <td> itself carries ALL column visuals
-	// (background, border, radius, padding) — the cell is the only box that
-	// spans the full row height, so the painted columns match the editor
-	// canvas, which stretches columns via flexbox. The gap lives in dedicated
-	// spacer cells (see below).
-	//
-	// The cell width MUST be a plain percentage — no calc(). Chromium ignores
-	// calc() with mixed units on table cells/cols (treated as auto, which
-	// under table-layout:fixed falls back to an equal split — the "column
-	// widths reset in Preview" bug). Plain W% + px spacers over-constrain the
-	// row by exactly the total gap, and browsers shrink the percentage columns
-	// proportionally — matching the canvas formula W% × (100% − total gap).
+	/*
+	 * Equal-height columns: the td carries all column visuals, since the cell is the only box
+	 * spanning the row height. The gap lives in spacer cells. The cell width must be a plain
+	 * percentage: Chromium ignores calc() on table cells and falls back to an equal split.
+	 */
 
-	// border/background/padding are always explicit even when unset: the
-	// preview renders inside the wp-admin document, and inline styles only
-	// beat admin td rules for properties actually set.
+	/*
+	 * Border, background and padding are always explicit: the preview renders inside wp-admin,
+	 * and inline styles only beat admin td rules for properties that are set.
+	 */
 	const columnStyle = {
 		width: `${ width }%`,
 		verticalAlign: 'top',
@@ -124,9 +113,10 @@ export default function ColumnsRenderer( {
 	const columnSettings = settings.columnSettings || [];
 	const columnGap = settings.columnGap ?? 20;
 
-	// The inter-column gap is a dedicated transparent spacer cell, so the
-	// colored content cells stay separated while still painting the full row
-	// height (equal-height columns). Explicit resets keep admin/print CSS out.
+	/*
+	 * The gap is a transparent spacer cell, so content cells paint the full row height.
+	 * Explicit resets keep admin and print CSS out.
+	 */
 	const spacerStyle = {
 		width: `${ columnGap }px`,
 		padding: 0,
@@ -143,8 +133,7 @@ export default function ColumnsRenderer( {
 		tableLayout: 'fixed',
 		backgroundColor: settings.backgroundColor || undefined,
 		...getMarginStyle( settings.margin ),
-		// Custom width (px or %) + horizontal placement; overrides the
-		// margin-derived width when set (no-op at 100%).
+		// Custom width and horizontal placement. Overrides the margin-derived width, no-op at 100%.
 		...getBlockWidthStyle( settings ),
 		...getBorderStyle( {
 			width: settings.borderWidth,

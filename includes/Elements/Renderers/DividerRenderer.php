@@ -2,8 +2,6 @@
 /**
  * Divider Renderer.
  *
- * Renders horizontal line separator.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -17,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 
 /**
- * Class DividerRenderer
+ * Renders a horizontal line separator.
  */
 class DividerRenderer extends BaseRenderer {
 
@@ -33,12 +31,11 @@ class DividerRenderer extends BaseRenderer {
 		$width         = $this->get_setting( 'width', '100%' );
 		$alignment     = $this->get_setting( 'alignment', 'center' );
 
-		// Parse width - can be "100%", "50%", "200px", or just "200".
+		// Width may be "100%", "200px" or a bare number, which means pixels.
 		if ( is_numeric( $width ) ) {
 			$width = $width . 'px';
 		}
 
-		// Calculate margins for alignment.
 		$margin_left  = 'auto';
 		$margin_right = 'auto';
 		if ( $alignment === 'left' ) {
@@ -49,7 +46,6 @@ class DividerRenderer extends BaseRenderer {
 			$margin_right = '0';
 		}
 
-		// Get margin from settings.
 		$margin        = $this->settings['margin'] ?? array();
 		$margin_top    = $margin['top'] ?? 10;
 		$margin_bottom = $margin['bottom'] ?? 10;

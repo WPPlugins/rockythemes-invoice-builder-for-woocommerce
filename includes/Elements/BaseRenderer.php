@@ -1,8 +1,6 @@
 <?php
 /**
- * Base Renderer abstract class.
- *
- * Provides common rendering utilities for all element renderers.
+ * Base class for element renderers.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -18,9 +16,7 @@ use RockyThemes\WPInvoicePro\Schema\SchemaLoader;
 use RockyThemes\WPInvoicePro\Variables\VariableReplacer;
 
 /**
- * Class BaseRenderer
- *
- * Abstract base class for all element renderers.
+ * Shared rendering helpers for all element renderers.
  */
 abstract class BaseRenderer {
 
@@ -83,7 +79,6 @@ abstract class BaseRenderer {
 		$this->plugin_settings   = $plugin_settings;
 		$this->mode              = $mode;
 
-		// Apply schema-based inheritance to settings.
 		$this->settings = SchemaLoader::apply_inheritance( $settings, $element_type, $document_settings );
 	}
 
@@ -115,8 +110,10 @@ abstract class BaseRenderer {
 		$defaults = SchemaLoader::get_schema_defaults();
 		$doc      = $this->document_settings;
 
-		// Use overrides > element settings > document defaults > schema defaults > fallback.
-		// Use !empty() to treat empty strings as unset.
+		/*
+		 * Precedence: overrides, element settings, document defaults, schema defaults.
+		 * Empty strings count as unset.
+		 */
 		$font_size = ! empty( $overrides['fontSize'] ) ? $overrides['fontSize']
 			: ( ! empty( $this->settings['fontSize'] ) ? $this->settings['fontSize']
 			: ( ! empty( $doc['defaultFontSize'] ) ? $doc['defaultFontSize']
@@ -132,9 +129,7 @@ abstract class BaseRenderer {
 			: ( ! empty( $doc['defaultFontWeight'] ) ? $doc['defaultFontWeight']
 			: ( $defaults['fontWeight'] ?? 'normal' ) ) );
 
-		// Resolve font-weight for the renderer. For Google fonts the numeric weight
-		// is preserved (Medium/SemiBold) so the PDF matches the editor; non-Google
-		// fonts collapse to normal/bold. See normalize_font_weight().
+		// Google fonts keep their numeric weight; other fonts collapse to normal/bold.
 		$font_weight = $this->normalize_font_weight( $font_weight, $font_family );
 
 		$font_style = ! empty( $overrides['fontStyle'] ) ? $overrides['fontStyle']
@@ -153,28 +148,23 @@ abstract class BaseRenderer {
 
 		$style = "font-size: {$font_size}px; font-family: {$font_family}; font-weight: {$font_weight}; font-style: {$font_style}; color: {$color};";
 
-		// Line-height handling differs between PDF and preview modes.
 		$effective_line_height = ! empty( $line_height ) ? floatval( $line_height ) : 1.3;
 
 		if ( $this->mode === 'pdf' ) {
-			// PDF mode: Convert to pixels with DomPDF correction factor.
-			// Apply 0.75 correction factor because DomPDF renders with more spacing than browsers.
+			// DomPDF spaces lines wider than browsers, so the px line-height is scaled by 0.75.
 			$dompdf_correction     = 0.75;
 			$corrected_line_height = $effective_line_height * $dompdf_correction;
 			$line_height_px        = round( floatval( $font_size ) * $corrected_line_height );
 			$style .= " line-height: {$line_height_px}px;";
 		} else {
-			// Preview mode: Use standard unitless line-height for browser rendering.
 			$style .= " line-height: {$effective_line_height};";
 		}
 
-		// Text transform.
 		$text_transform = ! empty( $this->settings['textTransform'] ) ? $this->settings['textTransform'] : '';
 		if ( ! empty( $text_transform ) ) {
 			$style .= ' text-transform: ' . esc_attr( $text_transform ) . ';';
 		}
 
-		// Letter spacing.
 		$letter_spacing = $this->settings['letterSpacing'] ?? '';
 		if ( $letter_spacing !== '' && $letter_spacing !== null ) {
 			$style .= ' letter-spacing: ' . intval( $letter_spacing ) . 'px;';
@@ -201,8 +191,7 @@ abstract class BaseRenderer {
 	/**
 	 * Build a CSS border string from a border spec.
 	 *
-	 * Each side is emitted only when its width > 0 (0/empty => that side has no
-	 * border). Mirrors the JS getBorderStyle() so editor and PDF render the same.
+	 * A side is emitted only when its width is above 0. Mirrors getBorderStyle() in the editor.
 	 *
 	 * @param array  $width  Per-side widths { top, right, bottom, left } in px.
 	 * @param string $style  solid | dashed | dotted | double (defaults to solid).
@@ -250,7 +239,6 @@ abstract class BaseRenderer {
 	protected function get_alignment() {
 		$alignment = $this->settings['alignment'] ?? 'left';
 
-		// For justify, use inner alignment.
 		if ( $alignment === 'justify' ) {
 			return $this->settings['innerAlignment'] ?? 'right';
 		}
@@ -311,23 +299,18 @@ abstract class BaseRenderer {
 			return $free_text;
 		}
 
-		// Use WooCommerce wc_price() for proper formatting.
 		if ( function_exists( 'wc_price' ) ) {
 			$currency = $this->order ? $this->order->get_currency() : get_woocommerce_currency();
 			return $prefix . wc_price( abs( $value ), array( 'currency' => $currency ) );
 		}
 
-		// Fallback to simple formatting.
 		$currency  = $this->get_currency();
 		$formatted = $this->format_number( abs( $value ) );
 		return "{$prefix}{$currency}{$formatted}";
 	}
 
 	/**
-	 * Get total tax from order with fallback mechanisms.
-	 *
-	 * Handles edge cases where get_total_tax() returns 0 but tax exists
-	 * in other places (e.g., manually edited in WooCommerce admin).
+	 * Order total tax, with fallbacks for when get_total_tax() returns 0.
 	 *
 	 * @return float Total tax amount.
 	 */
@@ -336,10 +319,8 @@ abstract class BaseRenderer {
 			return 0;
 		}
 
-		// Method 1: Standard get_total_tax().
 		$total_tax = floatval( $this->order->get_total_tax() );
 
-		// Method 2: Try get_items('tax') - individual tax line items.
 		if ( $total_tax <= 0 ) {
 			foreach ( $this->order->get_items( 'tax' ) as $tax_item ) {
 				$total_tax += floatval( $tax_item->get_tax_total() );
@@ -347,14 +328,12 @@ abstract class BaseRenderer {
 			}
 		}
 
-		// Method 3: Try get_tax_totals() - merged by tax code.
 		if ( $total_tax <= 0 ) {
 			foreach ( $this->order->get_tax_totals() as $tax_data ) {
 				$total_tax += floatval( $tax_data->amount ?? 0 );
 			}
 		}
 
-		// Method 4: Calculate from cart tax + shipping tax using proper getters.
 		if ( $total_tax <= 0 ) {
 			$cart_tax     = floatval( $this->order->get_cart_tax() );
 			$shipping_tax = floatval( $this->order->get_shipping_tax() );
@@ -374,7 +353,6 @@ abstract class BaseRenderer {
 	 * @return mixed Setting value.
 	 */
 	protected function get_setting( $key, $default = '' ) {
-		// Return default for null, unset, or empty string values.
 		$value = $this->settings[ $key ] ?? null;
 		if ( $value === null || $value === '' ) {
 			return $default;
@@ -385,22 +363,13 @@ abstract class BaseRenderer {
 	/**
 	 * Normalize font-weight for the PDF/HTML renderer.
 	 *
-	 * Dompdf 2.x DOES support numeric font-weights, and the Google Fonts loaded
-	 * for the PDF are downloaded with the full 300/400/500/600/700 set (see
-	 * the bundled font set). So for bundled fonts we preserve the
-	 * numeric weight (snapped to an available step) so Medium/SemiBold render as
-	 * designed instead of being flattened to bold - this matches the editor preview.
-	 *
-	 * System/bundled fonts only ship normal + bold variants, so for those we
-	 * collapse to a keyword. Otherwise Dompdf would miss the numeric slot and fall
-	 * back to the default font in its bold variant (FontMetrics::getFont()).
+	 * Bundled fonts keep a numeric weight. Other fonts collapse to normal or bold.
 	 *
 	 * @param string|int $weight      Font weight value.
-	 * @param string     $font_family Resolved CSS font-family (decides if numeric weights are available).
+	 * @param string     $font_family Resolved CSS font-family.
 	 * @return string Normalized font weight.
 	 */
 	protected function normalize_font_weight( $weight, $font_family = '' ) {
-		// Resolve the input (keyword or numeric) to a numeric weight first.
 		if ( $weight === 'bold' ) {
 			$numeric = 700;
 		} elseif ( $weight === 'normal' ) {
@@ -413,11 +382,7 @@ abstract class BaseRenderer {
 			$numeric = 400;
 		}
 
-		// Google fonts: snap to the nearest weight ACTUALLY requested/downloaded for
-		// this font. FontManager mirrors the css2 URL we build, so the resolved weight
-		// always exists and Dompdf renders the right variant (Medium 500, SemiBold 600)
-		// instead of falling back to the default font. Single-weight fonts (e.g.
-		// Pacifico) correctly stay on their only available weight.
+		// Google fonts: snap to a weight that was downloaded, otherwise Dompdf falls back to the default font.
 		if ( $font_family ) {
 			$font_manager = \RockyThemes\WPInvoicePro\Core\FontManager::get_instance();
 			if ( $font_manager->is_google_font( $font_family ) ) {
@@ -432,8 +397,7 @@ abstract class BaseRenderer {
 			}
 		}
 
-		// Non-Google fonts only have normal + bold variants available in Dompdf, so
-		// snap to the nearest standard step and collapse to a keyword.
+		// Non-Google fonts only have normal and bold in Dompdf, so snap and collapse to a keyword.
 		$steps     = array( 300, 400, 500, 600, 700 );
 		$snapped   = 400;
 		$best_diff = PHP_INT_MAX;
@@ -455,9 +419,9 @@ abstract class BaseRenderer {
 	 */
 	protected function get_currency() {
 		if ( $this->order ) {
-			return html_entity_decode( get_woocommerce_currency_symbol( $this->order->get_currency() ) );
+			return html_entity_decode( get_woocommerce_currency_symbol( $this->order->get_currency() ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 );
 		}
-		return html_entity_decode( get_woocommerce_currency_symbol() );
+		return html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 );
 	}
 
 	/**

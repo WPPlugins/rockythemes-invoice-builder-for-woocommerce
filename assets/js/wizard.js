@@ -29,12 +29,10 @@
                 const templateId = $freeCard.data('template-id');
                 const templateName = $freeCard.find('.template-name').text();
 
-                // Select the free template
                 $freeCard.addClass('selected');
                 this.selectedTemplate = templateId;
                 this.selectedTemplateName = templateName;
 
-                // Enable continue button
                 $('.wizard-step[data-step="1"] .wizard-next').prop('disabled', false);
             }
         },
@@ -45,14 +43,12 @@
         bindEvents: function() {
             const self = this;
 
-            // Step 1: Template Selection
             $('.template-card').on('click', function(e) {
                 // Don't select when clicking the preview button
                 if ($(e.target).closest('.template-preview-btn').length) return;
                 self.selectTemplate($(this));
             });
 
-            // Template Preview
             $('.template-preview-btn').on('click', function(e) {
                 e.stopPropagation();
                 self.showPreview($(this).closest('.template-card'));
@@ -67,12 +63,10 @@
                 self.useFromPreview();
             });
 
-            // Step 3: Company Details
             $('#wizard-fetch-wc-info').on('click', function() {
                 self.fetchWooCommerceInfo();
             });
 
-            // Step 4: Email Settings - toggle dependent sub-field lists
             $('#wizard-attach-invoice').on('change', function() {
                 $('.wizard-email-types')[this.checked ? 'slideDown' : 'slideUp'](150);
             });
@@ -83,7 +77,6 @@
                 $('.wizard-auto-gen-statuses')[this.checked ? 'slideDown' : 'slideUp'](150);
             });
 
-            // Navigation
             $('.wizard-back').on('click', function() {
                 self.goToStep(self.currentStep - 1);
             });
@@ -92,12 +85,10 @@
                 self.handleNextStep();
             });
 
-            // Step 4: Finish
             $('.wizard-finish').on('click', function() {
                 self.finishWizard();
             });
 
-            // Skip all
             $('.wizard-skip-all').on('click', function(e) {
                 e.preventDefault();
                 self.skipWizard();
@@ -105,10 +96,9 @@
         },
 
         /**
-         * Restore a Continue button to the state it had before an AJAX call.
+         * Restore a Continue button to its state before an AJAX call.
          *
-         * The label is read back from the markup rather than hardcoded, so a
-         * translated site does not end up with an English button.
+         * The label is read back from the markup, so it stays translated.
          *
          * @param {jQuery} $button The button to reset.
          */
@@ -124,10 +114,8 @@
         goToStep: function(step) {
             if (step < 1 || step > this.totalSteps) return;
 
-            // Update current step
             this.currentStep = step;
 
-            // Update progress bar
             $('.progress-step').each(function(index) {
                 const stepNum = index + 1;
                 $(this).removeClass('active completed');
@@ -138,7 +126,6 @@
                 }
             });
 
-            // Update progress lines
             $('.progress-line').each(function(index) {
                 if (index < step - 1) {
                     $(this).addClass('completed');
@@ -147,14 +134,11 @@
                 }
             });
 
-            // Show current step content
             $('.wizard-step').removeClass('active');
             $(`.wizard-step[data-step="${step}"]`).addClass('active');
 
-            // Scroll to top
             window.scrollTo(0, 0);
 
-            // Step-specific actions
             if (step === 4) {
                 this.showCompletion();
             }
@@ -168,8 +152,7 @@
 
             switch (this.currentStep) {
                 case 1:
-                    // Template selection - validate and create template
-                    // Note: selectedTemplate can be 0 (Default Invoice), so check for null specifically
+                    // selectedTemplate can be 0 (Default Invoice), so compare against null.
                     if (this.selectedTemplate === null) {
                         this.showToast(wpinvoiceWizard.i18n.selectTemplate, 'error');
                         return;
@@ -178,14 +161,12 @@
                     break;
 
                 case 2:
-                    // Company details - save and continue
                     this.saveCompanyDetails(function() {
                         self.goToStep(3);
                     });
                     break;
 
                 case 3:
-                    // Email settings - save and continue
                     this.saveEmailSettings(function() {
                         self.goToStep(4);
                     });
@@ -203,15 +184,12 @@
             const templateId = $card.data('template-id');
             const templateName = $card.find('.template-name').text();
 
-            // Deselect others
             $('.template-card').removeClass('selected');
 
-            // Select this one
             $card.addClass('selected');
             this.selectedTemplate = templateId;
             this.selectedTemplateName = templateName;
 
-            // Enable continue button
             $('.wizard-step[data-step="1"] .wizard-next').prop('disabled', false);
         },
 
@@ -297,8 +275,7 @@
                 return;
             }
 
-            // Coming back to this step and pressing Continue again would otherwise
-            // create a second template.
+            // Returning to this step and pressing Continue must not create a second template.
             if (this.createdTemplateId) {
                 this.goToStep(2);
                 return;
@@ -343,7 +320,6 @@
             $button.addClass('loading').prop('disabled', true);
             $status.removeClass('success').text(wpinvoiceWizard.i18n.fetching);
 
-            // Use wizard AJAX endpoint
             $.ajax({
                 url: wpinvoiceWizard.ajaxUrl,
                 type: 'POST',
@@ -465,11 +441,9 @@
          * Show completion step
          */
         showCompletion: function() {
-            // Update template name display
             const templateName = this.selectedTemplateName || 'My Invoice Template';
             $('.template-name-display').text(templateName);
 
-            // Trigger confetti after a short delay (400ms for better visual effect)
             setTimeout(() => {
                 this.triggerConfetti();
             }, 600);
@@ -546,18 +520,15 @@
          * Show toast notification
          */
         showToast: function(message, type = 'info') {
-            // Remove existing toast
             $('.wizard-toast').remove();
 
             const $toast = $(`<div class="wizard-toast ${type}">${message}</div>`);
             $('body').append($toast);
 
-            // Show toast
             setTimeout(function() {
                 $toast.addClass('show');
             }, 10);
 
-            // Hide after 3 seconds
             setTimeout(function() {
                 $toast.removeClass('show');
                 setTimeout(function() {
@@ -567,7 +538,7 @@
         },
 
         /**
-         * Trigger confetti animation (slow, smooth, longer duration)
+         * Trigger confetti animation.
          */
         triggerConfetti: function() {
             const canvas = document.getElementById('confetti-canvas');
@@ -581,19 +552,18 @@
             const particleCount = 300;
             const colors = ['#7f54b3', '#9b5c8f', '#7ad03a', '#ffba00', '#667eea', '#764ba2'];
 
-            // Create particles with slower velocities for smoother effect
             for (let i = 0; i < particleCount; i++) {
                 particles.push({
                     x: canvas.width / 2,
                     y: canvas.height / 2,
-                    vx: (Math.random() - 0.5) * 12,      // Horizontal spread
-                    vy: (Math.random() - 0.5) * 12 - 6, // Vertical spread
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12 - 6,
                     color: colors[Math.floor(Math.random() * colors.length)],
                     size: Math.random() * 8 + 4,
                     rotation: Math.random() * 360,
                     rotationSpeed: (Math.random() - 0.5) * 6,
-                    gravity: 0.09,    // Moderate fall speed
-                    friction: 0.996,  // Balanced slowdown
+                    gravity: 0.09,
+                    friction: 0.996,
                     opacity: 1
                 });
             }
@@ -609,7 +579,6 @@
 
                     activeParticles++;
 
-                    // Update position
                     particle.vy += particle.gravity;
                     particle.vx *= particle.friction;
                     particle.vy *= particle.friction;
@@ -617,12 +586,10 @@
                     particle.y += particle.vy;
                     particle.rotation += particle.rotationSpeed;
 
-                    // Fade out more slowly when below screen
                     if (particle.y > canvas.height - 150) {
-                        particle.opacity -= 0.004; // Balanced fade speed
+                        particle.opacity -= 0.004;
                     }
 
-                    // Draw particle
                     ctx.save();
                     ctx.translate(particle.x, particle.y);
                     ctx.rotate(particle.rotation * Math.PI / 180);
@@ -644,7 +611,6 @@
         }
     };
 
-    // Initialize on document ready
     $(document).ready(function() {
         if ($('.wpinvoice-wizard-wrap').length) {
             WPInvoiceWizard.init();

@@ -13,24 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class InvoiceNumberGenerator
- *
- * Encapsulates every part of picking, generating, and persisting an invoice
- * number for a WooCommerce order:
- *
- *   - The race-condition-safe `generate()` flow (MySQL advisory lock),
- *   - The auto-generation-on-status-change hook callback,
- *   - The display-number helper respecting the settings mode,
- *   - The counter arithmetic for custom numbering schemes.
- *
- * Extracted from WooCommerceIntegration; the latter keeps thin wrapper
- * methods for external callers that reach in via the singleton.
+ * Picks, generates and persists the invoice number of a WooCommerce order.
  */
 class InvoiceNumberGenerator {
 
     /**
-     * Shared instance (unrelated to WordPress singletons — WCI holds one of
-     * these and other call sites reuse it via the static display helper).
+     * Shared instance.
      *
      * @var self|null
      */
@@ -50,9 +38,6 @@ class InvoiceNumberGenerator {
 
     /**
      * Register the auto-generate hooks.
-     *
-     * Called from WooCommerceIntegration::init_hooks() so order status
-     * transitions on both admin and frontend contexts reach this class.
      *
      * @return void
      */
@@ -82,25 +67,20 @@ class InvoiceNumberGenerator {
             return $invoice_number;
         }
 
-        // Acquire a MySQL advisory lock scoped to this order to prevent two
-        // concurrent status hooks from both incrementing the custom counter
-        // and assigning mismatched numbers to the same order.
+        // Advisory lock per order: two concurrent status hooks must not both increment the counter.
         global $wpdb;
         $lock_name = 'wpinv_gen_' . (int) $order_id;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- GET_LOCK() is a MySQL advisory-lock call, not a data query; there is no WP API for it and caching it would defeat the lock.
         $got_lock  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock_name ) );
 
         if ( 1 !== $got_lock ) {
-            // Could not acquire lock (timeout or error). Re-read after a tiny
-            // backoff in case the other process just finished, then return
-            // whatever is now set rather than generating a duplicate.
+            // No lock: return whatever the other process stored rather than generate a duplicate.
             $order = wc_get_order( $order_id );
             return $order ? (string) $order->get_meta( '_wpinvoice_number' ) : '';
         }
 
         try {
-            // Re-read meta inside the lock — another process may have completed
-            // generation while we were waiting.
+            // Re-read inside the lock: another process may have generated the number meanwhile.
             $order = wc_get_order( $order_id );
             if ( ! $order ) {
                 return '';
@@ -131,8 +111,7 @@ class InvoiceNumberGenerator {
     }
 
     /**
-     * Auto-generate the invoice number when order status transitions,
-     * honoring the user-configured status whitelist.
+     * Generate the invoice number on a status change, if that status is enabled in settings.
      *
      * @param int $order_id Order ID.
      * @return void
@@ -140,12 +119,10 @@ class InvoiceNumberGenerator {
     public function maybe_auto_generate( $order_id ) {
         $settings = get_option( 'wpinvoice_pro_settings', array() );
 
-        // Check if auto-generation is enabled (default: true if not yet saved).
         if ( ! ( $settings['auto_generate_invoice'] ?? true ) ) {
             return;
         }
 
-        // Get enabled statuses (default: processing, completed).
         $enabled_statuses = ! empty( $settings['auto_generate_statuses'] )
             ? $settings['auto_generate_statuses']
             : array( 'processing', 'completed' );
@@ -163,17 +140,14 @@ class InvoiceNumberGenerator {
             return;
         }
 
-        // Generate invoice number (will skip if already exists).
+        // No-op when the order already has a number.
         $this->generate( $order_id );
     }
 
     /**
-     * Resolve the invoice number to display for an order, respecting the
-     * configured numbering mode.
+     * Invoice number to display for an order, per the configured numbering mode.
      *
-     *   - "woocommerce": always returns the WooCommerce order number.
-     *   - "custom":      returns stored custom number, or falls back to
-     *                    the order number if none has been generated yet.
+     * Custom mode falls back to the order number until a number has been generated.
      *
      * @param \WC_Order $order WooCommerce order.
      * @return string
@@ -191,11 +165,10 @@ class InvoiceNumberGenerator {
     }
 
     /**
-     * Build the next custom invoice number by atomically incrementing the
-     * counter option (one row per reset bucket).
+     * Build the next custom invoice number by atomically incrementing the counter option.
      *
      * @param array $settings Numbering settings slice.
-     * @return string Formatted invoice number (prefix + padded counter + suffix).
+     * @return string Formatted invoice number.
      */
     private function generate_custom_number( $settings ) {
         $prefix  = isset( $settings['invoice_number_prefix'] ) ? $settings['invoice_number_prefix'] : 'INV-';
@@ -205,17 +178,16 @@ class InvoiceNumberGenerator {
 
         $counter_key = 'wpinvoice_counter';
 
-        // Handle reset.
+        // One counter option per reset period.
         if ( 'yearly' === $reset ) {
             $counter_key .= '_' . gmdate( 'Y' );
         } elseif ( 'monthly' === $reset ) {
             $counter_key .= '_' . gmdate( 'Y_m' );
         }
 
-        // Starting number from settings.
         $start = isset( $settings['invoice_number_start'] ) ? absint( $settings['invoice_number_start'] ) : 1;
 
-        // Atomically increment counter (initialize with start value if first use).
+        // Atomic increment, seeded with the start value on first use.
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- an atomic INSERT ... ON DUPLICATE KEY UPDATE is the only way to increment the counter without two orders claiming the same number; the Options API cannot express it and there is nothing to cache.
         $wpdb->query( $wpdb->prepare(

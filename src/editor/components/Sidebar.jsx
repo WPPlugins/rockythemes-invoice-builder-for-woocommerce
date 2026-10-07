@@ -1,8 +1,5 @@
 /**
- * Editor Sidebar component.
- *
- * Contains draggable elements grouped by category.
- * Elements are loaded from the unified schema (single source of truth).
+ * Editor sidebar with the draggable elements.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -60,10 +57,8 @@ export default function Sidebar() {
     const [ activeView, setActiveView ] = useState( 'elements' );
     const templateType = window.wpinvoiceProEditor?.templateType || 'invoice';
 
-    // Get categories from schema (single source of truth).
     const schemaCategories = useMemo( () => getCategorizedElements( templateType ), [ templateType ] );
 
-    // Sort categories by order and prepare for rendering.
     const sortedCategories = useMemo( () => {
         return Object.entries( schemaCategories )
             .sort( ( [ , a ], [ , b ] ) => a.order - b.order )

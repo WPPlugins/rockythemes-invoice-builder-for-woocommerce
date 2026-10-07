@@ -1,7 +1,5 @@
 /**
- * Columns Renderer component.
- *
- * Renders a Columns element with droppable columns for nested elements.
+ * Columns element with droppable columns for nested elements.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -37,7 +35,6 @@ function DraggableColumnElement( { element, section, parentElementId, columnInde
     const dispatch = useDispatch();
     const dialog = useDialog();
 
-    // Make element draggable
     const {
         attributes,
         listeners,
@@ -55,7 +52,7 @@ function DraggableColumnElement( { element, section, parentElementId, columnInde
         },
     } );
 
-    // Also make element droppable (for dropping new elements on it)
+    // Also a drop target, so new elements can be dropped onto it.
     const {
         setNodeRef: setDroppableRef,
         isOver,
@@ -71,7 +68,6 @@ function DraggableColumnElement( { element, section, parentElementId, columnInde
         },
     } );
 
-    // Combine refs for both draggable and droppable
     const setNodeRef = ( node ) => {
         setDraggableRef( node );
         setDroppableRef( node );
@@ -201,7 +197,6 @@ function DraggableColumnElement( { element, section, parentElementId, columnInde
 function DroppableColumn( { columnIndex, parentElementId, section, width, columnCount, columnGap, elements, isParentSelected, documentSettings, orderData, columnSettings } ) {
     const dispatch = useDispatch();
     const { selectedElementId, selectedColumnForEdit } = useSelector( ( state ) => state.template );
-    // Get background image URL for dimension loading
     const bgImageUrl = columnSettings?.backgroundImage || '';
     const bgImageDimensions = useImageDimensions( bgImageUrl );
 
@@ -257,40 +252,35 @@ function DroppableColumn( { columnIndex, parentElementId, section, width, column
         'is-column-selected': isColumnSelected,
     } );
 
-    // Calculate width accounting for gaps
-    // Total gap space = (columnCount - 1) * columnGap
-    // Each column's share of gap reduction = totalGap * (width / 100)
+    // Each column gives up a share of the total gap proportional to its width.
     const totalGapSpace = ( columnCount - 1 ) * columnGap;
     const gapReduction = totalGapSpace * ( width / 100 );
     const calculatedWidth = `calc(${ width }% - ${ gapReduction }px)`;
 
-    // Build column styles including per-column settings
     const colPadding = columnSettings?.padding || { top: 0, right: 0, bottom: 0, left: 0 };
     const bgPositionX = columnSettings?.backgroundPositionX ?? 0;
     const bgPositionY = columnSettings?.backgroundPositionY ?? 0;
     const bgScale = columnSettings?.backgroundWidth ?? 100;
 
-    // Calculate background size based on original image dimensions and scale
     let backgroundSizeValue = 'auto';
     if ( bgImageDimensions && bgScale !== 100 ) {
         const scaledWidth = Math.round( bgImageDimensions.width * bgScale / 100 );
         backgroundSizeValue = `${ scaledWidth }px auto`;
     }
 
-    // Build border styles from per-side borderWidth
     const borderW = columnSettings?.borderWidth || { top: 0, right: 0, bottom: 0, left: 0 };
     const borderColor = columnSettings?.borderColor || '#000000';
     const borderStyle = columnSettings?.borderStyle || 'solid';
     const borderRadius = columnSettings?.borderRadius ?? 0;
     const hasBorder = borderW.top || borderW.right || borderW.bottom || borderW.left;
 
-    // Outer column div keeps only sizing — editor CSS controls its dashed border
+    // Sizing only on the outer div: the editor CSS owns its dashed border.
     const columnStyle = {
         width: calculatedWidth,
         flexBasis: calculatedWidth,
     };
 
-    // Inner div gets all user visual styles (border, bg, padding) — not affected by preview mode CSS
+    // User border, background and padding go on the inner div, which preview mode CSS leaves alone.
     const innerStyle = {
         paddingTop: colPadding.top ? `${ colPadding.top }px` : undefined,
         paddingRight: colPadding.right ? `${ colPadding.right }px` : undefined,
@@ -408,7 +398,6 @@ export default function ColumnsRenderer( { settings, elementId, section, isSelec
     const columns = settings.columns || Array( columnCount ).fill( [] );
     const columnSettingsArray = settings.columnSettings || [];
 
-    // Apply margin + element-level border to the outer container.
     const elementBorder = getBorderStyle( {
         width: settings.borderWidth,
         style: settings.borderStyle || 'solid',
@@ -417,15 +406,13 @@ export default function ColumnsRenderer( { settings, elementId, section, isSelec
     } );
     const containerStyle = {
         ...getMarginStyle( settings.margin ),
-        // Custom width (px or %) + horizontal placement; overrides the
-        // margin-derived width when set (no-op at 100%).
+        // Custom width and placement. Overrides the margin-derived width, no-op at 100%.
         ...getBlockWidthStyle( settings ),
         backgroundColor: settings.backgroundColor || undefined,
         ...elementBorder,
         ...( Object.keys( elementBorder ).length ? { boxSizing: 'border-box' } : {} ),
     };
 
-    // Show toolbar on hover or when selected
     const showToolbar = isHovered || isSelected;
 
     /**
@@ -446,7 +433,7 @@ export default function ColumnsRenderer( { settings, elementId, section, isSelec
             onMouseEnter={ () => setIsHovered( true ) }
             onMouseLeave={ () => setIsHovered( false ) }
         >
-            {/* Top toolbar with Edit and Move controls - only on hover/selected */}
+            {/* Top toolbar */}
             { showToolbar && (
                 <div className="wpinvoice-columns-toolbar">
                     <button

@@ -1,11 +1,5 @@
 /**
- * Document Viewer.
- *
- * Renders one or more documents on screen using the shared InvoicePaper
- * component, with zoom, print and download controls.
- *
- * This is the free single-document viewer used by the admin "View" actions and
- * by the My Account customer viewer.
+ * Document viewer: on-screen documents with zoom, print and download controls.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -26,10 +20,6 @@ const ZOOM_LEVELS = [ 50, 75, 100, 125, 150 ];
  * Document Viewer component.
  *
  * @param {Object}        props              Component props.
- *                                           strategy, called with
- *                                           ( orders, { restNonce, filePrefix, docType } ).
- *                                           Absent in the free build, which
- *                                           only ever shows one document.
  * @return {JSX.Element} DocumentViewer component.
  */
 export default function DocumentViewer() {
@@ -40,8 +30,7 @@ export default function DocumentViewer() {
 	const { template, orders, restNonce, docType } = getDocViewData();
 	const filePrefix = getFilePrefix( docType );
 
-	// Transform elements once (shared across all documents), then drop any the
-	// schema disallows for this document type so the preview matches the PDF.
+	// Drop elements the schema disallows for this document type, so the preview matches the PDF.
 	const elements = useMemo(
 		() => filterElementsByType( transformElements( template?.elements ), docType ),
 		[ template, docType ]
@@ -65,12 +54,7 @@ export default function DocumentViewer() {
 	/**
 	 * Leave the viewer.
 	 *
-	 * Every entry point — the dashboard order list, the order screen meta box
-	 * and My Account — opens this page with target="_blank", so the tab has a
-	 * single history entry and history.back() was a silent no-op. Try to close
-	 * the tab first; browsers refuse close() for tabs a script did not open, so
-	 * fall back to going back where there is somewhere to go, and finally to
-	 * the page that linked here.
+	 * The page opens in a new tab: close it, else go back, else return to the referrer.
 	 */
 	const handleClose = () => {
 		const referrer = document.referrer;
@@ -85,11 +69,10 @@ export default function DocumentViewer() {
 				window.history.back();
 				return;
 			}
-			// Compare parsed origins rather than prefix-matching the string: a
-			// startsWith on our own origin also accepts https://example.com.evil.tld,
-			// which is somebody else's host wearing our hostname as a prefix.
-			// new URL() throws on an empty or relative referrer, which is the
-			// "stay put" case we want anyway.
+			/*
+			 * Compare parsed origins: a prefix match would also accept https://example.com.evil.tld.
+			 * new URL() throws on an empty or relative referrer, which means stay put.
+			 */
 			let referrerOrigin = '';
 			try {
 				referrerOrigin = new URL( referrer ).origin;

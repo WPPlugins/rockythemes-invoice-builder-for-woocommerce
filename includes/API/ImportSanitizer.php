@@ -13,23 +13,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class ImportSanitizer
+ * Sanitizes imported template data and drops element types this build does not ship.
  *
- * Walks any JSON-decoded structure and returns a sanitized copy that is
- * safe to pass through to dompdf / to store in custom tables:
- *
- *   - strings are cleaned with wp_kses_post (strips script / iframe /
- *     on* handlers but preserves <p>, <br>, <strong> and the other
- *     formatting tags that legitimate template content uses);
- *   - scalars are kept as-is;
- *   - arrays recurse, and string keys are restricted to [a-zA-Z0-9_-]
- *     (case preserved — template settings use camelCase keys);
- *   - objects / resources / anything else is dropped.
- *
- * It also drops element types this build does not ship. Without that, an
- * element belonging to another edition would survive the import and render
- * through RendererFactory's TextRenderer fallback — a degraded text block
- * rather than a clean omission.
+ * Strings pass through wp_kses_post, keys are limited to [a-zA-Z0-9_-], objects are dropped.
  */
 class ImportSanitizer {
 
@@ -68,11 +54,10 @@ class ImportSanitizer {
     /**
      * Drop elements whose type this build does not ship.
      *
-     * Recurses into columns containers, whose children live under
-     * settings['columns'] as an array of columns, each an array of elements.
+     * Recurses into columns containers.
      *
      * @param array $elements Sanitized element list.
-     * @return array Elements this build can actually render.
+     * @return array Elements this build can render.
      */
     public static function filter_supported_elements( $elements ) {
         if ( ! is_array( $elements ) ) {

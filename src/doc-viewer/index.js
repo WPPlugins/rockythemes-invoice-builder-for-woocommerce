@@ -1,8 +1,5 @@
 /**
- * Document Viewer Entry Point.
- *
- * Renders a single document. Used by the admin order/dashboard "View" actions
- * and by the My Account customer invoice viewer.
+ * Entry point of the single-document viewer, used in admin and in My Account.
  *
  * @package RockyThemes\WPInvoicePro
  */

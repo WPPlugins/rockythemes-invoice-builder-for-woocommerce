@@ -2,8 +2,6 @@
 /**
  * PDF Generator Interface.
  *
- * Defines the contract for PDF generators.
- *
  * @package RockyThemes\WPInvoicePro\PDF
  */
 
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Interface PDFGeneratorInterface
- *
- * Contract for PDF generation implementations.
+ * Contract for PDF generators.
  */
 interface PDFGeneratorInterface {
 

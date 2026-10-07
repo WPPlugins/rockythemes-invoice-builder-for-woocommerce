@@ -1,7 +1,5 @@
 /**
- * Import Modal component.
- *
- * Allows importing a template from JSON file or predefined templates.
+ * Import modal for a local JSON or ZIP file, or a predefined template.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -43,17 +41,14 @@ export default function ImportModal( { isOpen, onClose } ) {
 	const dialog = useDialog();
 	const fileInputRef = useRef( null );
 
-	// Tab state
 	const [ activeTab, setActiveTab ] = useState( 'local' ); // 'local' or 'predefined'
 
-	// Local file state
 	const [ selectedFile, setSelectedFile ] = useState( null );
 	const [ importData, setImportData ] = useState( null );
 	const [ isImporting, setIsImporting ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ importMode, setImportMode ] = useState( 'new' ); // 'new' or 'replace'
 
-	// Predefined templates state
 	const [ templates, setTemplates ] = useState( [] );
 	const [ categories, setCategories ] = useState( {} );
 	const [ activeCategory, setActiveCategory ] = useState( 'all' );
@@ -61,18 +56,16 @@ export default function ImportModal( { isOpen, onClose } ) {
 	const [ isLoadingTemplates, setIsLoadingTemplates ] = useState( false );
 	const [ previewTemplate, setPreviewTemplate ] = useState( null );
 
-	// Get resolved theme for modal styling
+	// Re-read the theme each time the dialog opens.
 	const resolvedTheme = useMemo( () => getResolvedTheme(), [ isOpen ] );
 	const overlayClassName = `wpinvoice-modal-overlay${ resolvedTheme === 'light' ? ' theme-light' : '' }`;
 
-	// Fetch predefined templates when tab switches to predefined
 	useEffect( () => {
 		if ( isOpen && activeTab === 'predefined' && templates.length === 0 ) {
 			fetchPredefinedTemplates();
 		}
 	}, [ isOpen, activeTab ] );
 
-	// Reset state when modal closes
 	useEffect( () => {
 		if ( ! isOpen ) {
 			setActiveTab( 'local' );
@@ -86,7 +79,7 @@ export default function ImportModal( { isOpen, onClose } ) {
 		}
 	}, [ isOpen ] );
 
-	// Filter templates by category - must be before early return to maintain hook order
+	// Must stay above the early return to keep the hook order stable.
 	const filteredTemplates = useMemo( () => {
 		if ( activeCategory === 'all' ) {
 			return templates;
@@ -124,7 +117,7 @@ export default function ImportModal( { isOpen, onClose } ) {
 	};
 
 	/**
-	 * Handle file selection — accepts JSON or ZIP.
+	 * Handle file selection. Accepts JSON or ZIP.
 	 */
 	const handleFileSelect = ( e ) => {
 		const file = e.target.files[ 0 ];
@@ -178,7 +171,7 @@ export default function ImportModal( { isOpen, onClose } ) {
 	};
 
 	/**
-	 * Handle ZIP file — extract JSON and upload images.
+	 * Handle a ZIP file: extract the JSON and upload its images.
 	 *
 	 * @param {File} file ZIP file.
 	 */
@@ -186,7 +179,6 @@ export default function ImportModal( { isOpen, onClose } ) {
 		try {
 			const zip = await JSZip.loadAsync( file );
 
-			// Find template.json inside ZIP.
 			const jsonFile = zip.file( 'template.json' );
 			if ( ! jsonFile ) {
 				setError( __( 'Invalid ZIP file. Missing template.json.', 'rockythemes-invoice-builder-for-woocommerce' ) );
@@ -201,18 +193,15 @@ export default function ImportModal( { isOpen, onClose } ) {
 				return;
 			}
 
-			// Find images in ZIP.
 			const imagesFolder = zip.folder( 'images' );
 			const imageFiles = imagesFolder ? imagesFolder.file( /.*/ ) : [];
 
 			if ( imageFiles.length > 0 ) {
 				setError( '' );
-				// Upload each image to WordPress media library.
 				for ( const imgFile of imageFiles ) {
 					const filename = imgFile.name.split( '/' ).pop();
 					const blob = await imgFile.async( 'blob' );
 
-					// Determine MIME type from extension.
 					const ext = filename.split( '.' ).pop().toLowerCase();
 					const mimeTypes = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
 					const mimeType = mimeTypes[ ext ] || 'application/octet-stream';
@@ -229,7 +218,6 @@ export default function ImportModal( { isOpen, onClose } ) {
 						} );
 
 						if ( uploaded?.source_url ) {
-							// Replace the relative path with the new WordPress URL.
 							const relativePath = 'images/' + filename;
 							jsonString = jsonString.replaceAll( relativePath, uploaded.source_url );
 						}
@@ -262,7 +250,6 @@ export default function ImportModal( { isOpen, onClose } ) {
 
 		try {
 			if ( importMode === 'new' ) {
-				// Import as new template via API.
 				const response = await window.wp.apiFetch( {
 					path: '/wpinvoice/v1/templates/import',
 					method: 'POST',
@@ -313,8 +300,7 @@ export default function ImportModal( { isOpen, onClose } ) {
 
 		try {
 			if ( importMode === 'new' ) {
-				// Import as new template server-side (shared pipeline with the
-				// admin Templates page and the onboarding wizard).
+				// Server-side import, the same pipeline as the Templates page and the onboarding wizard.
 				const importResponse = await window.wp.apiFetch( {
 					path: `/wpinvoice/v1/predefined-templates/${ selectedTemplate.id }/import`,
 					method: 'POST',
@@ -380,7 +366,6 @@ export default function ImportModal( { isOpen, onClose } ) {
 			return;
 		}
 
-		// Organize elements by section.
 		const elements = {
 			header: [],
 			content: [],
@@ -398,7 +383,6 @@ export default function ImportModal( { isOpen, onClose } ) {
 			}
 		} );
 
-		// Load into current editor state.
 		dispatch( loadTemplate( {
 			...templateData.template,
 			elements,
@@ -687,8 +671,7 @@ export default function ImportModal( { isOpen, onClose } ) {
 
 						</div>
 
-						{ /* Import Mode - pinned below the scrollable content so it is
-						     always visible; shown when a file or template is selected */ }
+						{ /* Import mode. Pinned below the scrollable content so it stays visible. */ }
 						{ ( ( activeTab === 'local' && importData ) || ( activeTab === 'predefined' && selectedTemplate ) ) && (
 							<div className="wpinvoice-import-mode">
 								<h4>{ __( 'Import Mode', 'rockythemes-invoice-builder-for-woocommerce' ) }</h4>

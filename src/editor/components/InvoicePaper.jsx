@@ -1,8 +1,5 @@
 /**
- * Invoice Paper Component.
- *
- * Reusable component for rendering invoice paper.
- * Used by PreviewModal and BulkPrint to ensure consistent rendering.
+ * Invoice paper component, shared by PreviewModal and BulkPrint.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -28,7 +25,6 @@ function getSectionStyle( settings, sectionName, bgDimensions = null ) {
 	const sectionBgPositionY = settings[ `${ sectionName }BackgroundPositionY` ] ?? 0;
 	const sectionBgScale = settings[ `${ sectionName }BackgroundWidth` ] ?? 100;
 
-	// Calculate background size based on original image dimensions and scale.
 	let backgroundSizeValue = 'auto';
 	if ( bgDimensions && sectionBgScale !== 100 ) {
 		const scaledWidth = Math.round( bgDimensions.width * sectionBgScale / 100 );
@@ -49,9 +45,7 @@ function getSectionStyle( settings, sectionName, bgDimensions = null ) {
 }
 
 /**
- * Invoice Paper component.
- *
- * Renders a single invoice paper with header, content, and footer sections.
+ * Renders the invoice paper with its header, content and footer sections.
  *
  * @param {Object}  props                       Component props.
  * @param {Object}  props.template              Template data with orientation.
@@ -84,13 +78,12 @@ export default function InvoicePaper( {
 	const headerRef = useRef( null );
 	const contentRef = useRef( null );
 	const footerRef = useRef( null );
-	// Inner wrapper around the content children. The content SECTION has
-	// flex-grow:1 inside a min-height paper, so it stretches to fill the page;
-	// measuring it directly would report a near-full-page height. The inner
-	// wrapper is a plain block, so its height is the content's NATURAL height.
+	/*
+	 * The content section stretches via flex-grow, so its own height is close to a full page.
+	 * This plain inner wrapper gives the natural content height.
+	 */
 	const contentInnerRef = useRef( null );
 
-	// State for page breaks.
 	const [ pageBreaks, setPageBreaks ] = useState( [] );
 
 	// Paper paddings (in mm).
@@ -100,7 +93,6 @@ export default function InvoicePaper( {
 	const paddingLeft = settings.paddingLeft ?? 20;
 	const backgroundColor = settings.backgroundColor || '#ffffff';
 
-	// Calculate page breaks when content changes.
 	const recalculatePageBreaks = useCallback( () => {
 		if ( ! showPageBreaks || ! headerRef.current || ! contentRef.current || ! footerRef.current ) {
 			setPageBreaks( [] );
@@ -108,10 +100,10 @@ export default function InvoicePaper( {
 		}
 
 		const headerHeight = headerRef.current.offsetHeight;
-		// Use the inner wrapper's natural height (+ the section's own vertical
-		// padding) instead of the stretched section's scrollHeight, otherwise
-		// the flex-grow stretch inflates it to ~a full page and forces a
-		// spurious page break right above the bottom-pinned footer.
+		/*
+		 * Natural height of the inner wrapper plus the section's vertical padding.
+		 * The stretched section's scrollHeight would force a page break above the footer.
+		 */
 		let contentHeight;
 		if ( contentInnerRef.current ) {
 			const contentCS = window.getComputedStyle( contentRef.current );
@@ -135,16 +127,14 @@ export default function InvoicePaper( {
 		setPageBreaks( breaks );
 	}, [ showPageBreaks, isLandscape, paddingTop, paddingBottom ] );
 
-	// Recalculate on mount and when elements change.
 	useEffect( () => {
 		recalculatePageBreaks();
 
-		// Also recalculate after a short delay to ensure elements are rendered.
+		// Recalculate once more after the elements have rendered.
 		const timeout = setTimeout( recalculatePageBreaks, 100 );
 		return () => clearTimeout( timeout );
 	}, [ recalculatePageBreaks, elements ] );
 
-	// Watermark settings.
 	const watermarkImage = settings.watermarkImage || '';
 	const watermarkOpacity = settings.watermarkOpacity ?? 30;
 	const watermarkRotation = settings.watermarkRotation ?? 0;
@@ -152,9 +142,7 @@ export default function InvoicePaper( {
 	const watermarkTop = settings.watermarkTop ?? 50;
 	const watermarkLeft = settings.watermarkLeft ?? 50;
 
-	// Paper style.
-	// When showPageBreaks is true, use min-height instead of fixed height
-	// to allow content to overflow and show page break indicators.
+	// With page breaks shown, min-height lets the content overflow past one page.
 	const paperStyle = {
 		width: isLandscape ? '297mm' : '210mm',
 		...( showPageBreaks
@@ -170,7 +158,6 @@ export default function InvoicePaper( {
 			color: settings.borderColor || '#000000',
 			radius: settings.borderRadius || 0,
 		} ),
-		/*boxShadow: '0 2px 20px rgba(0, 0, 0, 0.2)',*/
 		margin: '0 auto',
 		fontSize: '12px',
 		lineHeight: '1.4',
@@ -183,7 +170,6 @@ export default function InvoicePaper( {
 		...style,
 	};
 
-	// Watermark style.
 	const watermarkStyle = watermarkImage ? {
 		position: 'absolute',
 		top: `${ watermarkTop }%`,
@@ -194,7 +180,6 @@ export default function InvoicePaper( {
 		zIndex: 0,
 	} : {};
 
-	// Create render context for preview mode.
 	const renderContext = {
 		orderData,
 		documentSettings,
@@ -203,7 +188,6 @@ export default function InvoicePaper( {
 
 	const paperClassName = `wpinvoice-preview-paper ${ className }`.trim();
 
-	// Combine refs for paper element.
 	const setPaperRef = ( node ) => {
 		paperRef.current = node;
 		if ( printRef ) {
@@ -272,7 +256,7 @@ export default function InvoicePaper( {
 				</div>
 			</div>
 
-			{/* Footer Section - pushed to bottom */}
+			{/* Footer Section */}
 			<div
 				ref={ footerRef }
 				className="wpinvoice-preview-section wpinvoice-preview-footer"

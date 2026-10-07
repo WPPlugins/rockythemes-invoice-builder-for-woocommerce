@@ -1,10 +1,6 @@
 /**
  * Navigator component.
  *
- * Displays a tree view of all elements in the document,
- * matching WordPress Full Site Editor's List View styling.
- * Supports drag & drop reordering via useDraggable/useDroppable.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -45,10 +41,9 @@ const SECTION_ICONS = {
 const INDENT_PER_LEVEL = 24;
 
 /**
- * Draggable + droppable navigator tree item for a single element.
+ * Navigator tree item for one element. Draggable, and a drop target.
  *
- * Each item is both draggable (can be picked up) and droppable (can receive drops).
- * When something is dropped on an item, it inserts after that item's position.
+ * A drop on an item inserts after it.
  *
  * @param {Object}   props                  Component props.
  * @param {Object}   props.element          Element data.
@@ -81,7 +76,6 @@ function NavigatorItem( {
 	const icon = getElementIcon( element.element_type );
 	const label = getElementLabel( element.element_type, templateType );
 
-	// Drag data
 	const dragData = {
 		type: element.element_type,
 		section,
@@ -100,7 +94,7 @@ function NavigatorItem( {
 		data: dragData,
 	} );
 
-	// Drop target data — dropping on this item inserts after it
+	// A drop on this item inserts after it.
 	const dropData = {
 		section,
 		slotIndex: index + 1,
@@ -108,8 +102,7 @@ function NavigatorItem( {
 	};
 
 	if ( isColumnElement ) {
-		// Column children use isColumnSlot (not isSectionSlot) so handleDragEnd
-		// routes them to column-specific code paths.
+		// Column children set isColumnSlot, not isSectionSlot, so handleDragEnd takes the column path.
 		dropData.isColumnSlot = true;
 		dropData.parentElementId = parentElementId;
 		dropData.columnIndex = columnIndex;
@@ -122,7 +115,6 @@ function NavigatorItem( {
 		data: dropData,
 	} );
 
-	// Combine drag + drop refs
 	const combinedRef = useCallback( ( node ) => {
 		setDragRef( node );
 		setDropRef( node );
@@ -175,7 +167,7 @@ function NavigatorItem( {
 				<span className="wpinvoice-navigator-label">{ label }</span>
 			</div>
 
-			{ /* Drop indicator line — shown when something is dragged over this item */ }
+			{ /* Drop indicator */ }
 			{ isOver && <div className="wpinvoice-navigator-drop-indicator" style={ { marginLeft: `${ depth * INDENT_PER_LEVEL }px` } } /> }
 
 			{ hasChildren && isOpen && (
@@ -191,7 +183,7 @@ function NavigatorItem( {
 }
 
 /**
- * Single column within a Columns element — droppable target.
+ * A single column of a Columns element. Drop target.
  *
  * @param {Object} props              Component props.
  * @param {Object} props.element      Parent Columns element.
@@ -209,7 +201,7 @@ function NavigatorColumn( { element, section, colIndex, templateType, depth } ) 
 	const isColumnSelected = selectedColumnForEdit?.parentElementId === element.id &&
 		selectedColumnForEdit?.columnIndex === colIndex;
 
-	// Column header is a drop target — dropping here adds element to this column
+	// A drop on the column header adds the element to this column.
 	const { isOver, setNodeRef } = useDroppable( {
 		id: `nav-col-${ element.id }-${ colIndex }`,
 		data: {
@@ -378,7 +370,7 @@ function SectionHeader( { section, isSectionSelected, isOpen, count, onToggle, o
 }
 
 /**
- * Navigator component.
+ * Tree view of the document's elements, with drag and drop reordering.
  *
  * @return {JSX.Element} Navigator component.
  */

@@ -1,8 +1,6 @@
 <?php
 /**
- * Schema Loader for PHP.
- *
- * Loads and provides access to the unified element schema.
+ * PHP access to the shared element schema.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -15,8 +13,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class SchemaLoader
- *
  * Loads and caches the element schema for server-side rendering.
  */
 class SchemaLoader {
@@ -176,11 +172,7 @@ class SchemaLoader {
 	/**
 	 * Check whether an element type is allowed to appear in a document type.
 	 *
-	 * Each element may declare a positive `documentTypes` show-map in the schema,
-	 * e.g. { "invoice": true, "receipt": false }. The element is allowed for a
-	 * given document type unless that key is explicitly set to false. An absent
-	 * `documentTypes` map, an absent key, or a true value all mean "allowed"
-	 * (default-allow), so unrestricted elements need no schema entry.
+	 * Allowed unless the schema's `documentTypes` map sets the type to false.
 	 *
 	 * @param string $element_type Element type (e.g. 'payment_status').
 	 * @param string $doc_type     Document type (invoice|receipt).
@@ -198,7 +190,7 @@ class SchemaLoader {
 
 		$map = $definition['documentTypes'];
 
-		// Only an explicit false hides the element; absent key ⇒ allowed.
+		// Only an explicit false hides the element.
 		return ! ( array_key_exists( $doc_type, $map ) && $map[ $doc_type ] === false );
 	}
 
@@ -250,7 +242,6 @@ class SchemaLoader {
 		$defaults = array();
 		foreach ( $definition['properties'] as $key => $prop ) {
 			if ( isset( $prop['default'] ) ) {
-				// Handle special date defaults
 				if ( $prop['default'] === 'today' ) {
 					$defaults[ $key ] = gmdate( 'Y-m-d' );
 				} elseif ( $prop['default'] === 'today+30' ) {
@@ -259,7 +250,7 @@ class SchemaLoader {
 					$defaults[ $key ] = $prop['default'];
 				}
 			} elseif ( isset( $prop['inherits'] ) ) {
-				// Leave empty to trigger inheritance
+				// Left empty so the value is inherited.
 				$defaults[ $key ] = '';
 			}
 		}
@@ -307,22 +298,17 @@ class SchemaLoader {
 		$result   = $settings;
 
 		foreach ( $definition['properties'] as $key => $prop ) {
-			// Skip if already has a value
 			if ( isset( $result[ $key ] ) && $result[ $key ] !== '' && $result[ $key ] !== null ) {
 				continue;
 			}
 
-			// Try to inherit from document settings
 			if ( ! empty( $prop['inherits'] ) && ! empty( $document_settings[ $prop['inherits'] ] ) ) {
 				$result[ $key ] = $document_settings[ $prop['inherits'] ];
 			} elseif ( ! empty( $prop['fallbackInherits'] ) && ! empty( $document_settings[ $prop['fallbackInherits'] ] ) ) {
-				// Try fallback inheritance
 				$result[ $key ] = $document_settings[ $prop['fallbackInherits'] ];
 			} elseif ( isset( $prop['defaultFallback'] ) ) {
-				// Use default fallback value
 				$result[ $key ] = $prop['defaultFallback'];
 			} elseif ( ! empty( $prop['inherits'] ) ) {
-				// Use schema defaults
 				$schema_key = strtolower( str_replace( 'default', '', $prop['inherits'] ) );
 				if ( isset( $defaults[ $schema_key ] ) ) {
 					$result[ $key ] = $defaults[ $schema_key ];
@@ -352,7 +338,6 @@ class SchemaLoader {
 		$categories = $schema['categories'] ?? array();
 		$elements   = self::get_elements();
 
-		// Initialize categories
 		$categorized = array();
 		foreach ( $categories as $name => $cat ) {
 			$categorized[ $name ] = array(
@@ -362,7 +347,6 @@ class SchemaLoader {
 			);
 		}
 
-		// Add elements to categories
 		foreach ( $elements as $type => $definition ) {
 			$category = $definition['category'] ?? 'common';
 			if ( isset( $categorized[ $category ] ) ) {

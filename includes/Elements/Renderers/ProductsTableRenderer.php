@@ -1,8 +1,6 @@
 <?php
 /**
- * Products Table Renderer.
- *
- * Renders order items table with header and body styling.
+ * Products table renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -18,7 +16,7 @@ use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 use RockyThemes\WPInvoicePro\Schema\SchemaLoader;
 
 /**
- * Class ProductsTableRenderer
+ * Renders the order items table.
  */
 class ProductsTableRenderer extends BaseRenderer {
 
@@ -35,7 +33,6 @@ class ProductsTableRenderer extends BaseRenderer {
 		$regular_price_color = $this->get_setting( 'regularPriceColor', '#999999' );
 		$sale_price_color    = $this->get_setting( 'salePriceColor', '#e74c3c' );
 
-		// Body typography.
 		$defaults     = SchemaLoader::get_schema_defaults();
 		$font_size    = $this->get_setting( 'fontSize', $defaults['fontSize'] ?? 12 );
 		$font_family  = $this->get_setting( 'fontFamily', $defaults['fontFamily'] ?? 'Arial, sans-serif' );
@@ -44,7 +41,6 @@ class ProductsTableRenderer extends BaseRenderer {
 		$line_height  = $this->get_setting( 'lineHeight', '' );
 		$color        = $this->get_setting( 'color', $defaults['color'] ?? '#333333' );
 
-		// Header typography.
 		$header_font_size   = $this->get_setting( 'headerFontSize', $font_size );
 		$header_font_family = $this->get_setting( 'headerFontFamily', $font_family );
 		$header_font_weight = $this->get_setting( 'headerFontWeight', 'bold' );
@@ -52,25 +48,20 @@ class ProductsTableRenderer extends BaseRenderer {
 		$header_bg          = $this->get_setting( 'headerBackground', '#f0f0f0' );
 		$header_color       = $this->get_setting( 'headerColor', $this->document_settings['defaultHeadingColor'] ?? $color );
 
-		// Other styles.
 		$border_color       = $this->get_setting( 'borderColor', '#eeeeee' );
 		$alternate_row_color = $this->get_setting( 'alternateRowColor', '' );
 
-		// Build table style.
-		// Line-height handling differs between PDF and preview modes.
+		// Line-height is unitless in the preview and corrected pixels in the PDF.
 		$effective_line_height = $line_height ? floatval( $line_height ) : 1.3;
 
 		if ( $this->mode === 'pdf' ) {
-			// PDF mode: Convert to pixels with DomPDF correction factor.
 			$dompdf_correction = 0.75;
 			$line_height_value = round( floatval( $font_size ) * $effective_line_height * $dompdf_correction ) . 'px';
 		} else {
-			// Preview mode: Use standard unitless line-height.
 			$line_height_value = $effective_line_height;
 		}
 
-		// border-collapse: separate (+ zero spacing) so per-cell heading radius can
-		// render; visually identical to collapse for bottom-only cell borders.
+		// border-collapse: separate with zero spacing, so the per-cell heading radius can render.
 		$table_style = sprintf(
 			'width: 100%%; border-collapse: separate; border-spacing: 0; font-size: %spx; font-family: %s; font-weight: %s; font-style: %s; line-height: %s;',
 			$font_size,
@@ -80,8 +71,7 @@ class ProductsTableRenderer extends BaseRenderer {
 			$line_height_value
 		);
 
-		// Heading border (per-side). Defaults reproduce the legacy 1px solid bottom
-		// underline; empty color falls back to the row border color.
+		// Heading border defaults to a 1px solid underline. An empty color uses the row border color.
 		$heading_border_color  = $this->get_setting( 'headingBorderColor', '' );
 		$heading_border_color  = '' !== $heading_border_color ? $heading_border_color : $border_color;
 		$heading_border_style  = $this->get_setting( 'headingBorderStyle', 'solid' );
@@ -93,8 +83,7 @@ class ProductsTableRenderer extends BaseRenderer {
 		$hb_b = intval( $heading_border_width['bottom'] ?? 0 );
 		$hb_l = intval( $heading_border_width['left'] ?? 0 );
 
-		// Build header cell styles. top/bottom apply to every <th>; left/right and
-		// the outer corner radii are added only to the first/last cell.
+		// Top and bottom borders go on every <th>. Left, right and the outer radii only on the first and last.
 		$th_base = sprintf(
 			'padding: 10px 12px; text-align: left; background-color: %s; color: %s; font-weight: %s; font-style: %s; font-size: %spx; font-family: %s;',
 			$header_bg,
@@ -125,8 +114,7 @@ class ProductsTableRenderer extends BaseRenderer {
 			$th_last .= sprintf( ' border-top-right-radius: %dpx; border-bottom-right-radius: %dpx;', $heading_border_radius, $heading_border_radius );
 		}
 
-		// Build body cell style. The last row drops the bottom border so the table
-		// doesn't end with a trailing line.
+		// The last row drops the bottom border, so the table does not end on a line.
 		$td_style = sprintf(
 			'padding: 10px 12px; border-bottom: 1px solid %s; color: %s; line-height: %s;',
 			$border_color,
@@ -139,8 +127,7 @@ class ProductsTableRenderer extends BaseRenderer {
 			$line_height_value
 		);
 
-		// Container style. The whole-table (exterior) border lives on the wrapper so
-		// radius + corner clipping can work.
+		// The outer table border sits on the wrapper, so radius and corner clipping work.
 		$table_border = $this->get_border_style(
 			$this->get_setting( 'tableBorderWidth', array( 'top' => 0, 'right' => 0, 'bottom' => 0, 'left' => 0 ) ),
 			$this->get_setting( 'tableBorderStyle', 'solid' ),
@@ -155,11 +142,9 @@ class ProductsTableRenderer extends BaseRenderer {
 			}
 		}
 
-		// Build HTML.
 		$html = sprintf( '<div style="%s">', esc_attr( $container_style ) );
 		$html .= sprintf( '<table class="products-table" style="%s">', esc_attr( $table_style ) );
 
-		// Header. top/bottom borders on all cells; left/right + radius on first/last.
 		$header_cells = array( array( 'label' => 'Item', 'align' => 'left' ) );
 		if ( $show_sku ) {
 			$header_cells[] = array( 'label' => 'SKU', 'align' => 'left' );
@@ -184,7 +169,6 @@ class ProductsTableRenderer extends BaseRenderer {
 		}
 		$html .= '</tr></thead>';
 
-		// Body.
 		$html .= '<tbody>';
 
 		$items      = $this->get_items();
@@ -195,17 +179,13 @@ class ProductsTableRenderer extends BaseRenderer {
 				$row_style = "background-color: {$alternate_row_color};";
 			}
 
-			// Add page-break-inside: avoid to prevent row splitting across pages.
 			$row_style .= ' page-break-inside: avoid;';
 
-			// Last row has no bottom border.
 			$row_td = ( $index === $item_count - 1 ) ? $td_style_last : $td_style;
 
 			$html .= sprintf( '<tr style="%s">', esc_attr( $row_style ) );
 
-			// Item cell with optional image.
-			// Match the editor's 60px product thumbnail (DomPDF defaults to 96 DPI, so no
-			// down-scaling is needed for WYSIWYG parity with the editor preview).
+			// Matches the editor's 60px thumbnail. Dompdf defaults to 96 DPI, so no scaling is needed.
 			$image_size = 60;
 			$item_content = '';
 			if ( $show_image && ! empty( $item['image'] ) ) {
@@ -235,7 +215,6 @@ class ProductsTableRenderer extends BaseRenderer {
 			$html .= sprintf( '<td style="%s text-align: center;">%s</td>', esc_attr( $row_td ), esc_html( $item['quantity'] ) );
 
 			if ( ! $hide_prices ) {
-				// Price cell with optional sale price display.
 				if ( $show_sale_price && ! empty( $item['on_sale'] ) ) {
 					$price_content = sprintf(
 						'<div style="text-decoration: line-through; color: %s;">%s</div><div style="color: %s; font-weight: 600;">%s</div>',
@@ -266,7 +245,7 @@ class ProductsTableRenderer extends BaseRenderer {
 	 */
 	protected function get_items() {
 		if ( ! $this->order ) {
-			// Return sample data with placeholder images.
+			// Sample rows for a preview without an order.
 			$placeholder = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"%3E%3Crect fill="%23e0e0e0" width="40" height="40"/%3E%3Cpath fill="%23999" d="M16 12h8v2h-8zM12 16h16v2H12zM12 20h16v2H12zM12 24h12v2H12z"/%3E%3C/svg%3E';
 			return array(
 				array(
@@ -298,7 +277,6 @@ class ProductsTableRenderer extends BaseRenderer {
 		foreach ( $this->order->get_items() as $item ) {
 			$product = $item->get_product();
 
-			// Get product image URL.
 			$image_url = '';
 			if ( $product ) {
 				$image_id = $product->get_image_id();
@@ -307,7 +285,6 @@ class ProductsTableRenderer extends BaseRenderer {
 				}
 			}
 
-			// Get price information.
 			$unit_price    = (float) ( $item->get_total() / max( 1, $item->get_quantity() ) );
 			$regular_price = $product ? (float) $product->get_regular_price() : $unit_price;
 			$sale_price    = $product && $product->is_on_sale() ? (float) $product->get_sale_price() : null;

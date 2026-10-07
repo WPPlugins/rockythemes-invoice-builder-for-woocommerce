@@ -1,8 +1,6 @@
 <?php
 /**
- * Columns Renderer.
- *
- * Renders multi-column container layout.
+ * Columns renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -13,7 +11,7 @@ use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 use RockyThemes\WPInvoicePro\Elements\RendererFactory;
 
 /**
- * Class ColumnsRenderer
+ * Renders the multi-column container layout.
  */
 class ColumnsRenderer extends BaseRenderer {
 
@@ -29,7 +27,6 @@ class ColumnsRenderer extends BaseRenderer {
 		$column_settings = $this->get_setting( 'columnSettings', array() );
 		$column_gap      = $this->get_setting( 'columnGap', 20 );
 
-		// Create renderer factory for nested elements (pass mode for consistent rendering).
 		$factory = new RendererFactory(
 			$this->document_settings,
 			$this->order,
@@ -37,13 +34,10 @@ class ColumnsRenderer extends BaseRenderer {
 			$this->mode
 		);
 
-		// Build table style. In PDF mode keep the margin off the width:100% table
-		// (DomPDF overflows on width:100% + horizontal margin) and carry it on a
-		// wrapper div instead.
+		// PDF mode: the margin goes on a wrapper div, as DomPDF overflows width:100% plus horizontal margin.
 		$is_pdf       = ( $this->mode === 'pdf' );
 		$margin_style = $this->get_margin_style();
-		// Element-level background + border around the whole columns table (per-column
-		// are handled per cell below).
+		// Background and border of the whole table. Per-column ones are set on the cells.
 		$element_bg     = $this->get_setting( 'backgroundColor', '' );
 		$element_bg     = '' !== $element_bg ? ' background-color: ' . esc_attr( $element_bg ) . ';' : '';
 		$element_border = $this->get_border_style(
@@ -52,9 +46,10 @@ class ColumnsRenderer extends BaseRenderer {
 			$this->get_setting( 'borderColor', '#cccccc' ),
 			intval( $this->get_setting( 'borderRadius', 0 ) )
 		);
-		// Container width: '50%', '400px' or a bare number (=> px); anything
-		// else (empty/invalid) falls back to 100%. Mirrors normalizeElementWidth()
-		// in styleHelpers.js so editor and PDF render identically.
+		/*
+		 * Width: '50%', '400px' or a bare number as px. Anything else falls back to 100%.
+		 * Mirrors normalizeElementWidth() in styleHelpers.js.
+		 */
 		$width = trim( (string) $this->get_setting( 'width', '100%' ) );
 		if ( is_numeric( $width ) ) {
 			$width .= 'px';
@@ -62,12 +57,10 @@ class ColumnsRenderer extends BaseRenderer {
 			$width = '100%';
 		}
 
-		// Horizontal placement for a narrower container via auto margins (the
-		// Divider pattern): the margin on the anchored side still applies, the
-		// opposite side becomes auto. In PDF mode the user margins live on the
-		// wrapper div below, so the table itself only carries the alignment
-		// margins; otherwise they're appended after $margin_style to override
-		// just the horizontal sides.
+		/*
+		 * Narrower container: the anchored side keeps its margin, the opposite side becomes auto.
+		 * In PDF mode the user margins sit on the wrapper div, so the table only carries these.
+		 */
 		$align_style = '';
 		if ( '100%' !== $width ) {
 			$block_align = $this->get_setting( 'blockAlign', 'left' );
@@ -80,11 +73,10 @@ class ColumnsRenderer extends BaseRenderer {
 			}
 		}
 
-		// NOTE: table-layout:fixed is browser-only. DomPDF's fixed-layout path
-		// registers absolute (px) cell widths as 0 (Cellmap.php: $frame_min is
-		// forced to 0, and absolute cells store $val = $frame_min), which makes
-		// the reflower fall back to equal column distribution. Auto layout
-		// honors them via TableCell::get_min_max_content_width().
+		/*
+		 * table-layout:fixed is browser-only. DomPDF's fixed path registers px cell widths as 0
+		 * and falls back to equal columns. Auto layout honors them.
+		 */
 		$table_style  = sprintf(
 			'width: %s; border-collapse: separate; border-spacing: 0;%s%s%s%s%s',
 			$width,
@@ -95,27 +87,18 @@ class ColumnsRenderer extends BaseRenderer {
 			$element_border ? ' ' . $element_border : ''
 		);
 
-		// Equal-height columns: the <td> itself carries ALL column visuals
-		// (background, border, radius, padding). The cell is the only box DomPDF
-		// extends to the full row height (Cellmap::assign_frame_heights), so the
-		// painted columns match the editor canvas, which stretches columns via
-		// flexbox. The gap therefore lives OUTSIDE the cells, in dedicated empty
-		// spacer cells between them.
+		/*
+		 * Equal-height columns: the td carries all column visuals, as the cell is the only box
+		 * DomPDF stretches to the row height. The gap lives in empty spacer cells between them.
+		 */
 		$column_gap = max( 0, floatval( $column_gap ) );
 		$total_gap  = ( $column_count - 1 ) * $column_gap;
 
-		// Cell width plan. Browser-rendered modes use PLAIN percentages: Chromium
-		// ignores calc() with mixed units on table cells/cols (treated as auto,
-		// which under table-layout:fixed falls back to an equal split — the
-		// "column widths reset in Preview" bug). Plain W% + px spacers make the
-		// row over-constrained by exactly the total gap, and browsers resolve
-		// that by shrinking the percentage columns proportionally — which equals
-		// the canvas formula W% × (100% − total gap) exactly. DomPDF can't use
-		// this (mixing %-cells with px spacers makes the LAST column absorb the
-		// whole gap — FrameReflower/Table percent branch), so in PDF mode ALL
-		// cells get absolute px widths derived from an estimated table width —
-		// DomPDF distributes an all-absolute row proportionally, so the ratios
-		// stay exact even if the estimate is off.
+		/*
+		 * Cell width plan. Browser modes use plain % cells with px spacers, since Chromium ignores
+		 * calc() on table cells. DomPDF hands the whole gap to the last column in that mix, so PDF mode
+		 * uses px widths from an estimated table width. The ratios hold even if the estimate is off.
+		 */
 		$table_px = 0.0;
 		if ( $is_pdf ) {
 			// Injected by TemplateRenderer (A4-portrait content width in px);
@@ -132,7 +115,6 @@ class ColumnsRenderer extends BaseRenderer {
 
 		$spacer_style = sprintf( 'width: %spx; padding: 0; font-size: 0; line-height: 0; border: none; background-color: transparent', $column_gap );
 
-		// Build HTML.
 		$html = sprintf( '<table style="%s"><tbody><tr>', esc_attr( $table_style ) );
 
 		for ( $i = 0; $i < $column_count; $i++ ) {
@@ -145,8 +127,7 @@ class ColumnsRenderer extends BaseRenderer {
 				$html .= sprintf( '<td style="%s"></td>', esc_attr( $spacer_style ) );
 			}
 
-			// Column padding + border first — in PDF mode they factor into the
-			// content-box width below.
+			// Padding and border first: in PDF mode they factor into the content-box width below.
 			$col_padding = $col_settings['padding'] ?? array();
 			$pt = intval( $col_padding['top'] ?? 0 );
 			$pr = intval( $col_padding['right'] ?? 0 );
@@ -162,9 +143,10 @@ class ColumnsRenderer extends BaseRenderer {
 
 			// Content cell width (see width plan above).
 			if ( $is_pdf ) {
-				// DomPDF's cellmap registers an absolute cell as its content
-				// width + padding + borders (box-sizing is ignored for cells),
-				// so emit the CONTENT-box width of the border-box target.
+				/*
+				 * DomPDF ignores box-sizing on cells and adds padding and borders to the width,
+				 * so emit the content-box width of the border-box target.
+				 */
 				$target    = max( 0, ( $table_px - $total_gap ) * $col_pct / 100 );
 				$cell_w    = max( 0, $target - $pl - $pr - $bl - $br );
 				$width_css = sprintf( 'width: %.2fpx', $cell_w );
@@ -174,11 +156,10 @@ class ColumnsRenderer extends BaseRenderer {
 				$cell_styles = array( $width_css, 'vertical-align: top', 'box-sizing: border-box' );
 			}
 
-			// Column padding — always explicit so foreign td rules (e.g. wp-admin
-			// styles around the browser preview) can never bleed in.
+			// Always explicit, so wp-admin td rules around the browser preview cannot bleed in.
 			$cell_styles[] = sprintf( 'padding: %dpx %dpx %dpx %dpx', $pt, $pr, $pb, $pl );
 
-			// Background color — explicit transparent when unset (same reason).
+			// Explicit transparent when unset, for the same reason.
 			$cell_styles[] = ! empty( $col_settings['backgroundColor'] )
 				? 'background-color: ' . esc_attr( $col_settings['backgroundColor'] )
 				: 'background-color: transparent';
@@ -197,20 +178,16 @@ class ColumnsRenderer extends BaseRenderer {
 
 			$html .= sprintf( '<td style="%s">', esc_attr( implode( '; ', $cell_styles ) ) );
 
-			// Background image using a positioned img tag (better DomPDF
-			// compatibility), anchored to a relative wrapper INSIDE the cell —
-			// position:relative directly on a td is unreliable in DomPDF. The
-			// anchor is the cell's content box, so column padding shifts the
-			// image origin accordingly (and the image layer does not stretch
-			// with the equalized cell height).
+			/*
+			 * Background image as a positioned img inside a relative wrapper, since position:relative
+			 * on a td is unreliable in DomPDF. The anchor is the cell's content box, so padding shifts the image.
+			 */
 			$has_bg_image = ! empty( $col_settings['backgroundImage'] );
 			if ( $has_bg_image ) {
-				// Get custom positioning values in pixels.
 				$pos_x    = intval( $col_settings['backgroundPositionX'] ?? 0 );
 				$pos_y    = intval( $col_settings['backgroundPositionY'] ?? 0 );
 				$bg_scale = intval( $col_settings['backgroundWidth'] ?? 100 );
 
-				// Calculate actual pixel width based on original image size and scale factor.
 				$width_style = 'width: auto';
 				$bg_image    = $col_settings['backgroundImage'];
 				$image_path  = $this->urlToPath( $bg_image );
@@ -246,8 +223,7 @@ class ColumnsRenderer extends BaseRenderer {
 				$html .= '<div style="position: relative; z-index: 1;">';
 			}
 
-			// Render nested elements.
-			// Use explicit margin/padding reset on wrapper to prevent DomPDF default spacing.
+			// Explicit margin/padding reset on the wrapper prevents DomPDF default spacing.
 			foreach ( $column_elements as $element ) {
 				$html .= '<div style="margin: 0; padding: 0;">' . $factory->render( $element ) . '</div>';
 			}
@@ -299,9 +275,10 @@ class ColumnsRenderer extends BaseRenderer {
 			return str_replace( $content_url, trailingslashit( WP_CONTENT_DIR ), $url );
 		}
 
-		// No site_url()/ABSPATH fallback: URL and filesystem layouts only line
-		// up for uploads, plugin and content URLs; anything else may live
-		// outside those roots, and false just degrades to the image's own size.
+		/*
+		 * No site_url()/ABSPATH fallback: URL and filesystem layouts only line up for uploads,
+		 * plugin and content URLs. False degrades to the image's own size.
+		 */
 		return false;
 	}
 }

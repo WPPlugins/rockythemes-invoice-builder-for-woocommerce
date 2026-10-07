@@ -1,7 +1,5 @@
 /**
- * Style Helpers for element rendering.
- *
- * Provides common style utilities used by all element renderers.
+ * Style helpers shared by the element renderers.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -11,8 +9,7 @@ import { applyInheritance, getSchemaDefaults } from './schemaLoader';
 /**
  * Get margin style object from settings.
  *
- * For margin-right on block elements, we use width reduction instead of margin
- * to avoid overflow issues with width: 100% elements.
+ * A right margin becomes a width reduction, so width: 100% elements do not overflow.
  *
  * @param {Object} margin Margin settings { top, right, bottom, left }.
  * @return {Object} CSS margin style object.
@@ -26,7 +23,6 @@ export function getMarginStyle( margin ) {
 		marginLeft: `${ margin.left || 0 }px`,
 	};
 
-	// For margin-right, use width reduction to avoid overflow with width: 100% elements
 	const marginRight = margin.right || 0;
 	if ( marginRight > 0 ) {
 		const marginLeft = margin.left || 0;
@@ -39,9 +35,7 @@ export function getMarginStyle( margin ) {
 /**
  * Normalize a user-entered element width to a CSS value.
  *
- * Accepts "50%", "400px" or a bare number ("400" => "400px"). Anything else
- * (empty, invalid) falls back to "100%". Mirrors the PHP normalization in
- * ColumnsRenderer.php so editor and PDF render identically.
+ * Accepts "50%", "400px" or a bare number. Must match ColumnsRenderer.php.
  *
  * @param {string|number} value Raw width setting.
  * @return {string} Normalized CSS width ("100%" when unset/invalid).
@@ -61,15 +55,9 @@ export function normalizeElementWidth( value ) {
 }
 
 /**
- * Get width + horizontal-placement style for a block-level element container.
+ * Get width and horizontal placement style for a block-level element container.
  *
- * Returns {} when the (normalized) width is 100% so full-width elements keep
- * today's behavior (incl. getMarginStyle's calc() width reduction for
- * margin-right). For a custom width, horizontal placement comes from
- * settings.blockAlign via auto margins (Divider pattern): the margin on the
- * anchored side still applies, the opposite side becomes auto.
- *
- * Spread this AFTER getMarginStyle() so its width/margins win.
+ * Spread after getMarginStyle() so its width and margins win.
  *
  * @param {Object} settings Element settings with width, blockAlign, margin.
  * @return {Object} CSS style object ({} when width is 100%).
@@ -100,9 +88,7 @@ export function getBlockWidthStyle( settings = {} ) {
 /**
  * Build a React style object from a border spec.
  *
- * Each side is emitted only when its width > 0 (0/empty => that side has no
- * border). Mirrors the PHP BaseRenderer::get_border_style() so editor and PDF
- * render identically.
+ * Sides with width 0 are omitted. Must match BaseRenderer::get_border_style().
  *
  * @param {Object} border                 Border spec.
  * @param {Object} [border.width]         Per-side widths { top, right, bottom, left } in px.
@@ -147,7 +133,6 @@ export function getBorderStyle( border = {} ) {
 export function getTypographyStyle( settings, documentSettings = {}, elementType = null ) {
 	const defaults = getSchemaDefaults();
 
-	// Apply inheritance if element type provided
 	const effectiveSettings = elementType
 		? applyInheritance( settings, elementType, documentSettings )
 		: settings;
@@ -168,8 +153,7 @@ export function getTypographyStyle( settings, documentSettings = {}, elementType
 		fontWeight,
 		fontStyle,
 		color,
-		// Always set line-height for consistency with PDF output (DomPDF).
-		// Use element setting if set, otherwise default to 1.3.
+		// Line-height is always set, so the editor matches the Dompdf output.
 		lineHeight: lineHeight || '1.3',
 	};
 
@@ -208,11 +192,10 @@ export function getJustifyConfig( settings ) {
 	const innerAlignment = settings.innerAlignment || 'right';
 	const fixedWidth = settings.valueWidth || 100;
 
-	// For justify, use innerAlignment (left or right)
-	// For justify-full, we use space-between (label left, value right)
+	// Justify takes its alignment from innerAlignment. Justify-full uses space-between.
 	const effectiveAlignment = isJustify ? innerAlignment : alignment;
 
-	// Apply fixed width to Label when innerAlignment is 'left', otherwise to Value
+	// The fixed width goes on the label when innerAlignment is left, otherwise on the value.
 	const labelStyle = isJustify && innerAlignment === 'left'
 		? { display: 'inline-block', minWidth: `${ fixedWidth }px`, textAlign: 'left' }
 		: {};

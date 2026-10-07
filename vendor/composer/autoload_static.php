@@ -208,6 +208,7 @@ class ComposerStaticInitWPInvoiceBuilderFree
         'RockyThemes\\WPInvoicePro\\Admin\\AdminMenu' => __DIR__ . '/../..' . '/includes/Admin/AdminMenu.php',
         'RockyThemes\\WPInvoicePro\\Admin\\DashboardPage' => __DIR__ . '/../..' . '/includes/Admin/DashboardPage.php',
         'RockyThemes\\WPInvoicePro\\Admin\\OnboardingWizard' => __DIR__ . '/../..' . '/includes/Admin/OnboardingWizard.php',
+        'RockyThemes\\WPInvoicePro\\Admin\\ReviewNotice' => __DIR__ . '/../..' . '/includes/Admin/ReviewNotice.php',
         'RockyThemes\\WPInvoicePro\\Admin\\SettingsPage' => __DIR__ . '/../..' . '/includes/Admin/SettingsPage.php',
         'RockyThemes\\WPInvoicePro\\Admin\\TemplatesPage' => __DIR__ . '/../..' . '/includes/Admin/TemplatesPage.php',
         'RockyThemes\\WPInvoicePro\\Core\\Activator' => __DIR__ . '/../..' . '/includes/Core/Activator.php',

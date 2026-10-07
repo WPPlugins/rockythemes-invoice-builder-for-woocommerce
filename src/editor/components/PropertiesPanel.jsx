@@ -1,8 +1,6 @@
 /**
  * Properties Panel component.
  *
- * Shows properties for the selected element.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -77,8 +75,7 @@ function CollapsibleSection( { title, icon, defaultOpen = false, children } ) {
 }
 
 /**
- * Color picker control with debounced history.
- * Only commits to undo history when picker is closed, not during drag.
+ * Color picker control that commits to undo history on close, not during drag.
  *
  * @param {Object}   props                Component props.
  * @param {string}   props.label          Control label.
@@ -98,7 +95,6 @@ function ColorControl( { label, value, onChange, onChangeSilent, onCommit, id } 
     const hasChangedRef = useRef( false );
     const hasValue = value && value !== '';
 
-    // Store initial value when picker opens
     useEffect( () => {
         if ( isOpen ) {
             initialValueRef.current = value;
@@ -106,7 +102,7 @@ function ColorControl( { label, value, onChange, onChangeSilent, onCommit, id } 
         }
     }, [ isOpen ] );
 
-    // Handle clicking outside to close
+    // Close on outside click.
     useEffect( () => {
         if ( ! isOpen ) return;
 
@@ -117,7 +113,6 @@ function ColorControl( { label, value, onChange, onChangeSilent, onCommit, id } 
                 buttonRef.current &&
                 ! buttonRef.current.contains( event.target )
             ) {
-                // Commit to history if value changed during interaction
                 if ( hasChangedRef.current && onCommit ) {
                     onCommit();
                 }
@@ -131,7 +126,6 @@ function ColorControl( { label, value, onChange, onChangeSilent, onCommit, id } 
 
     const handleToggle = () => {
         if ( isOpen ) {
-            // Closing - commit if changed
             if ( hasChangedRef.current && onCommit ) {
                 onCommit();
             }
@@ -139,7 +133,6 @@ function ColorControl( { label, value, onChange, onChangeSilent, onCommit, id } 
         setOpenPickerId( isOpen ? null : id );
     };
 
-    // Handle color picker drag - use silent update
     const handlePickerChange = ( newColor ) => {
         hasChangedRef.current = true;
         if ( onChangeSilent ) {
@@ -149,7 +142,7 @@ function ColorControl( { label, value, onChange, onChangeSilent, onCommit, id } 
         }
     };
 
-    // Handle text input - commit immediately (user typed a value)
+    // Typed values commit to history immediately.
     const handleInputChange = ( e ) => {
         onChange( e.target.value );
     };
@@ -327,8 +320,7 @@ const TEXT_TRANSFORMS = [
 ];
 
 /**
- * Typography control component.
- * Groups Font Family, Font Size, Font Line Height and Font Weight with "Default (inherit)" options.
+ * Typography control: font family, size, line height and weight, each able to inherit.
  *
  * @param {Object}   props                   Component props.
  * @param {string}   props.fontFamily        Current font family value.
@@ -586,18 +578,9 @@ const BORDER_STYLES = [
 ];
 
 /**
- * Universal, reusable border control: per-side width + shared style, color and
- * radius. Built from existing primitives. Drives a set of settings keys derived
- * from `prefix`:
- *   prefix ''        -> borderWidth / borderStyle / borderColor / borderRadius
- *   prefix 'heading' -> headingBorderWidth / headingBorderStyle / ...
- *   prefix 'table'   -> tableBorderWidth / ...
+ * Reusable border control: per-side width plus shared style, color and radius.
  *
- * To reuse on any element/column: pass the settings object, a setter
- * `onChange(key, value)` (updateSetting / updateColSetting) and a color-props
- * factory `colorProps(key)` (getColorProps / getColColorProps). Contains no
- * CollapsibleSection so each caller decides its own wrapping. Each side's width
- * value IS its border width in px; 0/empty means no border on that side.
+ * Setting keys derive from `prefix`: '' gives borderWidth, 'heading' gives headingBorderWidth.
  *
  * @param {Object} props Component props.
  * @return {JSX.Element} BorderControl component.
@@ -736,8 +719,7 @@ function AlignmentControl( { label, value, onChange, showJustify = false } ) {
 }
 
 /**
- * Slider with synchronized numeric input control.
- * Supports debounced history - only commits when slider drag ends.
+ * Slider with a synchronized numeric input, committing to history when the drag ends.
  *
  * @param {Object}   props                Component props.
  * @param {string}   props.label          Control label.
@@ -755,7 +737,6 @@ function SliderWithInput( { label, value, min, max, unit = '', onChange, onChang
     const isDraggingRef = useRef( false );
     const hasChangedRef = useRef( false );
 
-    // Handle slider drag - use silent update
     const handleSliderChange = ( e ) => {
         const newValue = parseInt( e.target.value, 10 );
         hasChangedRef.current = true;
@@ -766,13 +747,11 @@ function SliderWithInput( { label, value, min, max, unit = '', onChange, onChang
         }
     };
 
-    // Handle mouse/touch down on slider
     const handleSliderStart = () => {
         isDraggingRef.current = true;
         hasChangedRef.current = false;
     };
 
-    // Handle mouse/touch up on slider
     const handleSliderEnd = () => {
         if ( isDraggingRef.current && hasChangedRef.current ) {
             if ( onCommit ) {
@@ -783,7 +762,7 @@ function SliderWithInput( { label, value, min, max, unit = '', onChange, onChang
         hasChangedRef.current = false;
     };
 
-    // Handle number input change - commit immediately
+    // Typed values commit to history immediately.
     const handleInputChange = ( e ) => {
         const newValue = parseInt( e.target.value, 10 );
         if ( ! isNaN( newValue ) ) {
@@ -822,8 +801,9 @@ function SliderWithInput( { label, value, min, max, unit = '', onChange, onChang
 }
 
 /**
- * Fixed Width control (slider for label-value elements).
- * Applies to Value when innerAlignment is 'right', or Label when 'left'.
+ * Fixed width slider for label-value elements.
+ *
+ * Sets the value width when innerAlignment is 'right', the label width when 'left'.
  *
  * @param {Object}   props                Component props.
  * @param {number}   props.value          Current value (60-200).
@@ -980,10 +960,9 @@ function ColumnWidthsControl( { columnCount, widths, onChange, onChangeSilent, o
         const oldValue = newWidths[ index ];
         const diff = value - oldValue;
 
-        // Adjust other columns proportionally
         newWidths[ index ] = value;
 
-        // Distribute the difference to other columns
+        // The other columns split the difference evenly.
         const otherIndices = newWidths
             .map( ( _, i ) => i )
             .filter( ( i ) => i !== index );
@@ -993,7 +972,6 @@ function ColumnWidthsControl( { columnCount, widths, onChange, onChangeSilent, o
             newWidths[ i ] = Math.max( 10, newWidths[ i ] - adjustment );
         } );
 
-        // Normalize to ensure total is 100
         const total = newWidths.reduce( ( sum, w ) => sum + w, 0 );
         const normalized = newWidths.map( ( w ) => ( w / total ) * 100 );
 
@@ -1001,7 +979,7 @@ function ColumnWidthsControl( { columnCount, widths, onChange, onChangeSilent, o
     };
 
     /**
-     * Handle width change for a column (during slider drag - silent).
+     * Handle a width change during slider drag, without saving to history.
      */
     const handleSliderChange = ( index, value ) => {
         hasChangedRef.current = true;
@@ -1149,7 +1127,6 @@ export default function PropertiesPanel() {
         previewOrdersList,
         isLoadingOrders,
     } = useSelector( ( state ) => state.template );
-    // Fetch orders list on mount
     useEffect( () => {
         dispatch( fetchOrders() );
     }, [ dispatch ] );
@@ -1174,14 +1151,13 @@ export default function PropertiesPanel() {
                 ...( template?.settings || {} ),
                 [ key ]: value,
             },
-            // Also update top-level for convenience
+            // Mirrored at the top level of the template state.
             [ key ]: value,
         } ) );
     };
 
     /**
      * Update document setting without saving to history.
-     * Used for intermediate updates during color picker drag.
      */
     const updateDocumentSettingSilent = ( key, value ) => {
         dispatch( updateTemplateSettingsSilent( {
@@ -1193,14 +1169,11 @@ export default function PropertiesPanel() {
         } ) );
     };
 
-    // Check if the selected element is inside a column.
     const isColumnElement = selectedParentElementId !== null && selectedColumnIndex !== null;
 
-    // Find the selected element.
     let selectedElement = null;
     if ( selectedElementId && selectedSection ) {
         if ( isColumnElement ) {
-            // Find element inside a column
             const parentElement = elements[ selectedSection ].find(
                 ( el ) => el.id === selectedParentElementId
             );
@@ -1210,7 +1183,6 @@ export default function PropertiesPanel() {
                 );
             }
         } else {
-            // Find top-level element
             selectedElement = elements[ selectedSection ].find(
                 ( el ) => el.id === selectedElementId
             );
@@ -1226,7 +1198,6 @@ export default function PropertiesPanel() {
     const updateSetting = ( key, value ) => {
         if ( selectedElementId && selectedSection ) {
             if ( isColumnElement ) {
-                // Update element inside a column
                 dispatch(
                     updateColumnElement( {
                         section: selectedSection,
@@ -1237,7 +1208,6 @@ export default function PropertiesPanel() {
                     } )
                 );
             } else {
-                // Update top-level element
                 dispatch(
                     updateElement( {
                         elementId: selectedElementId,
@@ -1251,7 +1221,6 @@ export default function PropertiesPanel() {
 
     /**
      * Update element setting without saving to history.
-     * Used for intermediate updates during color picker drag or slider drag.
      *
      * @param {string} key   Setting key.
      * @param {*}      value Setting value.
@@ -1281,8 +1250,7 @@ export default function PropertiesPanel() {
     };
 
     /**
-     * Commit current state to history.
-     * Called after completing an interactive operation (color picker, slider).
+     * Commit current state to history, after a picker or slider interaction.
      */
     const commitHistory = () => {
         dispatch( commitToHistory() );
@@ -1314,15 +1282,12 @@ export default function PropertiesPanel() {
         onCommit: commitHistory,
     } );
 
-    // Get element definition for property controls.
     const elementDef = selectedElement
         ? getElementDefinition( selectedElement.element_type )
         : null;
 
-    // Section labels for display
     const sectionLabels = { header: __( 'Header', 'rockythemes-invoice-builder-for-woocommerce' ), content: __( 'Content', 'rockythemes-invoice-builder-for-woocommerce' ), footer: __( 'Footer', 'rockythemes-invoice-builder-for-woocommerce' ) };
 
-    // If a section is selected for editing, show section properties
     if ( selectedSectionForEdit ) {
         const sectionPadding = template?.settings?.[ `${ selectedSectionForEdit }Padding` ] || { top: 0, right: 0, bottom: 0, left: 0 };
         const sectionBgColor = template?.settings?.[ `${ selectedSectionForEdit }BackgroundColor` ] || '';
@@ -1433,7 +1398,6 @@ export default function PropertiesPanel() {
         );
     }
 
-    // If a column is selected for editing, show column properties
     if ( selectedColumnForEdit ) {
         const { parentElementId, columnIndex } = selectedColumnForEdit;
         const parentElement = elements[ selectedSection ]?.find( ( el ) => el.id === parentElementId );
@@ -1605,11 +1569,10 @@ export default function PropertiesPanel() {
                                         const orderId = e.target.value;
                                         if ( orderId ) {
                                             dispatch( fetchOrderForPreview( orderId ) );
-                                            // Save to template settings for persistence
+                                            // Persisted in the template settings so the preview order survives a reload.
                                             updateDocumentSetting( 'previewOrderId', orderId );
                                         } else {
                                             dispatch( clearPreviewOrder() );
-                                            // Clear from template settings
                                             updateDocumentSetting( 'previewOrderId', '' );
                                         }
                                     } }
@@ -1906,9 +1869,9 @@ export default function PropertiesPanel() {
                         </div>
 
                         <div className="wpinvoice-properties-controls">
-                            { /* ========== 1. CONTENT CONTROLS (First) ========== */ }
+                            { /* Content controls */ }
 
-                            { /* Company Details - Display Fields toggles */ }
+                            { /* Company Details: display field toggles */ }
                             { selectedElement.element_type === 'company_details' && (
                                 <CollapsibleSection
                                     title={ __( 'Display Fields', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -1948,7 +1911,7 @@ export default function PropertiesPanel() {
                                 </CollapsibleSection>
                             ) }
 
-                            { /* Customer Details - Display Fields toggles */ }
+                            { /* Customer Details: display field toggles */ }
                             { ( selectedElement.element_type === 'customer_details' || selectedElement.element_type === 'customer_shipping' ) && (
                                 <CollapsibleSection
                                     title={ __( 'Display Fields', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2000,7 +1963,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* Payment Details element - Bank fields */ }
+                            { /* Payment Details: bank fields */ }
                             { elementDef?.properties?.includes( 'bank' ) && (
                                 <TextControl
                                     label={ __( 'Bank Name', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2113,7 +2076,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* Products Table element - special grouped controls */ }
+                            { /* Products Table: grouped controls */ }
                             { selectedElement.element_type === 'products_table' && (
                                 <>
                                     <CheckboxControl
@@ -2288,9 +2251,9 @@ export default function PropertiesPanel() {
                                 </>
                             ) }
 
-                            { /* Payment Status element - special grouped controls */ }
+                            { /* Payment Status: grouped controls */ }
 
-                            { /* Generic showSku for non-products_table elements (if any) */ }
+                            { /* products_table has its own Show SKU control. */ }
                             { elementDef?.properties?.includes( 'showSku' ) && selectedElement.element_type !== 'products_table' && (
                                 <CheckboxControl
                                     label={ __( 'Show SKU', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2331,8 +2294,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* Block placement for container elements (e.g. Columns):
-                                 only meaningful when the width above is not full. */ }
+                            { /* Block alignment, only meaningful when the element is not full width. */ }
                             { elementDef?.properties?.includes( 'blockAlign' ) && normalizeElementWidth( selectedElement.settings.width ) !== '100%' && (
                                 <AlignmentControl
                                     label={ __( 'Alignment', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2365,17 +2327,15 @@ export default function PropertiesPanel() {
                                         const oldCount = selectedElement.settings.columnCount || 2;
                                         const oldColumns = selectedElement.settings.columns || [];
                                         const widths = Array( newCount ).fill( Math.round( ( 100 / newCount ) * 100 ) / 100 );
-                                        // Ensure total is exactly 100
+                                        // The last column absorbs the rounding so the total is exactly 100.
                                         widths[ newCount - 1 ] = Math.round( ( 100 - widths.slice( 0, -1 ).reduce( ( s, w ) => s + w, 0 ) ) * 100 ) / 100;
 
-                                        // Preserve existing column elements
                                         let newColumns;
                                         const oldSettings = selectedElement.settings.columnSettings || [];
                                         let newColSettings;
                                         const defaultColSettings = { padding: { top: 0, right: 0, bottom: 0, left: 0 }, backgroundColor: '', backgroundImage: '', backgroundPosition: 'center center', borderWidth: { top: 0, right: 0, bottom: 0, left: 0 }, borderColor: '', borderStyle: 'solid', borderRadius: 0 };
 
                                         if ( newCount > oldCount ) {
-                                            // Adding columns: keep existing and add empty ones
                                             newColumns = [ ...oldColumns ];
                                             newColSettings = [ ...oldSettings ];
                                             for ( let i = oldCount; i < newCount; i++ ) {
@@ -2383,10 +2343,9 @@ export default function PropertiesPanel() {
                                                 newColSettings.push( { ...defaultColSettings, padding: { ...defaultColSettings.padding }, borderWidth: { ...defaultColSettings.borderWidth } } );
                                             }
                                         } else if ( newCount < oldCount ) {
-                                            // Removing columns: keep first N columns, move elements from removed columns to last column
+                                            // Removed columns hand their elements to the last remaining column.
                                             newColumns = oldColumns.slice( 0, newCount );
                                             newColSettings = oldSettings.slice( 0, newCount );
-                                            // Move elements from removed columns to the last remaining column
                                             const lastColumnIndex = newCount - 1;
                                             for ( let i = newCount; i < oldCount; i++ ) {
                                                 if ( oldColumns[ i ] && oldColumns[ i ].length > 0 ) {
@@ -2436,7 +2395,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* ========== 2. TYPOGRAPHY CONTROLS ========== */ }
+                            { /* Typography controls */ }
                             { selectedElement.element_type !== 'products_table' && ( elementDef?.properties?.includes( 'fontFamily' ) ||
                                 elementDef?.properties?.includes( 'fontSize' ) ||
                                 elementDef?.properties?.includes( 'lineHeight' ) ||
@@ -2467,7 +2426,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* ========== 3. COLOR CONTROLS ========== */ }
+                            { /* Color controls */ }
                             { selectedElement.element_type !== 'products_table' && elementDef?.properties?.includes( 'color' ) && (
                                 <ColorControl
                                     id={ `${ selectedElementId }-color` }
@@ -2477,9 +2436,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* Value-only typography (e.g. Total). Each field is empty
-                                 by default and inherits from the typography above. Any
-                                 element that declares 'valueFontSize' gets this. */ }
+                            { /* Value typography, for any element declaring 'valueFontSize'. Empty fields inherit from the typography above. */ }
                             { elementDef?.properties?.includes( 'valueFontSize' ) && (
                                 <CollapsibleSection
                                     title={ __( 'Value', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2516,8 +2473,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* Generic border control (e.g. Total). Any element that
-                                 declares 'borderWidth' in its schema gets this. */ }
+                            { /* Border control for any element declaring 'borderWidth' in its schema. */ }
                             { elementDef?.properties?.includes( 'borderWidth' ) && (
                                 <CollapsibleSection
                                     title={ __( 'Border', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2533,7 +2489,7 @@ export default function PropertiesPanel() {
                                 </CollapsibleSection>
                             ) }
 
-                            { /* ========== 4. ALIGNMENT CONTROL ========== */ }
+                            { /* Alignment control */ }
                             { elementDef?.properties?.includes( 'alignment' ) && (
                                 <AlignmentControl
                                     label={ __( 'Alignment', 'rockythemes-invoice-builder-for-woocommerce' ) }
@@ -2543,7 +2499,7 @@ export default function PropertiesPanel() {
                                 />
                             ) }
 
-                            { /* Justify mode controls - only shown when alignment is 'justify' */ }
+                            { /* Justify mode controls */ }
                             { elementDef?.properties?.includes( 'valueWidth' ) && selectedElement.settings.alignment === 'justify' && (
                                 <>
                                     <InnerAlignmentControl
@@ -2558,7 +2514,7 @@ export default function PropertiesPanel() {
                                 </>
                             ) }
 
-                            { /* ========== 5. PADDING + MARGIN CONTROLS (Last) ========== */ }
+                            { /* Padding and margin controls */ }
                             { elementDef?.properties?.includes( 'padding' ) && (
                                 <SpacingControl
                                     label={ __( 'Padding (px)', 'rockythemes-invoice-builder-for-woocommerce' ) }

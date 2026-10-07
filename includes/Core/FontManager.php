@@ -1,8 +1,6 @@
 <?php
 /**
- * Font Manager class.
- *
- * Manages custom fonts, system fonts, and Google Fonts integration.
+ * Font manager.
  *
  * @package RockyThemes\WPInvoicePro\Core
  */
@@ -15,19 +13,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class FontManager
- *
- * Centralized font management for custom fonts, Google Fonts, and system fonts.
+ * Custom, system and Google font management.
  */
 class FontManager {
 
 
 	/**
-	 * Weights requested for Google Fonts.
-	 *
-	 * Must stay in sync with the JS loader's DESIRED set (googleFontLoader.js) and
-	 * is the set BaseRenderer::normalize_font_weight resolves against, so the weights
-	 * the weights offered in the picker == the weights available to Dompdf.
+	 * Font weights offered in the picker and resolved for the PDF.
 	 */
 	const DESIRED_WEIGHTS = array( 300, 400, 500, 600, 700 );
 
@@ -70,11 +62,10 @@ class FontManager {
 	 * @return void
 	 */
 	private function init_hooks() {
-		// AJAX handlers.
 	}
 
 	/**
-	 * Get system fonts (expanded list).
+	 * Get system fonts, grouped by category.
 	 *
 	 * @return array
 	 */
@@ -122,9 +113,7 @@ class FontManager {
 	}
 
 	/**
-	 * Get the full list of Google Font family names from the catalog.
-	 *
-	 * Ordered by popularity (catalog order), most-used first.
+	 * Google Font family names in catalog order, most used first.
 	 *
 	 * @return array
 	 */
@@ -133,10 +122,7 @@ class FontManager {
 	}
 
 	/**
-	 * Font families bundled with this build.
-	 *
-	 * Read from the manifest written when the set was assembled, so the picker
-	 * can never offer a family whose files are not present.
+	 * Font families bundled with this build, read from the manifest.
 	 *
 	 * @return array family => list of available weights.
 	 */
@@ -198,9 +184,6 @@ class FontManager {
 	/**
 	 * @font-face rules for the bundled families.
 	 *
-	 * Browsers load these lazily, so a page only fetches the faces its template
-	 * actually uses. Nothing is requested from a third party.
-	 *
 	 * @return string CSS.
 	 */
 	public function get_bundled_fonts_css() {
@@ -241,7 +224,7 @@ class FontManager {
 	 * @return bool
 	 */
 	public function is_google_font( $family ) {
-		// Extract font name from CSS value.
+		// Strip quotes and the fallback list from the CSS value.
 		$name = preg_replace( '/["\']|,.*$/', '', $family );
 		$name = trim( $name );
 
@@ -273,11 +256,9 @@ class FontManager {
 	}
 
 	/**
-	 * Reduce a font's available weights to the set we actually request/download.
+	 * Reduce a font's available weights to the requested set.
 	 *
-	 * Intersects available weights with DESIRED_WEIGHTS; if none overlap, falls back
-	 * to the single available weight nearest 400. Shared with the PDF weight
-	 * resolver so requested and resolved weights always agree.
+	 * Falls back to the available weight nearest 400 when none match DESIRED_WEIGHTS.
 	 *
 	 * @param array $available Available numeric weights.
 	 * @return array Requested numeric weights (ascending, non-empty).
@@ -307,9 +288,9 @@ class FontManager {
 	}
 
 	/**
-	 * Resolve a desired numeric weight to the nearest weight actually requested/
-	 * downloaded for a Google font, so the weight referenced in PDF CSS matches a
-	 * variant that exists (otherwise Dompdf falls back to the default font).
+	 * Nearest weight that was actually requested for a Google font.
+	 *
+	 * Dompdf falls back to the default font when the CSS names a weight that was not downloaded.
 	 *
 	 * @param string $family  Font family name or CSS value.
 	 * @param int    $numeric Desired numeric weight.

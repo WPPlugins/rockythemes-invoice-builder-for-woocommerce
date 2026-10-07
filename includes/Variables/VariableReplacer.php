@@ -2,8 +2,6 @@
 /**
  * Variable Replacer.
  *
- * Replaces variable placeholders with actual order/company data.
- *
  * @package WPInvoicePro
  */
 
@@ -12,7 +10,7 @@ namespace RockyThemes\WPInvoicePro\Variables;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * VariableReplacer class.
+ * Replaces variable placeholders with order and company data.
  */
 class VariableReplacer {
 
@@ -61,14 +59,13 @@ class VariableReplacer {
             return $text ?? '';
         }
 
-        // Find all variables in text.
         $pattern = '/\{([a-z_]+)\}/';
 
         return preg_replace_callback(
             $pattern,
             function ( $matches ) use ( $order ) {
-                $variable = $matches[0]; // Full match like {order_id}
-                $key      = $matches[1]; // Just the key like order_id
+                $variable = $matches[0];
+                $key      = $matches[1];
 
                 return $this->get_value( $key, $order );
             },
@@ -84,10 +81,8 @@ class VariableReplacer {
      * @return string Variable value or empty string.
      */
     private function get_value( $key, $order ) {
-        // Order variables.
         if ( $order instanceof \WC_Order ) {
             switch ( $key ) {
-                // Order.
                 case 'order_id':
                     return $order->get_order_number() ?? '';
 
@@ -107,7 +102,6 @@ class VariableReplacer {
                 case 'order_notes':
                     return $order->get_customer_note() ?? '';
 
-                // Customer.
                 case 'customer_name':
                     return $order->get_formatted_billing_full_name() ?? '';
 
@@ -123,9 +117,8 @@ class VariableReplacer {
                 case 'customer_phone':
                     return $order->get_billing_phone() ?? '';
 
-                // Billing.
                 case 'billing_address':
-                    // Return address only (no name), inline with commas.
+                    // Address without the name, comma-separated.
                     $parts = array_filter( array(
                         $order->get_billing_address_1() ?? '',
                         $order->get_billing_address_2() ?? '',
@@ -137,7 +130,7 @@ class VariableReplacer {
                     return implode( ', ', $parts );
 
                 case 'billing_address_full':
-                    // Full formatted address (includes name, with line breaks).
+                    // Formatted address: includes the name, uses line breaks.
                     return $order->get_formatted_billing_address() ?? '';
 
                 case 'billing_city':
@@ -152,9 +145,8 @@ class VariableReplacer {
                 case 'billing_country':
                     return self::format_country_with_code( $order->get_billing_country() ?? '' );
 
-                // Shipping.
                 case 'shipping_address':
-                    // Return address only (no name), inline with commas.
+                    // Address without the name, comma-separated.
                     $parts = array_filter( array(
                         $order->get_shipping_address_1() ?? '',
                         $order->get_shipping_address_2() ?? '',
@@ -166,7 +158,7 @@ class VariableReplacer {
                     return implode( ', ', $parts );
 
                 case 'shipping_address_full':
-                    // Full formatted address (includes name, with line breaks).
+                    // Formatted address: includes the name, uses line breaks.
                     return $order->get_formatted_shipping_address() ?? '';
 
                 case 'shipping_address_1':
@@ -189,7 +181,7 @@ class VariableReplacer {
             }
         }
 
-        // Company variables (always available).
+        // Company variables resolve without an order.
         switch ( $key ) {
             case 'company_name':
                 return isset( $this->settings['company_name'] ) ? $this->settings['company_name'] : '';
@@ -210,7 +202,6 @@ class VariableReplacer {
                 return home_url();
         }
 
-        // Unknown variable - return empty.
         return '';
     }
 
@@ -221,10 +212,7 @@ class VariableReplacer {
      * @return bool True if contains variables.
      */
     /**
-     * Format state/county code to full name.
-     *
-     * WooCommerce stores state codes (e.g. "DJ" for Dolj, "CA" for California).
-     * This resolves them to full names.
+     * Resolve a WooCommerce state code to its full name.
      *
      * @param string $state_code   State code.
      * @param string $country_code Country code (needed to look up states).
@@ -247,9 +235,6 @@ class VariableReplacer {
     /**
      * Format country name with code in parentheses.
      *
-     * WooCommerce includes the code for some countries (e.g. "United Kingdom (UK)")
-     * but not others (e.g. "Romania"). This ensures all countries show the code.
-     *
      * @param string $country_code ISO country code.
      * @return string Formatted country name, e.g. "Romania (RO)".
      */
@@ -260,7 +245,7 @@ class VariableReplacer {
 
         $name = WC()->countries->countries[ $country_code ] ?? $country_code;
 
-        // If name already has a code in parentheses at the end, return as is.
+        // Some WooCommerce country names already end in a code, e.g. "United Kingdom (UK)".
         if ( preg_match( '/\([A-Z]{2,3}\)\s*$/', $name ) ) {
             return $name;
         }

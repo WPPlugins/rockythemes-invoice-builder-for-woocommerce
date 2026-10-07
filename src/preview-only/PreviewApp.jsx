@@ -1,8 +1,5 @@
 /**
- * Preview App Component.
- *
- * Handles the preview modal for Templates List page.
- * Listens for custom events to open/close preview with template data.
+ * Preview modal for the Templates list page, opened by a custom event.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -59,7 +56,6 @@ export default function PreviewApp() {
 		setIsOpen( true );
 
 		try {
-			// Fetch template data via REST API
 			const templateResponse = await apiFetch( {
 				path: `/wpinvoice/v1/templates/${ templateId }`,
 			} );
@@ -69,9 +65,7 @@ export default function PreviewApp() {
 			}
 
 			setTemplateData( templateResponse );
-			// Drop elements the schema disallows for this document type so the
-			// Templates-list preview matches the PDF (e.g. no Payment Status on
-			// a credit note), even if the stored template still carries them.
+			// Drop elements the schema disallows for this document type, so the preview matches the PDF.
 			setElementsData(
 				filterElementsByType(
 					transformElements( templateResponse.elements ),
@@ -79,10 +73,9 @@ export default function PreviewApp() {
 				)
 			);
 
-			// Check if template has a preview order saved - fetch in background
 			const previewOrderId = templateResponse.settings?.previewOrderId;
 			if ( previewOrderId ) {
-				// Don't wait for order - load it async to speed up initial render
+				// Not awaited, so the first render does not wait for the order.
 				apiFetch( {
 					path: `/wpinvoice/v1/orders/${ previewOrderId }`,
 				} ).then( ( orderResponse ) => {
@@ -114,7 +107,6 @@ export default function PreviewApp() {
 		setError( null );
 	}, [] );
 
-	// Listen for custom event to open preview
 	useEffect( () => {
 		window.addEventListener( 'wpinvoiceOpenPreview', handleOpenPreview );
 		return () => {
@@ -122,7 +114,6 @@ export default function PreviewApp() {
 		};
 	}, [ handleOpenPreview ] );
 
-	// Show loading state in modal overlay with inline spinner styles
 	if ( isOpen && isLoading ) {
 		return (
 			<div className="wpinvoice-preview-modal-overlay">
@@ -139,7 +130,6 @@ export default function PreviewApp() {
 		);
 	}
 
-	// Show error state
 	if ( isOpen && error ) {
 		return (
 			<div className="wpinvoice-preview-modal-overlay">

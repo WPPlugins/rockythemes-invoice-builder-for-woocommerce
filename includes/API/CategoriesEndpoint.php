@@ -15,10 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class CategoriesEndpoint
- *
- * Hosts the REST callbacks for /category-assignments, /category-assignments/{id},
- * /category-assignments/batch and /categories — extracted from RestController.
+ * REST callbacks for category assignments and product categories.
  */
 class CategoriesEndpoint {
 
@@ -183,7 +180,6 @@ class CategoriesEndpoint {
 
         $repository->save_assignments( $assignments );
 
-        // Return updated list.
         $updated = $repository->get_all_with_details();
 
         return rest_ensure_response( $updated );

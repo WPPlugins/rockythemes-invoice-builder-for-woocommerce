@@ -1,6 +1,4 @@
 /**
- * Template Helper Functions.
- *
  * Shared utilities for template data transformation.
  *
  * @package RockyThemes\WPInvoicePro
@@ -10,9 +8,6 @@ import { isElementAllowedInType } from './schemaLoader';
 
 /**
  * Transform flat elements array to grouped format.
- *
- * The API returns elements as a flat array with 'section' property.
- * Components like PreviewModal and BulkPrint expect { header: [], content: [], footer: [] }.
  *
  * @param {Array} elements Flat array of elements with 'section' property.
  * @return {Object} Grouped elements { header: [], content: [], footer: [] }.
@@ -41,11 +36,7 @@ export function transformElements( elements ) {
 /**
  * Filter grouped elements by document type, recursing into columns children.
  *
- * Enforces the schema's per-type visibility (mirrors the server-side filter in
- * TemplateRenderer): an element is dropped when its `documentTypes` map marks
- * the given type as false. Shared by the editor load path and the document
- * preview so disallowed elements are never rendered, regardless of what was
- * stored in the template.
+ * Mirrors the server-side filter in TemplateRenderer.
  *
  * @param {Object} grouped      Grouped elements { header, content, footer }.
  * @param {string} templateType Document type (invoice|receipt).

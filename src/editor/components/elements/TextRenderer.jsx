@@ -1,7 +1,5 @@
 /**
- * Text Renderer component.
- *
- * Renders text elements: text_logo, invoice_heading, custom_text, thank_you, terms.
+ * Renders the text elements: text_logo, invoice_heading, custom_text, thank_you, terms.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -31,12 +29,10 @@ export default function TextRenderer( {
 	const text = settings.text || '';
 	const style = getBlockStyle( settings, documentSettings, elementType );
 
-	// Apply background color.
 	if ( settings.backgroundColor ) {
 		style.backgroundColor = settings.backgroundColor;
 	}
 
-	// Apply padding.
 	if ( settings.padding ) {
 		const p = settings.padding;
 		const pt = p.top || 0;
@@ -48,7 +44,6 @@ export default function TextRenderer( {
 		}
 	}
 
-	// Apply width and center/right-align the block when not full width.
 	if ( settings.width && settings.width !== '100%' ) {
 		style.width = settings.width;
 		const alignment = settings.alignment || 'left';
@@ -60,7 +55,6 @@ export default function TextRenderer( {
 		}
 	}
 
-	// In canvas mode, show variable highlighting
 	if ( mode === 'canvas' ) {
 		return (
 			<div className="wpinvoice-element-preview wpinvoice-text-element" style={ style }>
@@ -73,7 +67,6 @@ export default function TextRenderer( {
 		);
 	}
 
-	// In preview mode, replace variables with actual values
 	const processedText = replaceVariables( text, orderData, getCompanySettings() );
 
 	return (

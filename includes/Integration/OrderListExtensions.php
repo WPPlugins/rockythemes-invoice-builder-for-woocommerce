@@ -14,14 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class OrderListExtensions
- *
- * Owns the three additions to the WooCommerce orders list screen:
- *   - the inline "Print Invoice" row action next to each order,
- *   - the "Invoice" column with a single View button,
- *
- * Plus the small chunk of inline CSS that styles the row action icon and
- * the column button. Extracted from WooCommerceIntegration.
+ * Orders list additions: the "Print Invoice" row action and the "Invoice" column.
  */
 class OrderListExtensions {
 
@@ -62,8 +55,7 @@ class OrderListExtensions {
     }
 
     /**
-     * Enqueue the CSS for the row action icon and the column button. Scoped
-     * via a screen check so the style only loads on the orders screens.
+     * Enqueue the row action and column button CSS on the orders screens only.
      *
      * @return void
      */

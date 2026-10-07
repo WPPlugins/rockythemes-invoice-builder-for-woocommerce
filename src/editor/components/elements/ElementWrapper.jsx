@@ -1,7 +1,5 @@
 /**
- * Element Wrapper component.
- *
- * Wraps all elements with common margin and style handling.
+ * Element wrapper: common margin and style handling.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -9,9 +7,7 @@
 import { getMarginStyle } from '../../utils/styleHelpers';
 
 /**
- * ElementWrapper component.
- *
- * Provides a consistent wrapper for all element types with margin handling.
+ * Wraps an element and applies its margin.
  *
  * @param {Object}  props           Component props.
  * @param {Object}  props.settings  Element settings.

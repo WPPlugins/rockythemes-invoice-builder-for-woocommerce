@@ -1,8 +1,6 @@
 <?php
 /**
- * My Account Integration class.
- *
- * Handles customer-facing invoice features on My Account pages.
+ * My Account integration.
  *
  * @package RockyThemes\WPInvoicePro\Frontend
  */
@@ -20,9 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class MyAccountIntegration
- *
- * Adds invoice download functionality to customer My Account area.
+ * Customer invoice access in My Account.
  */
 class MyAccountIntegration {
 
@@ -32,6 +28,15 @@ class MyAccountIntegration {
      * @var MyAccountIntegration|null
      */
     private static $instance = null;
+
+    /**
+     * Whether a designed default invoice template exists.
+     *
+     * Cached per request: the orders list asks for every row.
+     *
+     * @var bool|null
+     */
+    private $has_invoice_template = null;
 
     /**
      * Get MyAccountIntegration instance.
@@ -58,23 +63,17 @@ class MyAccountIntegration {
      * @return void
      */
     private function init_hooks() {
-        // Add invoice download button to orders list in My Account.
         add_filter( 'woocommerce_my_account_my_orders_actions', array( $this, 'add_invoice_action_to_orders' ), 10, 2 );
 
-        // Add invoice button to single order view in My Account.
         add_action( 'woocommerce_order_details_after_order_table', array( $this, 'add_invoice_button_to_order_details' ) );
 
 
-        // Register endpoint for invoice viewer page.
         add_action( 'init', array( $this, 'add_rewrite_endpoint' ) );
 
-        // Intercept view-invoice endpoint before template renders.
         add_action( 'template_redirect', array( $this, 'maybe_render_invoice_viewer' ) );
 
-        // Add query vars.
         add_filter( 'query_vars', array( $this, 'add_query_vars' ) );
 
-        // Add styles for invoice buttons.
         add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_frontend_assets' ) );
     }
 
@@ -86,12 +85,11 @@ class MyAccountIntegration {
      * @return array Modified actions.
      */
     public function add_invoice_action_to_orders( $actions, $order ) {
-        // Don't add the action on the single order view page (we have dedicated buttons there).
+        // The single order view has its own buttons.
         if ( is_wc_endpoint_url( 'view-order' ) ) {
             return $actions;
         }
 
-        // Only show for eligible order statuses.
         $eligible_statuses = apply_filters(
             'wpinvoice_pro_eligible_statuses',
             array( 'completed', 'processing' )
@@ -101,13 +99,11 @@ class MyAccountIntegration {
             return $actions;
         }
 
-        // Check if invoices are enabled for customers (default: disabled).
-        $settings = get_option( 'wpinvoice_pro_settings', array() );
-        if ( $settings['disable_customer_downloads'] ?? true ) {
+        if ( ! $this->customer_downloads_enabled() || ! $this->has_invoice_template() ) {
             return $actions;
         }
 
-        // Add invoice action (opens HTML invoice viewer).
+        // Opens the HTML invoice viewer.
         $actions['wpinvoice_download'] = array(
             'url'  => $this->get_view_invoice_url( $order->get_id() ),
             'name' => __( 'Invoice', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -123,7 +119,6 @@ class MyAccountIntegration {
      * @return void
      */
     public function add_invoice_button_to_order_details( $order ) {
-        // Only show for eligible order statuses.
         $eligible_statuses = apply_filters(
             'wpinvoice_pro_eligible_statuses',
             array( 'completed', 'processing' )
@@ -133,9 +128,7 @@ class MyAccountIntegration {
             return;
         }
 
-        // Check if invoices are enabled for customers (default: disabled).
-        $settings = get_option( 'wpinvoice_pro_settings', array() );
-        if ( $settings['disable_customer_downloads'] ?? true ) {
+        if ( ! $this->customer_downloads_enabled() || ! $this->has_invoice_template() ) {
             return;
         }
 
@@ -160,6 +153,37 @@ class MyAccountIntegration {
     }
 
     /**
+     * Whether customers may see their documents in My Account.
+     *
+     * Read with defaults merged in, so unsaved settings behave as the Settings screen shows.
+     *
+     * @return bool
+     */
+    private function customer_downloads_enabled() {
+        $settings = \RockyThemes\WPInvoicePro\Admin\SettingsPage::get_instance()->get_settings();
+
+        return empty( $settings['disable_customer_downloads'] );
+    }
+
+    /**
+     * Whether a default invoice template with at least one element exists.
+     *
+     * Without one the viewer would open on an empty page, so the buttons stay hidden.
+     *
+     * @return bool
+     */
+    private function has_invoice_template() {
+        if ( null === $this->has_invoice_template ) {
+            $template_repo = new TemplateRepository();
+            $template      = $template_repo->get_default();
+
+            $this->has_invoice_template = $template && ! empty( $template['elements'] );
+        }
+
+        return $this->has_invoice_template;
+    }
+
+    /**
      * Get View Invoice URL (opens the React invoice viewer page).
      *
      * @param int $order_id Order ID.
@@ -181,8 +205,7 @@ class MyAccountIntegration {
      * @return string URL.
      */
     private function get_pdf_download_url( $order_id ) {
-        // Reuse the shared builder (adds action as a real query param so the
-        // route matches on Plain permalinks too).
+        // The shared builder adds action as a real query param, so the route also matches on Plain permalinks.
         return OrderUrls::get_pdf_url( $order_id, 'download' );
     }
 
@@ -194,11 +217,7 @@ class MyAccountIntegration {
     public function add_rewrite_endpoint() {
         add_rewrite_endpoint( 'view-invoice', EP_ROOT | EP_PAGES );
 
-        // Self-heal the rewrite rules. The activation flush can miss this endpoint
-        // because add_rewrite_endpoint() runs on 'init', which has already fired by
-        // the time the activation hook runs - so pretty-permalink sites 404 on
-        // /my-account/view-invoice/{id}/ until permalinks are re-saved. Flush once
-        // per plugin version, after the endpoint has been registered just above.
+        // The activation flush runs before this endpoint exists. Flush once per version.
         $rewrite_version = defined( 'WPINVOICE_IBWC_VERSION' ) ? WPINVOICE_IBWC_VERSION : '1';
         if ( get_option( 'wpinvoice_pro_rewrite_version' ) !== $rewrite_version ) {
             flush_rewrite_rules( false );
@@ -218,17 +237,15 @@ class MyAccountIntegration {
     }
 
     /**
-     * Intercept the view-invoice endpoint on template_redirect (before any output).
+     * Render the standalone invoice viewer for the view-invoice endpoint.
      *
-     * Renders a standalone page with the React invoice viewer,
-     * identical to the admin View Invoice experience.
+     * Runs on template_redirect, before any output.
      *
      * @return void
      */
     public function maybe_render_invoice_viewer() {
         global $wp_query;
 
-        // Only act on the view-invoice endpoint.
         if ( ! isset( $wp_query->query_vars['view-invoice'] ) ) {
             return;
         }
@@ -238,7 +255,6 @@ class MyAccountIntegration {
             return;
         }
 
-        // Verify nonce.
         $nonce = isset( $_GET['nonce'] ) ? sanitize_key( wp_unslash( $_GET['nonce'] ) ) : '';
         if ( ! wp_verify_nonce( $nonce, 'wpinvoice_view_' . $order_id ) ) {
             wc_add_notice( __( 'Invalid or expired link. Please try again.', 'rockythemes-invoice-builder-for-woocommerce' ), 'error' );
@@ -246,13 +262,11 @@ class MyAccountIntegration {
             exit;
         }
 
-        // Verify user is logged in.
         if ( ! is_user_logged_in() ) {
             wp_safe_redirect( wc_get_page_permalink( 'myaccount' ) );
             exit;
         }
 
-        // Get order and verify ownership.
         $order = wc_get_order( $order_id );
         if ( ! $order || get_current_user_id() !== $order->get_customer_id() ) {
             wc_add_notice( __( 'You do not have permission to view this invoice.', 'rockythemes-invoice-builder-for-woocommerce' ), 'error' );
@@ -260,7 +274,6 @@ class MyAccountIntegration {
             exit;
         }
 
-        // Render the standalone invoice viewer page and exit.
         $this->render_invoice_viewer_page( $order );
         exit;
     }
@@ -274,10 +287,9 @@ class MyAccountIntegration {
     private function render_invoice_viewer_page( $order ) {
         $wc_integration = WooCommerceIntegration::get_instance();
 
-        // Generate invoice number if not yet generated.
+        // No-op when the order already has a number.
         $wc_integration->generate_invoice_number( $order->get_id() );
 
-        // Get default template.
         $template_repo = new TemplateRepository();
         $template      = $template_repo->get_default();
 
@@ -285,11 +297,9 @@ class MyAccountIntegration {
             wp_die( esc_html__( 'No default template found.', 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
 
-        // Format order data (same structure as the admin viewer).
         $order_data           = $wc_integration->format_order_for_preview( $order );
         $order_data['pdfUrl'] = $wc_integration->get_pdf_url( $order->get_id(), 'download' );
 
-        // Company settings.
         $settings = get_option( 'wpinvoice_pro_settings', array() );
 
         $viewer_data = array(
@@ -318,8 +328,7 @@ class MyAccountIntegration {
             ),
         );
 
-        // The customer viewer always uses the single-document bundle: it never
-        // needs the batch ZIP download, so it stays the smaller of the two.
+        // The customer viewer uses the single-document bundle: no batch ZIP download, so it is the smaller one.
         $asset_file = WPINVOICE_IBWC_PATH . 'build/doc-viewer/index.asset.php';
         $asset      = file_exists( $asset_file )
             ? require $asset_file
@@ -328,7 +337,6 @@ class MyAccountIntegration {
                 'version'      => WPINVOICE_IBWC_VERSION,
             );
 
-        // Output standalone HTML page.
         ?>
         <!DOCTYPE html>
         <html <?php language_attributes(); ?>>
@@ -337,7 +345,6 @@ class MyAccountIntegration {
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?php echo esc_html__( 'Invoice', 'rockythemes-invoice-builder-for-woocommerce' ) . ' #' . esc_html( $order->get_order_number() ); ?></title>
             <?php
-            // Enqueue document viewer assets.
             wp_enqueue_style( 'dashicons' );
             wp_enqueue_style(
                 DocumentViewerPage::ASSET_HANDLE,
@@ -345,8 +352,7 @@ class MyAccountIntegration {
                 array(),
                 $asset['version']
             );
-            // Fonts ship with the plugin: a customer viewing their invoice
-            // never makes a request to a third party.
+            // Fonts ship with the plugin, so the viewer makes no third-party request.
             \RockyThemes\WPInvoicePro\Core\Assets::add_bundled_fonts_css( DocumentViewerPage::ASSET_HANDLE );
             wp_enqueue_script(
                 DocumentViewerPage::ASSET_HANDLE,

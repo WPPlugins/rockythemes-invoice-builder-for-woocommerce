@@ -1,10 +1,6 @@
 <?php
 /**
- * Receipt Email Attachment handler.
- *
- * Attaches the generated receipt PDF to configured WooCommerce transactional
- * emails based on plugin settings. Mirrors EmailAttachment (invoices) but uses
- * the receipt-specific settings and the default receipt template.
+ * Receipt email attachment.
  *
  * @package RockyThemes\WPInvoicePro\Integration
  */
@@ -19,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class ReceiptEmailAttachment
+ * Attaches the receipt PDF to the configured WooCommerce emails.
  */
 class ReceiptEmailAttachment {
 
@@ -42,8 +38,7 @@ class ReceiptEmailAttachment {
     /**
      * Register hooks.
      *
-     * Priority 11 so it runs after the invoice attachment (priority 10) and
-     * both PDFs can be attached to the same email when configured.
+     * Priority 11, after the invoice attachment at 10, so one email can carry both PDFs.
      *
      * @return void
      */
@@ -61,27 +56,23 @@ class ReceiptEmailAttachment {
      * @return array Modified attachments.
      */
     public function attach_pdf_to_email( $attachments, $email_id, $order, $email = null ) {
-        // Only process WooCommerce orders.
         if ( ! $order instanceof \WC_Order ) {
             return $attachments;
         }
 
-        // Get settings (stored as top-level keys by SettingsPage).
-        $settings = get_option( 'wpinvoice_pro_settings', array() );
+        // Defaults are merged in, so unsaved settings behave as the Settings screen shows.
+        $settings = \RockyThemes\WPInvoicePro\Admin\SettingsPage::get_instance()->get_settings();
 
-        // Check if receipt attachment is enabled.
         if ( empty( $settings['attach_receipt_to_emails'] ) ) {
             return $attachments;
         }
 
-        // Check if this email type is enabled for receipts.
         $enabled_emails = isset( $settings['receipt_email_types'] ) ? (array) $settings['receipt_email_types'] : array();
 
         if ( ! in_array( $email_id, $enabled_emails, true ) ) {
             return $attachments;
         }
 
-        // Generate and attach the receipt PDF.
         try {
             $filepath = $this->invoice_service->getReceiptFilePath( $order->get_id(), true );
 
@@ -89,11 +80,8 @@ class ReceiptEmailAttachment {
                 $attachments[] = $filepath;
             }
         } catch ( \Exception $e ) {
-            // Log error but don't break email.
-            if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-                error_log( 'Invoice Builder: Failed to attach receipt PDF to email - ' . $e->getMessage() );
-            }
+            // A failed receipt PDF must not stop the email.
+            wc_get_logger()->error( 'Could not attach the receipt PDF: ' . $e->getMessage(), array( 'source' => 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
 
         return $attachments;

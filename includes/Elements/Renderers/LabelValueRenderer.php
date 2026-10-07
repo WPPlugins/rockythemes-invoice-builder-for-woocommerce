@@ -2,9 +2,6 @@
 /**
  * Label Value Renderer.
  *
- * Renders label-value elements: invoice_number, issue_date, due_date,
- * payment_method, subtotal, tax, discount, shipping, fees.
- *
  * @package RockyThemes\WPInvoicePro
  */
 
@@ -19,7 +16,7 @@ use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 use RockyThemes\WPInvoicePro\Schema\SchemaLoader;
 
 /**
- * Class LabelValueRenderer
+ * Renders label and value pairs: invoice number, dates, payment method, order amounts.
  */
 class LabelValueRenderer extends BaseRenderer {
 
@@ -33,12 +30,10 @@ class LabelValueRenderer extends BaseRenderer {
 		$label = $this->replace_variables( $label );
 		$has_label = trim( $label ) !== '';
 
-		// Get value based on element type.
 		$value           = $this->get_value();
 		$formatted_value = $this->format_value( $value );
 
-		// Build styles. Keep typography and margin separate so PDF mode can carry
-		// the margin on a wrapper div (DomPDF overflows on width:100% + margin).
+		// Margin is separate so PDF mode can move it to a wrapper div. DomPDF overflows on width:100% plus margin.
 		$typography_style = $this->get_typography_style();
 		$margin_style     = $this->get_margin_style();
 		$style            = $typography_style . ' ' . $margin_style;
@@ -50,14 +45,12 @@ class LabelValueRenderer extends BaseRenderer {
 		$inner_alignment   = $this->settings['innerAlignment'] ?? 'right';
 		$value_width       = $this->get_value_width();
 
-		// Check if value should be bold.
 		$value_formatting = SchemaLoader::get_value_formatting( $this->element_type );
 		if ( ! empty( $value_formatting['bold'] ) ) {
 			$formatted_value = '<strong>' . $formatted_value . '</strong>';
 		}
 
-		// Justify Full: two-column layout with label left, value right.
-		// Use wrapper div for margin to prevent overflow (table width:100% + margin = overflow).
+		// Justify full: label left, value right. Margin goes on a wrapper div, since a 100% table plus margin overflows.
 		if ( $is_justify_full ) {
 			$typography_style = $this->get_typography_style();
 			$margin_style     = $this->get_margin_style();
@@ -98,9 +91,10 @@ class LabelValueRenderer extends BaseRenderer {
 			);
 		}
 
-		// PDF mode: DomPDF ignores `display:inline-block; min-width`, so render
-		// justify/default as real table cells, wrapped in a margin-carrying div to
-		// avoid the width:100% + margin overflow. Preview keeps the inline-block spans.
+		/*
+		 * DomPDF ignores min-width on inline-block, so PDF mode renders real table cells
+		 * inside a wrapper div that carries the margin.
+		 */
 		if ( $is_pdf ) {
 			$inner = $is_justify
 				? $this->render_justify_table( $label, $has_label, $formatted_value, $typography_style, $inner_alignment, $value_width )
@@ -108,8 +102,7 @@ class LabelValueRenderer extends BaseRenderer {
 			return sprintf( '<div style="%s">%s</div>', esc_attr( $margin_style ), $inner );
 		}
 
-		// Preview mode: inline-block spans (browsers honor min-width; DomPDF does not).
-		// Build label and value styles for justify mode.
+		// Preview mode: inline-block spans, since browsers honor min-width.
 		$label_style = '';
 		$value_style = '';
 		if ( $is_justify && $inner_alignment === 'left' ) {
@@ -158,11 +151,7 @@ class LabelValueRenderer extends BaseRenderer {
 	}
 
 	/**
-	 * Render justify-mode label/value as a real two-cell table (DomPDF-safe).
-	 *
-	 * Mirrors TotalRenderer's table approach: DomPDF does not honor
-	 * `display:inline-block; min-width`, so the value column needs a real
-	 * fixed-width <td> to align consistently.
+	 * Render justify-mode label/value as a two-cell table, which DomPDF aligns reliably.
 	 *
 	 * @param string $label            Label text (raw, escaped on output).
 	 * @param bool   $has_label        Whether a label is present.
@@ -193,7 +182,7 @@ class LabelValueRenderer extends BaseRenderer {
 			);
 		}
 
-		// innerAlignment right: value in the fixed-width right column, label beside it.
+		// Value sits in the fixed-width column on the right, label beside it.
 		return sprintf(
 			'<table style="width: 100%%; border-collapse: collapse; %s"><tbody><tr><td style="text-align: right; padding: 3px 0;">%s</td><td style="text-align: right; padding: 3px 0; width: %dpx;">%s</td></tr></tbody></table>',
 			esc_attr( $typography_style ),
@@ -337,7 +326,6 @@ class LabelValueRenderer extends BaseRenderer {
 			return $date_str;
 		}
 
-		// Convert format string to PHP format.
 		$php_format = $this->convert_date_format( $format );
 		return gmdate( $php_format, $date );
 	}
@@ -363,18 +351,12 @@ class LabelValueRenderer extends BaseRenderer {
 	}
 
 	/**
-	 * Get tracking number from order meta.
-	 *
-	 * Checks multiple tracking plugins in priority order:
-	 * 1. WC Shipment Tracking / AST / DHL (_wc_shipment_tracking_items)
-	 * 2. AfterShip (_aftership_tracking_number)
-	 * 3. YITH Order Tracking (ywot_tracking_code)
-	 * 4. WC Shipping Tracking (_wcst_order_trackno)
+	 * Tracking number from the first supported tracking plugin that has one.
 	 *
 	 * @return string Tracking number or empty string.
 	 */
 	protected function get_tracking_number() {
-		// WC Shipment Tracking / AST / DHL (de facto standard).
+		// WC Shipment Tracking, AST and DHL share this meta key.
 		$tracking_items = $this->order->get_meta( '_wc_shipment_tracking_items' );
 		if ( ! empty( $tracking_items ) && is_array( $tracking_items ) ) {
 			return $tracking_items[0]['tracking_number'] ?? '';

@@ -330,14 +330,8 @@ $hover-color: #3a3a3a;
 }
 
 // A4 dimensions (at 96 DPI: 794px x 1123px)
-/*
-$a4-width: 595px;
-$a4-height: 842px; */
 $a4-width: 794px;
 $a4-height: 1123px;
-/*
-$a4-landscape-width: 842px;
-$a4-landscape-height: 595px;*/
 $a4-landscape-width: 1123px;
 $a4-landscape-height: 794px;
 
@@ -523,24 +517,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         height: 20px;
     }
 }
-/*
-.wpinvoice-template-name {
-    background: transparent;
-    border: 1px solid transparent;
-    color: $text-color;
-    font-size: 16px;
-    font-weight: 500;
-    padding: 5px 10px;
-    border-radius: 3px;
-    width: 200px;
-
-    &:hover,
-    &:focus {
-        border-color: $border-color;
-        outline: none;
-    }
-}
-*/
 .wpinvoice-unsaved-indicator {
     color: #ffcc00;
     font-size: 18px;
@@ -619,10 +595,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     padding: 8px 12px;
     background: none;
     border: none;
-    /*
-    border-left: 1px solid $border-color;
-    border-right: 1px solid $border-color;
-    */
     color: $text-color;
     cursor: pointer;
     font-size: 12px;
@@ -898,13 +870,12 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// Navigator scroll container — remove extra padding from sidebar-content
+// Navigator scroll container: drops the extra sidebar-content padding.
 .wpinvoice-navigator-scroll {
     padding: 4px 0 !important;
 }
 
-// Navigator tree view — FSE List View matching styles
-// Row height: 32px, font: 13px, icons: 20px, indent: 24px/level
+// Navigator tree, matching the FSE List View: 32px rows, 13px font, 24px indent per level.
 .wpinvoice-navigator {
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -961,7 +932,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// Section headers are not draggable — pointer cursor
+// Section headers are not draggable, hence the pointer cursor.
 .wpinvoice-navigator-section-header {
     cursor: pointer;
     font-weight: 500;
@@ -979,7 +950,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     padding-bottom: 0;
 }
 
-// Expander arrow — 24x24px (FSE)
+// Expander arrow, 24px as in FSE.
 .wpinvoice-navigator-toggle {
     display: flex;
     align-items: center;
@@ -1003,7 +974,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     flex-shrink: 0;
 }
 
-// Block icon — 24x24px (FSE uses 24px icons)
+// Block icon, 24px as in FSE.
 .wpinvoice-navigator-icon {
     display: flex;
     align-items: center;
@@ -1024,7 +995,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     line-height: 36px;
 }
 
-// Drag state
 .wpinvoice-navigator-item-wrapper.is-dragging {
     opacity: 0.2;
 }
@@ -1067,7 +1037,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     // wrapper for column header + its children
 }
 
-// Columns are not draggable — pointer cursor
+// Columns are not draggable, hence the pointer cursor.
 .wpinvoice-navigator-column {
     cursor: pointer;
 }
@@ -1182,7 +1152,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     &.wpinvoice-section-header {
         min-height: 120px;
         border-top:none;
-        /*border-bottom: 1px dashed #e0e0e0;*/
     }
 
     &.wpinvoice-section-content {
@@ -1192,7 +1161,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 
     &.wpinvoice-section-footer {
         min-height: 80px;
-        /*border-top: 1px dashed #e0e0e0;*/
     }
 
     &.is-over {
@@ -1293,7 +1261,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 
     &:hover {
         border-color: $primary-color;
-        /*background: rgba(0, 0, 0, 0.02);*/
     }
     &.is-columns {
         &:hover {
@@ -1482,7 +1449,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 
     &.wpinvoice-label-value-element,
     &.wpinvoice-total-element {
-        // Now using table layout to match PDF output
+        // Table layout, to match the PDF output.
         table {
             width: 100%;
             border-collapse: collapse;
@@ -1775,7 +1742,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     pointer-events: none !important;
 }
 
-// Drag overlay — compact FSE-style chip
+// Drag overlay: compact FSE-style chip.
 .wpinvoice-drag-overlay {
     display: inline-flex;
     align-items: center;
@@ -1981,12 +1948,10 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 
         &:hover {
             border-color: $primary-color;
-            /*box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);*/
         }
 
         &.is-selected {
             border-color: $primary-color;
-            /*box-shadow: 0 0 0 2px rgba(56, 88, 233, 0.2);*/
         }
 
         &.is-dragging {
@@ -2016,7 +1981,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // Show drag handle on hover or when selected
     .wpinvoice-column-element:hover .wpinvoice-column-element-drag-handle,
     .wpinvoice-column-element.is-selected .wpinvoice-column-element-drag-handle {
         opacity: 1;
@@ -2031,7 +1995,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // When hovering with a dragged element
     .wpinvoice-column-element.is-drop-target {
         border-color: #3858e9;
         background-color: rgba(56, 88, 233, 0.1);
@@ -2119,7 +2082,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         line-height: 1;
     }
 
-    // Show label on hover or when selected
     .wpinvoice-column-element:hover .wpinvoice-column-element-label,
     .wpinvoice-column-element.is-selected .wpinvoice-column-element-label {
         opacity: 1;
@@ -2435,8 +2397,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     line-height: 1.5;
     color: #333333;
     box-sizing: border-box;
-    // Decorative outline (screen only) via box-shadow, so it doesn't clash with
-    // the user's document border and is removed in print (box-shadow: none below).
+    // Screen-only outline as a box-shadow: no clash with the document border, and print resets it.
     box-shadow: 0 0 0 1px #ddd;
 }
 
@@ -2462,8 +2423,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// Generic Modal Styles (Save As, Import)
-// Modal CSS Custom Properties
+// Generic modal styles (Save As, Import).
 .wpinvoice-modal-overlay {
     // Dark theme (default)
     --modal-bg: #2d2d2d;
@@ -2510,8 +2470,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     box-sizing: border-box;
     overflow: hidden;
-    // Never grow beyond the viewport (the overlay has 20px padding and no
-    // scroll of its own): header/tabs/footer stay pinned, the content scrolls.
+    // The overlay does not scroll, so the modal is capped to the viewport and its content scrolls.
     max-height: calc(100vh - 40px);
     max-height: calc(100dvh - 40px);
     display: flex;
@@ -2612,8 +2571,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     font-size: 13px;
 }
 
-// When pinned directly under the modal (Import modal moves it out of the
-// scrollable content so errors are always visible), inset it from the edges.
+// Inset when pinned directly under the modal, outside the scrolling content.
 .wpinvoice-modal > .wpinvoice-modal-error {
     margin: 10px 20px;
 }
@@ -2657,14 +2615,12 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     min-width: 450px !important;
 }
 
-// Tabbed Import Modal (wider for predefined templates - same as admin modal)
+// Tabbed Import modal: wider for predefined templates, same as the admin modal.
 .wpinvoice-import-modal-tabbed {
     max-width: 900px !important;
     min-width: 700px !important;
 
-    // One scroll context: the modal content scrolls (see .wpinvoice-modal),
-    // so the grid must not cap itself with its own inner scrollbar
-    // (admin.css caps it at 560px for the admin Templates page modal).
+    // The modal content is the only scroll context. Undo the 560px cap admin.css puts on the grid.
     .wpinvoice-template-grid {
         max-height: none !important;
         overflow-y: visible !important;
@@ -2722,8 +2678,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 
 // Preview View for Import Modal
 .wpinvoice-import-preview-view {
-    // Single child of the flex-column modal: fill it and let the image body
-    // be the scrolling region so the footer (Continue) is always visible.
+    // Fills the flex-column modal. The image body scrolls so the footer stays visible.
     display: flex !important;
     flex-direction: column !important;
     min-height: 0 !important;
@@ -2808,9 +2763,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     justify-content: center !important;
     align-items: flex-start !important;
     background: var(--modal-preview-bg) !important;
-    // Flexible middle region of the preview view: fills whatever the modal's
-    // max-height leaves after the header and footer, and scrolls internally
-    // (the old fixed 80vh cap pushed the footer off short screens).
+    // Takes what the modal's max-height leaves after header and footer, and scrolls internally.
     flex: 1 1 auto !important;
     min-height: 120px !important;
     overflow: auto !important;
@@ -2929,9 +2882,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// Pinned between the scrollable content and the footer (direct child of the
-// flex-column .wpinvoice-modal) so the New/Replace choice is always visible.
-// The two radio options sit side by side to keep the bar short.
+// Pinned between the scrolling content and the footer, so the New/Replace choice stays visible.
 .wpinvoice-import-mode {
     margin-top: 0 !important;
     padding: 12px 20px !important;
@@ -3216,7 +3167,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// New slider with input structure
 .wpinvoice-slider-with-input {
     flex: 1;
     display: flex;
@@ -3472,7 +3422,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// Media control - global styles for image/logo upload
+// Media control: image and logo upload.
 .wpinvoice-media-control {
     .wpinvoice-media-preview {
         position: relative;
@@ -3488,7 +3438,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
             height: auto;
         }
 
-        // Show remove button on hover
         &:hover .wpinvoice-media-remove {
             opacity: 1;
         }
@@ -3802,7 +3751,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     }
 }
 
-// Preview Modal - Real Order Indicator
+// Preview modal: real order indicator.
 .wpinvoice-preview-note {
     &.is-real-order {
         background: rgba($success-color, 0.15);
@@ -3907,7 +3856,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // Nested styles for content
     .wpinvoice-settings-description {
         font-size: 11px;
         color: $text-muted;
@@ -4123,7 +4071,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 // Variable Placeholders
 // ============================================
 
-// Variable highlighting in canvas and preview
 .wpinvoice-variable-highlight {
     background-color: rgba($primary-color, 0.15);
     border-radius: 3px;
@@ -4131,14 +4078,13 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
     color: $primary-color;
     font-family: monospace;
     font-size: 0.95em;
-    /*white-space: nowrap;*/
 
     &:hover {
         background-color: rgba($primary-color, 0.25);
     }
 }
 
-// When showing preview values - no special styling, inherit from parent
+// Preview values get no special styling.
 .wpinvoice-variable-preview {
     background-color: transparent;
     color: inherit;
@@ -4415,8 +4361,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 
 .wpinvoice-font-select-options {
     overflow-y: auto;
-    // Keep the wheel inside the list: reaching either end must not carry on
-    // scrolling the properties panel behind it.
+    // Reaching either end of the list must not scroll the properties panel behind it.
     overscroll-behavior: contain;
     max-height: 260px;
     padding: 4px 0;
@@ -4572,18 +4517,15 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 // ============================================
 .wpinvoice-editor.is-preview-mode {
 
-    // Hide sidebars
     .wpinvoice-editor-sidebar,
     .wpinvoice-editor-properties {
         display: none;
     }
 
-    // Hide header
     .wpinvoice-editor-header {
         display: none;
     }
 
-    // Hide section labels, placeholders, and element actions
     .wpinvoice-section-label,
     .wpinvoice-section-placeholder,
     .wpinvoice-element-actions,
@@ -4592,7 +4534,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         display: none !important;
     }
 
-    // Hide column controls
     .wpinvoice-columns-toolbar,
     .wpinvoice-column-label,
     .wpinvoice-column-empty,
@@ -4602,7 +4543,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         display: none !important;
     }
 
-    // Remove element outlines/borders
     .wpinvoice-canvas-element {
         border-color: transparent !important;
         cursor: default !important;
@@ -4612,7 +4552,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // Remove column element outlines
     .wpinvoice-column-element {
         border-color: transparent !important;
         cursor: default !important;
@@ -4624,7 +4563,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // Remove column editor outlines (user borders are on inner .wpinvoice-column-inner div)
+    // Editor outline only: user borders live on .wpinvoice-column-inner.
     .wpinvoice-column {
         border-color: transparent !important;
         outline: none !important;
@@ -4638,7 +4577,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // Remove section outlines
     .wpinvoice-canvas-section {
         border-color: transparent !important;
         outline: none !important;
@@ -4651,7 +4589,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         }
     }
 
-    // Remove droppable slot indicators
     .wpinvoice-section-slot.is-over::before,
     .wpinvoice-column-slot.is-over::before {
         display: none;
@@ -4695,20 +4632,17 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
 // Print Styles
 // ============================================
 @media print {
-    // Reset html/body margins
     html, body {
         margin: 0 !important;
         padding: 0 !important;
     }
 
-    // Hide ALL WordPress admin content (the preview modal is a direct child of body via createPortal,
-    // so it's a sibling of #wpwrap, not a child — it remains visible and in flow).
+    // The preview modal is portaled to <body> as a sibling of #wpwrap, so it survives this.
     #wpwrap {
         display: none !important;
     }
 
-    // Modal containers - use display:contents to remove from layout
-    // while keeping children in the document flow
+    // Modal containers are flattened so the paper stays in the document flow.
     .wpinvoice-preview-modal-overlay {
         display: block !important;
         position: absolute !important;
@@ -4736,7 +4670,6 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         box-shadow: none !important;
     }
 
-    // Hide modal UI elements
     .wpinvoice-preview-modal-header,
     .wpinvoice-preview-modal-footer,
     .wpinvoice-preview-toolbar,
@@ -4765,7 +4698,7 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         transform: none !important;
     }
 
-    // The invoice paper itself - use flexbox to push footer to bottom
+    // Flex column, so the footer is pushed to the bottom of the page.
     .wpinvoice-preview-paper {
         display: flex !important;
         flex-direction: column !important;
@@ -4780,12 +4713,10 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         print-color-adjust: exact !important;
     }
 
-    // Hide page break indicators when printing
     .wpinvoice-page-break-indicator {
         display: none !important;
     }
 
-    // Section styles for printing with flexbox
     .wpinvoice-preview-header {
         flex-shrink: 0 !important;
         page-break-inside: avoid !important;
@@ -4804,17 +4735,14 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         page-break-before: auto !important;
     }
 
-    // Products table pagination - repeat header on each page
+    // Products table pagination.
     .products-table,
     .wpinvoice-table-element table,
     table {
         page-break-inside: auto !important;
     }
 
-    // Collapse borders for pagination — but NOT the Columns container table, which
-    // must keep its inline `border-collapse: separate` so the element-level
-    // border-radius and the column gap render in print (it doesn't paginate like
-    // the products table).
+    // Not the Columns table: its border-radius and column gap need border-collapse: separate.
     .products-table,
     .wpinvoice-table-element table,
     table:not(.wpinvoice-columns-element) {
@@ -4846,5 +4774,5 @@ $ui-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-s
         print-color-adjust: exact !important;
     }
 
-    // Note: @page size is injected dynamically via JS to support portrait/landscape
+    // @page size is injected from JS, to support portrait and landscape.
 }

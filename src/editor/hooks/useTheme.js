@@ -93,7 +93,6 @@ export default function useTheme() {
         changeTheme( modes[ nextIndex ] );
     }, [ themeMode, changeTheme ] );
 
-    // Listen for system theme changes
     useEffect( () => {
         if ( typeof window === 'undefined' || ! window.matchMedia ) {
             return;
@@ -107,7 +106,6 @@ export default function useTheme() {
             }
         };
 
-        // Modern browsers
         if ( mediaQuery.addEventListener ) {
             mediaQuery.addEventListener( 'change', handleChange );
         } else {
@@ -124,7 +122,6 @@ export default function useTheme() {
         };
     }, [ themeMode, updateResolvedTheme ] );
 
-    // Apply theme on mount
     useEffect( () => {
         updateResolvedTheme( themeMode );
     }, [] );

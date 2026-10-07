@@ -1,8 +1,6 @@
 <?php
 /**
- * Template Renderer.
- *
- * Converts template JSON structure to HTML for PDF generation.
+ * Renders a template to HTML for PDF generation.
  *
  * @package RockyThemes\WPInvoicePro\PDF
  */
@@ -19,8 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class TemplateRenderer
- *
  * Renders invoice templates to HTML using WooCommerce order data.
  */
 class TemplateRenderer {
@@ -62,7 +58,6 @@ class TemplateRenderer {
 
     /**
      * Render mode: 'pdf' or 'preview'.
-     * Preview mode uses different CSS for browser display.
      *
      * @var string
      */
@@ -71,9 +66,7 @@ class TemplateRenderer {
     /**
      * Document type for per-type element visibility.
      *
-     * One of: invoice or receipt. When set, elements
-     * whose schema marks the type as not allowed are dropped before rendering.
-     * Empty string means no filtering (all elements render).
+     * Either invoice or receipt. An empty string disables the filtering.
      *
      * @var string
      */
@@ -144,33 +137,26 @@ class TemplateRenderer {
         $elements = isset( $this->template['elements'] ) ? $this->template['elements'] : array();
         $settings = isset( $this->template['settings'] ) ? $this->template['settings'] : array();
 
-        // Enforce per-document-type visibility: drop elements (incl. nested in
-        // columns) that the schema does not allow for this document type. This is
-        // the authoritative guarantee — disallowed elements never reach a renderer,
-        // regardless of what is stored in the template.
+        // Elements the schema disallows for this document type never reach a renderer.
         $elements = $this->filterElementsByDocumentType( $elements );
 
-        // Estimated usable content width in px, for renderers that must pre-compute
-        // absolute widths for DomPDF (no calc() support) — e.g. the equal-height
-        // Columns cells. Same generator invariant as renderStickyFooterLayout's
-        // 297mm height: always A4 portrait (210mm wide), @page margin 0, body
-        // padding = document padding in mm. 1mm = 96/25.4 px.
+        /*
+         * Content width in px for renderers that need absolute widths, since DomPDF has no calc().
+         * Assumes A4 portrait: 210mm minus the document padding, at 96/25.4 px per mm.
+         */
         $pad_left  = isset( $settings['paddingLeft'] ) ? intval( $settings['paddingLeft'] ) : 20;
         $pad_right = isset( $settings['paddingRight'] ) ? intval( $settings['paddingRight'] ) : 20;
         $settings['_contentWidthPx'] = max( 0, round( ( 210 - $pad_left - $pad_right ) * 96 / 25.4, 2 ) );
 
-        // Store document settings for typography inheritance.
         $this->documentSettings = $settings;
 
-        // Initialize renderer factory with mode.
         $this->factory = new RendererFactory( $settings, $this->order, $this->settings, $this->mode );
 
-        // Build HTML document.
         $html = $this->getDocumentHeader( $settings );
         $html .= '<body>';
 
 
-        // Add full-page background layer (DomPDF needs position:fixed for full coverage).
+        // DomPDF needs a position:fixed layer for a full-page background.
         $bg_color = isset( $settings['backgroundColor'] ) ? esc_attr( $settings['backgroundColor'] ) : '#ffffff';
         if ( $bg_color && $bg_color !== '#ffffff' ) {
             $html .= '<div class="page-background" style="background-color: ' . $bg_color . ';"></div>';
@@ -178,9 +164,7 @@ class TemplateRenderer {
 
         $html .= '<div class="invoice-container">';
 
-        // Render each section. In PDF mode, when a footer exists, wrap the sections in a
-        // full-height layout table so the footer is pinned to the bottom of the page
-        // (emulating the editor's flexbox). DomPDF has no flexbox; see renderStickyFooterLayout().
+        // DomPDF has no flexbox, so a PDF with a footer goes through renderStickyFooterLayout().
         $footer_elements   = isset( $elements['footer'] ) ? $elements['footer'] : array();
         $use_sticky_footer = ( 'pdf' === $this->mode && ! empty( $footer_elements ) );
 
@@ -200,36 +184,28 @@ class TemplateRenderer {
     }
 
     /**
-     * Render header+content+footer with the footer pinned to the page bottom (PDF only).
+     * Render the sections with the footer pinned to the page bottom (PDF only).
      *
-     * The editor pins the footer to the page bottom with flexbox (content grows,
-     * footer has margin-top:auto). DomPDF has no flexbox and ignores table-row height
-     * distribution, so we emulate it with a relative container that has a min-height of
-     * the usable page area and an absolutely-positioned footer at bottom:0:
-     *
-     *  - Short document: the min-height fills the page, so the footer sits at the page
-     *    bottom (verified: footer baseline ~2pt from the page edge).
-     *  - Long document: the container grows with the in-flow content, so the footer
-     *    follows the content at the end - it is never repeated (unlike position:fixed)
-     *    and the bottom padding keeps content from colliding with it.
+     * Emulates flexbox, which DomPDF lacks, with a min-height container and an absolute footer.
      *
      * @param array $elements Section-keyed element map.
      * @param array $settings Template settings (for page padding).
      * @return string HTML.
      */
     private function renderStickyFooterLayout( $elements, $settings ) {
-        // DompdfGenerator always renders A4 portrait, so the page is 297mm tall.
-        // Usable height = page height minus the body's top/bottom padding (in mm).
-        // A small safety margin avoids spilling onto a blank second page from rounding.
+        /*
+         * DompdfGenerator always renders A4 portrait: 297mm tall, minus the body padding.
+         * A small safety margin keeps rounding from spilling onto a blank second page.
+         */
         $page_height = 297;
         $pad_top     = isset( $settings['paddingTop'] ) ? intval( $settings['paddingTop'] ) : 20;
         $pad_bottom  = isset( $settings['paddingBottom'] ) ? intval( $settings['paddingBottom'] ) : 20;
         $usable      = max( 0, $page_height - $pad_top - $pad_bottom - 2 );
 
-        // Reserve a band at the bottom for the absolutely-positioned footer so in-flow
-        // content cannot collide with it on multi-page documents. DomPDF adds
-        // padding-bottom on top of min-height, so subtract the reserve from min-height
-        // to keep the container exactly one usable page tall (no blank second page).
+        /*
+         * Reserve a band for the absolute footer so in-flow content cannot run into it.
+         * DomPDF adds padding-bottom to min-height, so the reserve is subtracted to stay one page tall.
+         */
         $reserve = min( $usable, 50 );
         $min_h   = max( 0, $usable - $reserve );
 
@@ -271,13 +247,12 @@ class TemplateRenderer {
      * @return string CSS styles.
      */
     private function getStyles( $settings ) {
-        // Get padding settings or use defaults (in mm).
+        // Padding is in mm.
         $padding_top    = isset( $settings['paddingTop'] ) ? intval( $settings['paddingTop'] ) : 20;
         $padding_right  = isset( $settings['paddingRight'] ) ? intval( $settings['paddingRight'] ) : 20;
         $padding_bottom = isset( $settings['paddingBottom'] ) ? intval( $settings['paddingBottom'] ) : 20;
         $padding_left   = isset( $settings['paddingLeft'] ) ? intval( $settings['paddingLeft'] ) : 20;
 
-        // Get background color.
         $bg_color = isset( $settings['backgroundColor'] ) ? esc_attr( $settings['backgroundColor'] ) : '#ffffff';
 
         // Document-level (page) border. Per-side width; 0 means no border on that side.
@@ -296,7 +271,6 @@ class TemplateRenderer {
             $doc_border_css .= sprintf( ' border-radius: %dpx;', $b_radius );
         }
 
-        // Get watermark settings.
         $watermark_image    = isset( $settings['watermarkImage'] ) ? esc_url( $settings['watermarkImage'] ) : '';
         $watermark_opacity  = isset( $settings['watermarkOpacity'] ) ? intval( $settings['watermarkOpacity'] ) / 100 : 0.3;
         $watermark_rotation = isset( $settings['watermarkRotation'] ) ? intval( $settings['watermarkRotation'] ) : 0;
@@ -304,10 +278,8 @@ class TemplateRenderer {
         $watermark_top      = isset( $settings['watermarkTop'] ) ? intval( $settings['watermarkTop'] ) : 50;
         $watermark_left     = isset( $settings['watermarkLeft'] ) ? intval( $settings['watermarkLeft'] ) : 50;
 
-        // Calculate watermark size based on scale.
         $watermark_size = 300 * $watermark_scale;
 
-        // Build watermark CSS if image is set.
         $watermark_css = '';
         if ( ! empty( $watermark_image ) ) {
             $watermark_css = '
@@ -491,29 +463,23 @@ class TemplateRenderer {
             return '';
         }
 
-        // Build section inline styles from document settings.
-        // Footer uses flexbox margin-top:auto to push to bottom (set in CSS class).
-        // We use position:relative for all sections to support background images.
-        // Note: position:fixed was removed as it causes overlap with content.
+        // position:relative on every section anchors its background image.
         $section_styles = array( 'position: relative' );
 
-        // Check for background image FIRST - affects padding placement.
+        // Resolved first: a background image changes where the padding goes.
         $bg_image_key = $section . 'BackgroundImage';
         $bg_image     = $this->documentSettings[ $bg_image_key ] ?? '';
         $has_bg_image = ! empty( $bg_image );
 
-        // Section padding - store separately if bg image exists.
-        // When bg image exists, padding goes on content wrapper, not section div.
+        // With a background image the padding goes on the content wrapper, not the section div.
         $padding_key     = $section . 'Padding';
         $padding         = $this->documentSettings[ $padding_key ] ?? null;
         $section_padding = null;
 
         if ( $padding && is_array( $padding ) ) {
             if ( $has_bg_image ) {
-                // Store for content wrapper - don't add to section div.
                 $section_padding = $padding;
             } else {
-                // No bg image - padding goes on section div as normal.
                 $section_styles[] = sprintf(
                     'padding: %dpx %dpx %dpx %dpx',
                     intval( $padding['top'] ?? 0 ),
@@ -524,7 +490,6 @@ class TemplateRenderer {
             }
         }
 
-        // Section background color.
         $bg_color_key = $section . 'BackgroundColor';
         $bg_color     = $this->documentSettings[ $bg_color_key ] ?? '';
         if ( $bg_color ) {
@@ -535,24 +500,19 @@ class TemplateRenderer {
 
         $html = '<div class="invoice-section invoice-' . esc_attr( $section ) . '"' . $style_attr . '>';
 
-        // Track if this is a fixed footer (for potential future use).
         $is_fixed_footer = ( $section === 'footer' && $this->mode === 'pdf' );
 
-        // For sections with bg image, add inner wrapper with position:relative.
-        // This creates the positioning context for position:absolute on the image.
-        // This is essential for DomPDF - same pattern as ColumnsRenderer.
+        // DomPDF needs a relative wrapper as the positioning context for the absolute image.
         if ( $has_bg_image ) {
             $html .= '<div style="position: relative;">';
         }
 
         if ( $has_bg_image ) {
-            // Get custom positioning values in pixels for precise DomPDF control.
             $pos_x     = intval( $this->documentSettings[ $section . 'BackgroundPositionX' ] ?? 0 );
             $pos_y     = intval( $this->documentSettings[ $section . 'BackgroundPositionY' ] ?? 0 );
             $bg_scale  = intval( $this->documentSettings[ $section . 'BackgroundWidth' ] ?? 100 );
 
-            // Calculate actual pixel width based on original image size and scale factor.
-            // Scale: 100 = original size, 50 = half, 200 = double.
+            // Pixel width from the image's natural size. Scale 100 is original, 50 half, 200 double.
             $width_style = 'width: auto'; // Default to original size.
             $image_path  = $this->urlToPath( $bg_image );
 
@@ -565,14 +525,10 @@ class TemplateRenderer {
                 }
             }
 
-            // Use wrapper div with text-align:center for horizontal centering, then
-            // shift the image by the X offset. The editor positions the background
-            // with `background-position: calc(50% + Xpx)`, which shifts by the FULL
-            // offset. We must NOT use `margin-left` here: a margin on a text-align
-            // centered image is absorbed into the centered margin-box, so it only
-            // shifts by X/2 (confirmed: -177px landed the image at +62pt instead of
-            // -4pt). `position: relative; left` shifts by the full X, matching the
-            // editor exactly.
+            /*
+             * Centered with text-align, then shifted by the full X offset to match the editor.
+             * Uses left, not margin-left: a margin on a centered image only moves it by half.
+             */
             $wrapper_styles = array(
                 'position: absolute',
                 'z-index: 0',
@@ -597,7 +553,6 @@ class TemplateRenderer {
             );
         }
 
-        // Content wrapper - includes section padding when bg image exists.
         $content_wrapper_style = 'position: relative; z-index: 1;';
         if ( $section_padding ) {
             $content_wrapper_style .= sprintf(
@@ -616,7 +571,6 @@ class TemplateRenderer {
 
         $html .= '</div>'; // Close content wrapper.
 
-        // Close bg image wrapper if present.
         if ( $has_bg_image ) {
             $html .= '</div>';
         }
@@ -627,9 +581,7 @@ class TemplateRenderer {
     }
 
     /**
-     * Render a single element.
-     *
-     * Uses the RendererFactory to delegate to appropriate renderer.
+     * Render a single element through the RendererFactory.
      *
      * @param array $element Element data.
      * @return string HTML output.
@@ -642,11 +594,9 @@ class TemplateRenderer {
     }
 
     /**
-     * Filter elements by the current document type.
+     * Drop elements the schema does not allow for the current document type.
      *
-     * Walks the section-keyed element map (header/content/footer) and removes
-     * any element the schema does not allow for $this->documentType, recursing
-     * into columns containers. No-op when no document type is set.
+     * No-op when no document type is set.
      *
      * @param array $elements Section-keyed element map.
      * @return array Filtered element map.
@@ -686,7 +636,6 @@ class TemplateRenderer {
                 continue;
             }
 
-            // Recurse into columns container children.
             if ( 'columns' === $type && ! empty( $element['settings']['columns'] ) && is_array( $element['settings']['columns'] ) ) {
                 $columns = array();
                 foreach ( $element['settings']['columns'] as $column ) {
@@ -712,12 +661,10 @@ class TemplateRenderer {
             return false;
         }
 
-        // Get upload directory info.
         $upload_dir = wp_upload_dir();
         $base_url   = $upload_dir['baseurl'];
         $base_dir   = $upload_dir['basedir'];
 
-        // Check if URL is from uploads directory.
         if ( strpos( $url, $base_url ) === 0 ) {
             return str_replace( $base_url, $base_dir, $url );
         }
@@ -734,9 +681,7 @@ class TemplateRenderer {
             return str_replace( $content_url, trailingslashit( WP_CONTENT_DIR ), $url );
         }
 
-        // No site_url()/ABSPATH fallback: URL and filesystem layouts only line
-        // up for uploads, plugin and content URLs; anything else may live
-        // outside those roots, and false just degrades to the image's own size.
+        // No site_url()/ABSPATH fallback: URL and filesystem layouts only match under the roots above.
         return false;
     }
 }

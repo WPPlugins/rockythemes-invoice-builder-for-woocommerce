@@ -1,15 +1,13 @@
 /**
  * Variable Highlight Component.
  *
- * Renders text with variable placeholders highlighted.
- *
  * @package WPInvoicePro
  */
 
 import { parseTextWithVariables, getVariableValue, getCompanySettings } from '../utils/variables';
 
 /**
- * VariableHighlight component.
+ * Renders text with its variable placeholders highlighted.
  *
  * @param {Object}  props             Component props.
  * @param {string}  props.text        Text containing variables.
@@ -25,7 +23,6 @@ export default function VariableHighlight( { text, orderData, showPreview = fals
     const segments = parseTextWithVariables( text );
     const companySettings = getCompanySettings();
 
-    // If no segments or no variables, return plain text.
     if ( segments.length === 0 ) {
         return <>{ text }</>;
     }
@@ -42,13 +39,11 @@ export default function VariableHighlight( { text, orderData, showPreview = fals
                     return <span key={ index }>{ segment.text }</span>;
                 }
 
-                // Get preview value if available.
                 const previewValue = showPreview
                     ? getVariableValue( segment.key, orderData, companySettings )
                     : null;
 
-                // Show preview value or variable placeholder.
-                // Use truthy check because getVariableValue returns '' for missing values.
+                // Truthy check: getVariableValue returns '' for a missing value.
                 const displayText = previewValue ? previewValue : segment.text;
                 const className = previewValue
                     ? 'wpinvoice-variable-highlight wpinvoice-variable-preview'

@@ -16,15 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class DocumentViewerPage
+ * On-screen document viewer, a hidden admin page at ?page=wpinvoice-document.
  *
- * Owns the hidden admin page at ?page=wpinvoice-document, which renders one or
- * more documents on screen for viewing, printing and downloading, plus the
- * order → React data formatter that powers it and the My Account viewer.
- *
- * The page renders one document at a time. The filters it exposes let an
- * add-on hand it a different set of ids, a different bundle or a different
- * title, so this class carries no batch-specific code.
+ * Also formats the order data for this viewer and the My Account one.
  */
 class DocumentViewerPage {
 
@@ -85,7 +79,6 @@ class DocumentViewerPage {
             array( $this, 'render_page' )
         );
 
-        // Set global $title before header renders to avoid strip_tags() warning.
         add_action( 'load-' . $hook, array( $this, 'set_page_title' ) );
     }
 
@@ -157,9 +150,6 @@ class DocumentViewerPage {
     /**
      * Resolve the React bundle to load.
      *
-     * Filterable so an add-on can swap in its own bundle; exactly one bundle is
-     * ever enqueued.
-     *
      * @return string Build subdirectory name.
      */
     private static function bundle_dir() {
@@ -197,9 +187,6 @@ class DocumentViewerPage {
             array(),
             $asset['version']
         );
-        // Google fonts are loaded lazily on the client (InvoicePaper -> useGoogleFonts):
-        // only the fonts the rendered templates actually use are fetched, so any Google
-        // font picked in the editor renders here (not just a hardcoded handful).
 
         wp_enqueue_script(
             self::ASSET_HANDLE,
@@ -220,9 +207,6 @@ class DocumentViewerPage {
 
     /**
      * Render the document viewer admin page.
-     *
-     * Resolves ?order_id=123 to a single document. PRO extends the id list via
-     * the wpinvoice_document_viewer_ids filter to support batches.
      *
      * @return void
      */
@@ -282,7 +266,6 @@ class DocumentViewerPage {
         foreach ( $order_ids as $order_id ) {
             $order = wc_get_order( $order_id );
             if ( $order ) {
-                // Only generate invoice number for invoice type.
                 if ( 'invoice' === $doc_type ) {
                     InvoiceNumberGenerator::get_instance()->generate( $order_id );
                 }
@@ -333,24 +316,16 @@ class DocumentViewerPage {
     /**
      * Format order data for React previews.
      *
-     * Shape matches the REST API `get_order` response so the PreviewModal,
-     * the document viewer and the My Account viewer can all consume the same
-     * object.
-     *
-     * Called from:
-     *   - DocumentViewerPage::output_document_html (internal)
-     *   - MyAccountIntegration::render_invoice_viewer_page (via WCI wrapper)
+     * Same shape as the REST get_order response.
      *
      * @param \WC_Order $order WooCommerce order object.
      * @return array
      */
     public static function format_order_for_preview( $order ) {
-        // Get order items.
         $items = array();
         foreach ( $order->get_items() as $item ) {
             $product = $item->get_product();
 
-            // Get product image URL.
             $image_url = '';
             if ( $product ) {
                 $image_id = $product->get_image_id();
@@ -359,7 +334,6 @@ class DocumentViewerPage {
                 }
             }
 
-            // Get price information.
             $unit_price    = floatval( $order->get_item_subtotal( $item, false, true ) );
             $regular_price = $product ? floatval( $product->get_regular_price() ) : $unit_price;
             $sale_price    = $product && $product->is_on_sale() ? floatval( $product->get_sale_price() ) : null;
@@ -378,7 +352,6 @@ class DocumentViewerPage {
             );
         }
 
-        // Calculate due date (30 days after creation).
         $date_created = $order->get_date_created();
         $due_date     = '';
         if ( $date_created ) {
@@ -386,13 +359,11 @@ class DocumentViewerPage {
             $due_date      = gmdate( 'Y-m-d', $due_timestamp );
         }
 
-        // Get fees.
         $total_fees = 0;
         foreach ( $order->get_items( 'fee' ) as $fee_item ) {
             $total_fees += floatval( $fee_item->get_total() );
         }
 
-        // Get tax with fallbacks.
         $total_tax = floatval( $order->get_total_tax() );
         if ( $total_tax <= 0 ) {
             foreach ( $order->get_items( 'tax' ) as $tax_item ) {
@@ -401,7 +372,6 @@ class DocumentViewerPage {
             }
         }
 
-        // Get invoice meta.
         $invoice_date = $order->get_meta( '_wpinvoice_date' );
 
         return array(
@@ -458,13 +428,12 @@ class DocumentViewerPage {
             'fees'             => max( 0, $total_fees ),
             'tax'              => max( 0, $total_tax ),
             'total'            => floatval( $order->get_total() ),
-            'currency'         => html_entity_decode( get_woocommerce_currency_symbol( $order->get_currency() ) ),
+            'currency'         => html_entity_decode( get_woocommerce_currency_symbol( $order->get_currency() ), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401 ),
         );
     }
 
     /**
-     * Look up the order tracking number from the meta keys the common
-     * shipment-tracking plugins write to.
+     * Tracking number from the meta keys of the common shipment tracking plugins.
      *
      * @param \WC_Order $order
      * @return string

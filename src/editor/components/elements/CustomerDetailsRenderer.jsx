@@ -1,7 +1,5 @@
 /**
- * Customer Details Renderer component.
- *
- * Renders customer billing/shipping details.
+ * Customer billing/shipping details renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -28,11 +26,9 @@ export default function CustomerDetailsRenderer( {
 	elementType = 'customer_details',
 	mode = 'preview',
 } ) {
-	// Use real order data if available, otherwise sample
 	const order = orderData || SAMPLE_ORDER;
 	const isShipping = elementType === 'customer_shipping';
-	// The shipping element falls back to the billing address when the order has no
-	// separate shipping address (e.g. the customer shipped to billing).
+	// The shipping element falls back to billing when the order has no shipping address.
 	const shippingData = order.shipping_address || SAMPLE_ORDER.shipping_address || {};
 	const hasShippingAddress = !! ( shippingData.address_1 || shippingData.address_2 );
 	const rawData = isShipping && hasShippingAddress
@@ -44,20 +40,16 @@ export default function CustomerDetailsRenderer( {
 		name: rawData.name || [ rawData.first_name, rawData.last_name ].filter( Boolean ).join( ' ' ),
 	};
 
-	// Get styles
 	const style = getBlockStyle( settings, documentSettings, elementType );
 
-	// Display field toggles
 	const showLabel = settings.showLabel !== false;
 	const showName = settings.showName !== false;
 	const showAddress = settings.showAddress !== false;
 	const showCity = settings.showCity !== false;
 	const showCountry = settings.showCountry !== false;
 
-	// Label - only render if showLabel is true AND label is not empty
 	const label = settings.label && settings.label.trim() !== '' ? settings.label : '';
 
-	// Render label content based on mode
 	const renderLabelContent = () => {
 		if ( ! showLabel || ! label ) {
 			return null;

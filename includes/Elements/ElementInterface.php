@@ -1,8 +1,6 @@
 <?php
 /**
- * Element Interface.
- *
- * Defines the contract for invoice elements.
+ * Element interface.
  *
  * @package RockyThemes\WPInvoicePro\Elements
  */
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Interface ElementInterface
- *
- * Contract for invoice element implementations.
+ * Contract every invoice element implements.
  */
 interface ElementInterface {
 

@@ -2,9 +2,6 @@
 /**
  * Bundled Template Service.
  *
- * Reads the designs that ship with the plugin: loads a design folder, sideloads
- * its images into the Media Library and rewrites the layout to point at them.
- *
  * @package RockyThemes\WPInvoicePro\Templates
  */
 
@@ -16,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class BundledTemplateService
+ * Reads the designs that ship with the plugin and sideloads their images.
  */
 class BundledTemplateService {
 
@@ -91,10 +88,7 @@ class BundledTemplateService {
 	/**
 	 * Read a bundled design and point it at Media Library copies of its images.
 	 *
-	 * Each design is a folder holding template.json plus an optional images/
-	 * directory. Those images are sideloaded once and remembered in an option,
-	 * so re-importing a design does not duplicate them; the processed layout is
-	 * cached in a transient.
+	 * Images are sideloaded once. The processed layout is cached in a transient.
 	 *
 	 * @param string $slug Design slug (e.g. 'pressroom').
 	 * @return array|null Processed design data, or null when it is not bundled.
@@ -108,8 +102,7 @@ class BundledTemplateService {
 			return $cached;
 		}
 
-		// Nothing is ever downloaded, so a design that is not shipped here does
-		// not exist as far as this build is concerned.
+		// Designs are never downloaded: one that is not shipped here does not exist.
 		$dir = WPINVOICE_IBWC_PATH . self::TEMPLATES_DIR . 'designs/' . $slug;
 		if ( ! is_dir( $dir ) || ! file_exists( $dir . '/template.json' ) ) {
 			return null;
@@ -206,8 +199,6 @@ class BundledTemplateService {
 
 	/**
 	 * Clear all persistent image maps.
-	 *
-	 * Called on plugin uninstall to clean up options.
 	 *
 	 * @return void
 	 */

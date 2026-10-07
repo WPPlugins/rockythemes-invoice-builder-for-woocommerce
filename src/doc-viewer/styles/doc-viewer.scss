@@ -1,21 +1,13 @@
-/**
+/*
  * Document Viewer Styles.
- *
- * Imports the full editor styles so element rendering matches the canvas, then
- * adds the viewer chrome (toolbar, page stack, print resets).
  *
  * @package RockyThemes\WPInvoicePro
  */
 
-// Import full editor styles - reuses all element rendering styles.
+// The full editor styles, so elements render as they do on the canvas.
 @import '../../editor/styles/editor';
 
-// ============================================
-// Document Viewer Styles
-// ============================================
-
-// WordPress admin overrides for the viewer page (registered as a hidden page,
-// so the body class uses the admin_page_ prefix).
+// Registered as a hidden page, so the body class takes the admin_page_ prefix.
 .admin_page_wpinvoice-document {
 	#wpcontent {
 		padding-left: 0;
@@ -39,7 +31,7 @@
 	overflow-x: hidden; // Prevent horizontal scrollbar when zooming.
 }
 
-// Toolbar - sticky within content area (not fixed to viewport)
+// Toolbar: sticky inside the content area, not fixed to the viewport.
 .wpinvoice-doc-viewer-toolbar {
 	position: sticky;
 	z-index: 100;
@@ -230,18 +222,11 @@
 // ============================================
 
 @media print {
-	// The imported editor print styles hide #wpwrap entirely — that is correct
-	// for the editor/templates Preview, whose modal is portaled to <body> as a
-	// sibling of #wpwrap. On THIS page the documents live INSIDE #wpwrap, so the
-	// inherited `#wpwrap { display: none }` would blank the whole printout.
-	// Re-show it (this block comes after the @import, so it wins the cascade).
-	// Anything importing this file must keep its own @media print rules after
-	// the @import for the same reason.
+	// The editor print styles hide #wpwrap, where these documents live. Keep this after the @import.
 	#wpwrap {
 		display: block !important;
 	}
 
-	// Hide WordPress admin elements.
 	#wpadminbar,
 	#adminmenumain,
 	#adminmenuback,
@@ -254,7 +239,6 @@
 		display: none !important;
 	}
 
-	// Reset ALL WordPress admin margins and padding.
 	html,
 	body,
 	body.wp-admin,
@@ -268,19 +252,16 @@
 		padding-left: 0 !important;
 	}
 
-	// Reset wrap styles.
 	.wpinvoice-doc-viewer-wrap {
 		margin: 0 !important;
 		padding: 0 !important;
 	}
 
-	// Reset container background for print.
 	.wpinvoice-doc-viewer-container {
 		min-height: auto !important;
 		background: white !important;
 	}
 
-	// Reset page stack layout for print.
 	.wpinvoice-doc-viewer-pages {
 		padding: 0 !important;
 		gap: 0 !important;
@@ -297,7 +278,6 @@
 		}
 	}
 
-	// Paper - ensure proper margin reset.
 	.wpinvoice-preview-paper {
 		margin: 0 !important;
 		box-shadow: none !important;

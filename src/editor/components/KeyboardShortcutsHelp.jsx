@@ -1,7 +1,5 @@
 /**
- * Keyboard Shortcuts Help component.
- *
- * Shows available keyboard shortcuts.
+ * Keyboard shortcuts help.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -18,7 +16,6 @@ import { KEYBOARD_SHORTCUTS } from '../hooks/useKeyboardShortcuts';
 export default function KeyboardShortcutsHelp() {
     const [ isOpen, setIsOpen ] = useState( false );
 
-    // Toggle on "?" key
     useEffect( () => {
         const handleKeyDown = ( e ) => {
             if ( e.key === '?' && ! e.ctrlKey && ! e.metaKey ) {

@@ -45,9 +45,7 @@ export function hasVariables( text ) {
 }
 
 /**
- * Format a monetary value with currency symbol.
- *
- * Uses WooCommerce currency settings when available.
+ * Format a monetary value with the WooCommerce currency settings.
  *
  * @param {number} value    The monetary value.
  * @param {Object} orderData Order data containing currency info.
@@ -63,7 +61,6 @@ function formatPrice( value, orderData ) {
         return String( value );
     }
 
-    // Get currency settings from WooCommerce or use defaults
     const wcSettings = window.wpinvoiceProEditor?.wcSettings || {};
     const currency = orderData?.currency || wcSettings.currency || '$';
     const decimals = wcSettings.decimals ?? 2;
@@ -71,13 +68,11 @@ function formatPrice( value, orderData ) {
     const thousandSep = wcSettings.thousandSeparator || ',';
     const currencyPos = wcSettings.currencyPosition || 'left';
 
-    // Format the number
     const formattedNumber = numValue
         .toFixed( decimals )
         .replace( '.', decimalSep )
         .replace( /\B(?=(\d{3})+(?!\d))/g, thousandSep );
 
-    // Apply currency position
     switch ( currencyPos ) {
         case 'left':
             return currency + formattedNumber;
@@ -105,7 +100,6 @@ export function getVariableValue( key, orderData, companySettings = {} ) {
         return null;
     }
 
-    // Order variables.
     if ( orderData ) {
         switch ( key ) {
             case 'order_id':
@@ -121,7 +115,6 @@ export function getVariableValue( key, orderData, companySettings = {} ) {
             case 'order_notes':
                 return orderData.customer_note || orderData.customerNote || orderData.order_notes || '';
 
-            // Customer.
             case 'customer_name':
                 return orderData.customer?.name ||
                     `${ orderData.billing?.first_name || '' } ${ orderData.billing?.last_name || '' }`.trim();
@@ -134,7 +127,6 @@ export function getVariableValue( key, orderData, companySettings = {} ) {
             case 'customer_phone':
                 return orderData.billing?.phone || orderData.customer?.phone || '';
 
-            // Billing.
             case 'billing_address':
                 return formatAddress( orderData.billing );
             case 'billing_city':
@@ -146,7 +138,6 @@ export function getVariableValue( key, orderData, companySettings = {} ) {
             case 'billing_country':
                 return orderData.billing?.country || '';
 
-            // Shipping.
             case 'shipping_address':
                 return formatAddress( orderData.shipping_address || orderData.shipping );
             case 'shipping_address_1':
@@ -164,7 +155,6 @@ export function getVariableValue( key, orderData, companySettings = {} ) {
         }
     }
 
-    // Company variables (from settings).
     if ( companySettings ) {
         switch ( key ) {
             case 'company_name':
@@ -255,7 +245,6 @@ export function parseTextWithVariables( text ) {
     let match;
 
     while ( ( match = regex.exec( text ) ) !== null ) {
-        // Add text before variable.
         if ( match.index > lastIndex ) {
             segments.push( {
                 text: text.slice( lastIndex, match.index ),
@@ -263,7 +252,6 @@ export function parseTextWithVariables( text ) {
             } );
         }
 
-        // Add variable.
         segments.push( {
             text: match[ 0 ],
             key: match[ 1 ],
@@ -273,7 +261,6 @@ export function parseTextWithVariables( text ) {
         lastIndex = match.index + match[ 0 ].length;
     }
 
-    // Add remaining text.
     if ( lastIndex < text.length ) {
         segments.push( {
             text: text.slice( lastIndex ),
@@ -299,7 +286,7 @@ export function getAvailableVariables() {
  * @return {Object} Company settings.
  */
 export function getCompanySettings() {
-    // Check multiple sources for company settings (editor, document viewer, preview).
+    // Each screen exposes the settings on its own global.
     return window.wpinvoiceProEditor?.companySettings
         || window.wpinvoiceDocView?.companySettings
         || window.wpinvoicePreview?.companySettings

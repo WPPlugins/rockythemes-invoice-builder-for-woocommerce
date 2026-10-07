@@ -1,7 +1,5 @@
 /**
- * Divider Renderer component.
- *
- * Renders horizontal line separator.
+ * Divider renderer: a horizontal line separator.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -20,13 +18,12 @@ export default function DividerRenderer( {
 	elementType = 'divider',
 	mode = 'preview',
 } ) {
-	// Parse width - can be "100%", "50%", "200px", or just "200"
+	// Width may be "100%", "200px" or a bare number of pixels.
 	let width = settings.width || '100%';
 	if ( ! isNaN( width ) ) {
 		width = `${ width }px`;
 	}
 
-	// Get alignment margins
 	const alignment = settings.alignment || 'center';
 	let marginLeft = 'auto';
 	let marginRight = 'auto';

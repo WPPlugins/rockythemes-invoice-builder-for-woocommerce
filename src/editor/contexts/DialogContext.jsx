@@ -1,8 +1,5 @@
 /**
- * Dialog Context for custom modal dialogs.
- *
- * Provides a context-based dialog system to replace native browser
- * alert() and confirm() with styled modal components.
+ * Dialog context: styled replacements for alert() and confirm().
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -58,7 +55,7 @@ const ICON_MAP = {
 };
 
 /**
- * DialogModal component - renders the actual modal.
+ * Renders the dialog modal.
  *
  * @param {Object}   props            Component props.
  * @param {Object}   props.state      Dialog state.
@@ -68,7 +65,7 @@ const ICON_MAP = {
 function DialogModal( { state, hideDialog } ) {
 	const { isOpen, type, title, message, icon, confirmText, cancelText, buttons } = state;
 
-	// Get resolved theme for modal styling
+	// Re-read the theme each time the dialog opens.
 	const resolvedTheme = useMemo( () => getResolvedTheme(), [ isOpen ] );
 	const overlayClassName = `wpinvoice-modal-overlay wpinvoice-dialog-overlay${ resolvedTheme === 'light' ? ' theme-light' : '' }`;
 
@@ -89,7 +86,6 @@ function DialogModal( { state, hideDialog } ) {
 		[ hideDialog, type ]
 	);
 
-	// Add keyboard listener when open
 	useEffect( () => {
 		if ( isOpen ) {
 			document.addEventListener( 'keydown', handleKeyDown );
@@ -188,9 +184,7 @@ function DialogModal( { state, hideDialog } ) {
 }
 
 /**
- * DialogProvider component.
- *
- * Wrap your app with this provider to enable dialog functionality.
+ * Provider that enables useDialog() for its children.
  *
  * @param {Object}      props          Component props.
  * @param {JSX.Element} props.children Child components.
@@ -245,9 +239,7 @@ export function DialogProvider( { children } ) {
 }
 
 /**
- * useDialog hook.
- *
- * Provides methods to show alert, confirm, and decision dialogs.
+ * Hook that returns the alert, confirm and decision dialog methods.
  *
  * @return {Object} Dialog methods: alert, confirm, decision.
  */

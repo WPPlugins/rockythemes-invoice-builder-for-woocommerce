@@ -1,15 +1,11 @@
 /**
- * Element Renderers Index.
- *
- * Exports all unified element renderer components.
+ * Element renderer exports.
  *
  * @package RockyThemes\WPInvoicePro
  */
 
-// Base wrapper
 export { default as ElementWrapper } from './ElementWrapper';
 
-// Individual renderers
 export { default as TextRenderer } from './TextRenderer';
 export { default as LabelValueRenderer } from './LabelValueRenderer';
 export { default as TotalRenderer } from './TotalRenderer';

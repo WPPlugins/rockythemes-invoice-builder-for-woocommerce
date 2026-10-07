@@ -1,7 +1,5 @@
 /**
- * Image Renderer component.
- *
- * Renders image and logo elements.
+ * Image and logo renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -45,7 +43,6 @@ export default function ImageRenderer( {
 		height: 'auto',
 	};
 
-	// Placeholder style
 	const placeholderStyle = {
 		display: 'inline-block',
 		padding: elementType === 'logo' ? '15px 30px' : '20px 40px',
@@ -54,7 +51,6 @@ export default function ImageRenderer( {
 		maxWidth,
 	};
 
-	// Render image or placeholder
 	const imageContent = hasImage ? (
 		<img
 			src={ imageUrl }
@@ -71,7 +67,6 @@ export default function ImageRenderer( {
 		</div>
 	);
 
-	// For logo with link
 	if ( elementType === 'logo' && settings.imageLink && hasImage ) {
 		return (
 			<div

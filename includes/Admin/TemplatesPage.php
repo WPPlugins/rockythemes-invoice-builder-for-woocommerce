@@ -1,8 +1,6 @@
 <?php
 /**
- * Templates Page class.
- *
- * Handles the template listing and management page.
+ * Template listing and management page.
  *
  * @package RockyThemes\WPInvoicePro\Admin
  */
@@ -20,9 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class TemplatesPage
- *
- * Manages template listing UI.
+ * Template listing UI and its AJAX handlers.
  */
 class TemplatesPage {
 
@@ -94,14 +90,12 @@ class TemplatesPage {
         $blank_receipt_id       = (int) get_option( 'wpinvoice_pro_blank_receipt_template_id', 0 );
         $blank_ids              = array_filter( array( $blank_template_id, $blank_receipt_id ) );
 
-        // Get templates based on filters.
         $query_args = array( 'status' => $filter_status );
         if ( $filter_type ) {
             $query_args['type'] = $filter_type;
         }
         $templates = $this->repository->get_all( $query_args );
 
-        // Counts for filters.
         $count_all          = $this->repository->count( '', 'active' );
         $count_invoice      = $this->repository->count( 'invoice', 'active' );
         $count_receipt      = $this->repository->count( 'receipt', 'active' );
@@ -514,8 +508,7 @@ class TemplatesPage {
             wp_send_json_error( array( 'message' => __( 'Template name is required.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Make this the default when the type has no default set yet, so
-        // documents of this type are never generated from an empty template.
+        // Default it when the type has none, so documents never render from an empty template.
         $is_default = null === $this->repository->get_default( $type );
 
         if ( 'blank' === $starting_point ) {
@@ -706,7 +699,6 @@ class TemplatesPage {
             wp_send_json_error( array( 'message' => __( 'Invalid template ID.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Protect blank templates from deletion.
         $blank_ids = array(
             (int) get_option( 'wpinvoice_pro_blank_template_id', 0 ),
             (int) get_option( 'wpinvoice_pro_blank_receipt_template_id', 0 ),
@@ -769,7 +761,6 @@ class TemplatesPage {
             wp_send_json_error( array( 'message' => __( 'Invalid template ID.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Protect blank templates from deletion.
         $blank_ids = array(
             (int) get_option( 'wpinvoice_pro_blank_template_id', 0 ),
             (int) get_option( 'wpinvoice_pro_blank_receipt_template_id', 0 ),
@@ -835,7 +826,6 @@ class TemplatesPage {
         );
 
         foreach ( $template_ids as $id ) {
-            // Protect blank templates.
             if ( in_array( $id, $blank_ids, true ) ) {
                 $skipped++;
                 continue;

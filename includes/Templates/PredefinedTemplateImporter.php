@@ -15,14 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class PredefinedTemplateImporter
+ * Single import pipeline for predefined templates (Templates page, wizard, REST).
  *
- * Single import pipeline for predefined templates, shared by the admin
- * Templates page (Add New Template), the onboarding wizard and the editor
- * Import modal (REST). Resolves a registry entry by id or slug, checks the
- * registry's own free flag, fetches the design JSON and creates the local
- * template — or returns a WP_Error without creating anything when any step
- * fails (no more silent blank templates).
+ * Returns a WP_Error and creates nothing when any step fails.
  */
 class PredefinedTemplateImporter {
 
@@ -43,7 +38,7 @@ class PredefinedTemplateImporter {
 	}
 
 	/**
-	 * Resolve a predefined template and read its design from the bundled ZIP.
+	 * Resolve a predefined template and read its bundled design.
 	 *
 	 * @param int|string $id_or_slug Registry id (int) or slug (string).
 	 * @param string     $type       Target template type.
@@ -75,8 +70,7 @@ class PredefinedTemplateImporter {
 			);
 		}
 
-		// previewOrderId is a per-site pointer to a local WooCommerce order —
-		// meaningless on the importing site.
+		// previewOrderId points at a local WooCommerce order and means nothing on the importing site.
 		if ( isset( $design['template']['settings'] ) && is_array( $design['template']['settings'] ) ) {
 			unset( $design['template']['settings']['previewOrderId'] );
 		}
@@ -144,9 +138,7 @@ class PredefinedTemplateImporter {
 		}
 
 		if ( ! empty( $elements ) ) {
-			// Same allowlist the REST import uses, so a design carrying an
-			// element from another edition loses it instead of falling back to
-			// a degraded text block.
+			// Same allowlist as the REST import: elements from another edition are dropped.
 			$this->repository->save_elements(
 				$template_id,
 				\RockyThemes\WPInvoicePro\API\ImportSanitizer::filter_supported_elements( $elements )

@@ -1,8 +1,7 @@
 /**
  * Document viewer data contract.
  *
- * Single place that reads the PHP-localized global, so both the free
- * viewer and the customer-facing viewer share one shape.
+ * Single place that reads the PHP-localized global.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -17,9 +16,6 @@ const FILE_PREFIXES = {
 
 /**
  * Read the localized viewer data.
- *
- * cached bundle paired with a freshly updated PHP layer (or the reverse) does
- * not render an empty page.
  *
  * @return {Object} Raw localized data.
  */

@@ -1,7 +1,5 @@
 /**
- * Pagination Helper utilities.
- *
- * Calculates page break positions for multi-page invoice preview.
+ * Page break positions for the multi-page invoice preview.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -10,11 +8,9 @@
 const MM_TO_PX = 3.7795;
 
 /**
- * Calculate page break positions for invoice preview.
+ * Calculate page break positions for the invoice preview.
  *
- * Returns an array of Y positions (in pixels) where page breaks should occur.
- * Header appears only on first page, footer only on last page.
- * Table headers repeat on each page (handled by CSS).
+ * The header is on the first page only, the footer on the last.
  *
  * @param {Object}  options                  Calculation options.
  * @param {number}  options.pageHeightMm     Page height in mm (297 for A4 portrait, 210 for landscape).
@@ -33,33 +29,25 @@ export function calculatePageBreaks( {
 	paddingBottomMm = 20,
 	contentHeightPx = 0,
 } ) {
-	// Convert mm to px
 	const pageHeightPx = pageHeightMm * MM_TO_PX;
 	const paddingTopPx = paddingTopMm * MM_TO_PX;
 	const paddingBottomPx = paddingBottomMm * MM_TO_PX;
 
-	// First page available height:
-	// Full page minus header, top padding, bottom padding
-	// (footer will be at the end of the document, not on first page if content overflows)
+	// The footer is not subtracted: it sits at the end of the document, not on the first page.
 	const firstPageContentHeight = pageHeightPx - headerHeightPx - paddingTopPx - paddingBottomPx;
 
-	// Subsequent pages available height:
-	// Full page minus top and bottom padding only (no header)
+	// Later pages carry no header.
 	const subsequentPageContentHeight = pageHeightPx - paddingTopPx - paddingBottomPx;
 
-	// Total height needed = content + footer
 	const totalContentNeeded = contentHeightPx + footerHeightPx;
 
 	const pageBreaks = [];
 	let currentPosition = firstPageContentHeight;
 	let pageNumber = 2;
 
-	// Small tolerance so sub-pixel / integer rounding in the measured section
-	// heights and the mm->px conversion never produces a one-line spurious
-	// overflow. A genuine next page always overflows by far more than this.
+	// Tolerance for rounding in the measured heights. A real page overflow is far larger.
 	const TOLERANCE_PX = 2;
 
-	// Add page breaks while content meaningfully exceeds the current position.
 	while ( currentPosition + TOLERANCE_PX < totalContentNeeded ) {
 		pageBreaks.push( {
 			position: currentPosition + headerHeightPx, // Offset by header height for absolute positioning

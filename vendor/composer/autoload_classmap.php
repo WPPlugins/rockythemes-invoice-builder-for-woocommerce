@@ -156,6 +156,7 @@ return array(
     'RockyThemes\\WPInvoicePro\\Admin\\AdminMenu' => $baseDir . '/includes/Admin/AdminMenu.php',
     'RockyThemes\\WPInvoicePro\\Admin\\DashboardPage' => $baseDir . '/includes/Admin/DashboardPage.php',
     'RockyThemes\\WPInvoicePro\\Admin\\OnboardingWizard' => $baseDir . '/includes/Admin/OnboardingWizard.php',
+    'RockyThemes\\WPInvoicePro\\Admin\\ReviewNotice' => $baseDir . '/includes/Admin/ReviewNotice.php',
     'RockyThemes\\WPInvoicePro\\Admin\\SettingsPage' => $baseDir . '/includes/Admin/SettingsPage.php',
     'RockyThemes\\WPInvoicePro\\Admin\\TemplatesPage' => $baseDir . '/includes/Admin/TemplatesPage.php',
     'RockyThemes\\WPInvoicePro\\Core\\Activator' => $baseDir . '/includes/Core/Activator.php',

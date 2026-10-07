@@ -1,7 +1,5 @@
 /**
- * Editor Canvas component.
- *
- * The main editing area with A4 document format and three sections.
+ * Editor canvas: the A4 page with its three sections.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -58,8 +56,7 @@ function SortableElement( { element, section, isSelected, documentSettings, orde
         animateLayoutChanges: () => false,
     } );
 
-    // Only apply transform to the element being dragged, not to others
-    // This prevents layout shift when dragging
+    // Transform only the dragged element, so the others do not shift.
     const style = {
         transform: isDragging ? CSS.Transform.toString( transform ) : undefined,
         transition: isDragging ? transition : undefined,
@@ -100,7 +97,7 @@ function SortableElement( { element, section, isSelected, documentSettings, orde
 
     const isColumnsElement = element.element_type === 'columns';
 
-    // When selected, apply drag listeners to whole element; otherwise only to handle
+    // Drag listeners go on the whole element only while it is selected.
     const elementDragProps = isSelected ? { ...attributes, ...listeners } : {};
     const handleDragProps = isSelected ? {} : { ...attributes, ...listeners };
 
@@ -219,7 +216,6 @@ function DroppableSection( { section, label, elements, documentSettings, orderDa
         },
     } );
 
-    // Get background image URL for dimension loading
     const settings = template?.settings || {};
     const bgImageUrl = settings[ `${ section }BackgroundImage` ] || '';
     const bgImageDimensions = useImageDimensions( bgImageUrl );
@@ -243,7 +239,7 @@ function DroppableSection( { section, label, elements, documentSettings, orderDa
      * Handle section click (select section for editing).
      */
     const handleSectionClick = ( e ) => {
-        // Select section if NOT clicking on a canvas element (elements handle their own selection)
+        // Elements handle their own selection, so only clicks outside them select the section.
         const clickedElement = e.target.closest( '.wpinvoice-canvas-element' );
         if ( ! clickedElement ) {
             e.stopPropagation();
@@ -253,7 +249,6 @@ function DroppableSection( { section, label, elements, documentSettings, orderDa
 
     const isSectionSelected = selectedSectionForEdit === section;
 
-    // Get section-specific settings
     const sectionPadding = settings[ `${ section }Padding` ] || { top: 0, right: 0, bottom: 0, left: 0 };
     const sectionBgColor = settings[ `${ section }BackgroundColor` ] || '';
     const sectionBgImage = bgImageUrl;
@@ -261,7 +256,6 @@ function DroppableSection( { section, label, elements, documentSettings, orderDa
     const sectionBgPositionY = settings[ `${ section }BackgroundPositionY` ] ?? 0;
     const sectionBgScale = settings[ `${ section }BackgroundWidth` ] ?? 100;
 
-    // Calculate background size based on original image dimensions and scale
     let backgroundSizeValue = 'auto';
     if ( bgImageDimensions && sectionBgScale !== 100 ) {
         const scaledWidth = Math.round( bgImageDimensions.width * sectionBgScale / 100 );
@@ -345,13 +339,11 @@ export default function Canvas() {
     const { template, elements, zoomLevel, previewOrder } = useSelector( ( state ) => state.template );
     const { justEndedDrag } = useContext( DragContext );
 
-    // Use real order data if available, otherwise sample data
     const orderData = previewOrder || SAMPLE_ORDER;
     const isRealOrder = !! previewOrder;
 
     /**
-     * Handle canvas click (deselect).
-     * Skip deselection if a drag operation just ended to prevent race condition.
+     * Deselect on canvas click, except right after a drag ends.
      */
     const handleCanvasClick = () => {
         if ( justEndedDrag.current ) {
@@ -364,10 +356,7 @@ export default function Canvas() {
         'is-landscape': template?.orientation === 'landscape',
     } );
 
-    // Get document settings for padding and background
     const settings = template?.settings || {};
-
-    // Lazily load any Google fonts the document actually uses (canvas preview).
 
     const paddingTop = settings.paddingTop ?? 20;
     const paddingRight = settings.paddingRight ?? 20;
@@ -375,7 +364,6 @@ export default function Canvas() {
     const paddingLeft = settings.paddingLeft ?? 20;
     const backgroundColor = settings.backgroundColor || '#ffffff';
 
-    // Watermark settings
     const watermarkImage = settings.watermarkImage || '';
     const watermarkOpacity = settings.watermarkOpacity ?? 30;
     const watermarkRotation = settings.watermarkRotation ?? 0;

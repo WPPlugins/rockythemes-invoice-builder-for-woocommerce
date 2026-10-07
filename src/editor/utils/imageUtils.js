@@ -1,8 +1,5 @@
 /**
- * Image utility functions for template export/import.
- *
- * Scans template data for image URLs and provides helpers
- * for ZIP export with images and import with media upload.
+ * Image helpers for template export and import.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -40,7 +37,6 @@ function scanElementImages( el, callback ) {
 		callback( settings.imageUrl );
 	}
 
-	// Column background images.
 	if ( Array.isArray( settings.columnSettings ) ) {
 		settings.columnSettings.forEach( ( col ) => {
 			if ( col?.backgroundImage && isHttpUrl( col.backgroundImage ) ) {
@@ -84,9 +80,6 @@ function flattenElements( elements ) {
 /**
  * Extract all image URLs from export data.
  *
- * Scans template settings, element settings (imageUrl),
- * column settings (backgroundImage), and nested column children.
- *
  * @param {Object} exportData Full export data object.
  * @return {Object} Map of { originalUrl: 'images/filename.ext' }.
  */
@@ -99,14 +92,12 @@ export function extractImageUrls( exportData ) {
 			return;
 		}
 
-		// Skip data URIs and relative paths.
 		if ( url.startsWith( 'data:' ) || ! url.startsWith( 'http' ) ) {
 			return;
 		}
 
 		let name = decodeURIComponent( url.split( '/' ).pop().split( '?' )[ 0 ] );
 
-		// Handle duplicate filenames.
 		if ( usedNames.has( name ) ) {
 			const dotIndex = name.lastIndexOf( '.' );
 			if ( dotIndex > 0 ) {
@@ -125,14 +116,12 @@ export function extractImageUrls( exportData ) {
 		return urls;
 	}
 
-	// Template-level background images.
 	TEMPLATE_IMAGE_KEYS.forEach( ( key ) => {
 		if ( tpl.settings?.[ key ] ) {
 			addUrl( tpl.settings[ key ] );
 		}
 	} );
 
-	// Element images (including nested column children).
 	( tpl.elements || [] ).forEach( ( el ) => {
 		scanElementImages( el, addUrl );
 	} );
@@ -143,9 +132,7 @@ export function extractImageUrls( exportData ) {
 /**
  * Check if a template contains any images.
  *
- * Accepts elements in two formats:
- * - Redux store format: { header: [], content: [], footer: [] }
- * - Export/flat format: flat array of elements
+ * Elements may be the Redux store object or a flat array.
  *
  * @param {Object}       template Template object with settings.
  * @param {Object|Array} elements Elements object or array.
@@ -156,14 +143,12 @@ export function templateHasImages( template, elements ) {
 		return false;
 	}
 
-	// Check template-level backgrounds.
 	for ( const key of TEMPLATE_IMAGE_KEYS ) {
 		if ( isHttpUrl( template.settings?.[ key ] ) ) {
 			return true;
 		}
 	}
 
-	// Check all elements (including nested column children).
 	let found = false;
 	flattenElements( elements ).forEach( ( el ) => {
 		if ( ! found ) {

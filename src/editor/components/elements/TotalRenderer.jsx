@@ -1,7 +1,5 @@
 /**
- * Total Renderer component.
- *
- * Renders the total element with background color.
+ * Total element renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -39,15 +37,12 @@ export default function TotalRenderer( {
 	const currency = order.currency || SAMPLE_ORDER.currency;
 	const total = order.total ?? SAMPLE_ORDER.total;
 
-	// Get typography with custom defaults for total
 	const typography = getTypographyStyle( settings, documentSettings, elementType );
 
-	// Override defaults for total
 	const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 18;
 	const fontWeight = settings.fontWeight || 'bold';
 	const bgColor = settings.backgroundColor || '#f0f0f0';
 
-	// Get justify config
 	const { isJustifyFull, effectiveAlignment, labelStyle, valueStyle } = getJustifyConfig( settings );
 
 	// Border (per-side). Defaults to none. Spread last so it wins.
@@ -70,8 +65,7 @@ export default function TotalRenderer( {
 		...border,
 	};
 
-	// Value-only typography overrides. Each property is applied only when set, so
-	// an empty field inherits from the element typography (on the table above).
+	// Value-only overrides. An unset property inherits the element typography.
 	const valueTypoStyle = {};
 	if ( settings.valueFontSize ) {
 		valueTypoStyle.fontSize = `${ settings.valueFontSize }px`;
@@ -86,7 +80,6 @@ export default function TotalRenderer( {
 	const label = settings.label || 'Total:';
 	const formattedValue = formatCurrency( total, currency );
 
-	// Render label content based on mode
 	const labelContent = mode === 'canvas' ? (
 		<VariableHighlight
 			text={ label }
@@ -97,7 +90,7 @@ export default function TotalRenderer( {
 		replaceVariables( label, order, getCompanySettings() )
 	);
 
-	// Justify Full: two-column layout with label left, value right
+	// Justify Full puts the label left and the value right in a two-column table.
 	if ( isJustifyFull ) {
 		return (
 			<table className="wpinvoice-element-preview wpinvoice-total-element" style={ tableStyle }>

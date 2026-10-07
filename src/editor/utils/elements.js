@@ -1,7 +1,5 @@
 /**
- * Element definitions and utilities.
- *
- * Defines all available invoice elements with their properties and restrictions.
+ * Element definitions and their preview components.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -16,8 +14,9 @@ import {
 } from './schemaLoader';
 
 /**
- * Sample order data for preview when no real order is selected.
- * This should match the structure returned by the REST API.
+ * Sample order for the preview when no real order is selected.
+ *
+ * Must match the structure returned by the REST API.
  */
 export const SAMPLE_ORDER = {
     id: 1234,
@@ -78,15 +77,7 @@ export const SAMPLE_ORDER = {
 };
 
 /**
- * Element definitions.
- *
- * Each element has:
- * - type: Unique identifier
- * - label: Display name
- * - icon: Dashicon class
- * - allowedSections: Array of sections where element can be placed
- * - properties: Array of editable properties
- * - defaultSettings: Default values for properties
+ * Element definitions: type, label, icon, allowed sections, properties and default settings.
  */
 export const ELEMENT_DEFINITIONS = [
     // Header elements
@@ -413,8 +404,7 @@ export const ELEMENT_DEFINITIONS = [
             borderColor: '#eeeeee',
             alternateRowColor: '',
             margin: { top: 10, right: 0, bottom: 10, left: 0 },
-            // Heading border defaults reproduce the legacy header underline
-            // (1px solid bottom; empty color falls back to borderColor at render).
+            // Heading border: a 1px bottom underline. An empty color falls back to borderColor at render.
             headingBorderWidth: { top: 0, right: 0, bottom: 1, left: 0 },
             headingBorderStyle: 'solid',
             headingBorderColor: '',
@@ -567,7 +557,6 @@ export const ELEMENT_DEFINITIONS = [
             valueColor: '',
             backgroundColor: '#f0f0f0',
             margin: { top: 5, right: 0, bottom: 10, left: 0 },
-            // Border defaults to none.
             borderWidth: { top: 0, right: 0, bottom: 0, left: 0 },
             borderStyle: 'solid',
             borderColor: '',
@@ -632,8 +621,7 @@ export const ELEMENT_DEFINITIONS = [
             columnCount: 2,
             columnGap: 20,
             columnWidths: [ 50, 50 ], // Percentages for each column
-            // Element-level background + border (around the whole columns container;
-            // per-column background/borders live in columnSettings). Default to none.
+            // Background and border of the whole container. Per-column ones live in columnSettings.
             backgroundColor: '',
             borderWidth: { top: 0, right: 0, bottom: 0, left: 0 },
             borderStyle: 'solid',
@@ -708,20 +696,18 @@ export const ELEMENT_DEFINITIONS = [
 /**
  * Get element definition by type.
  *
- * First checks the legacy ELEMENT_DEFINITIONS, then falls back to schema.
- * This ensures backward compatibility while allowing schema-only elements.
+ * ELEMENT_DEFINITIONS wins. The schema is the fallback for schema-only elements.
  *
  * @param {string} type Element type.
  * @return {Object|null} Element definition or null.
  */
 export function getElementDefinition( type ) {
-    // First check legacy definitions.
     const legacyDef = ELEMENT_DEFINITIONS.find( ( el ) => el.type === type );
     if ( legacyDef ) {
         return legacyDef;
     }
 
-    // Fall back to schema and convert to legacy format.
+    // Schema definitions are converted to the ELEMENT_DEFINITIONS shape.
     const schemaDef = getSchemaElementDefinition( type );
     if ( schemaDef ) {
         return {
@@ -746,7 +732,6 @@ export function getElementDefinition( type ) {
  * @return {string} Element label.
  */
 export function getElementLabel( type, templateType ) {
-    // Check schema type overrides first.
     if ( templateType ) {
         const schemaDef = getSchemaElementDefinition( type );
         if ( schemaDef?.typeOverrides?.[ templateType ]?.label ) {
@@ -780,7 +765,6 @@ export function getDefaultSettings( type, templateType ) {
     const definition = getElementDefinition( type );
     const defaults = definition?.defaultSettings || {};
 
-    // Apply template type default overrides from schema.
     if ( templateType ) {
         const schemaDef = getSchemaElementDefinition( type );
         if ( schemaDef?.typeOverrides?.[ templateType ]?.defaults ) {
@@ -799,7 +783,6 @@ export function getDefaultSettings( type, templateType ) {
  * @return {boolean} Whether element is allowed.
  */
 export function canPlaceInSection( elementType, section ) {
-    // No restrictions - all elements can be placed in any section.
     return true;
 }
 
@@ -810,7 +793,6 @@ export function canPlaceInSection( elementType, section ) {
  * @return {Function} React component.
  */
 export function getElementComponent( type ) {
-    // Import element renderers dynamically or return default.
     const components = {
         logo: LogoElement,
         text_logo: TextElement,
@@ -849,8 +831,7 @@ export function getElementComponent( type ) {
 /**
  * Get margin style object from settings.
  *
- * For margin-right on block elements, we use width reduction instead of margin
- * to avoid overflow issues with width: 100% elements.
+ * A right margin becomes a width reduction, so width: 100% elements do not overflow.
  *
  * @param {Object} margin Margin settings { top, right, bottom, left }.
  * @return {Object} CSS margin style object.
@@ -864,7 +845,6 @@ function getMarginStyle( margin ) {
         marginLeft: `${ margin.left || 0 }px`,
     };
 
-    // For margin-right, use width reduction to avoid overflow with width: 100% elements
     const marginRight = margin.right || 0;
     if ( marginRight > 0 ) {
         const marginLeft = margin.left || 0;
@@ -920,7 +900,6 @@ function LogoElement( { settings } ) {
 }
 
 function TextElement( { settings, documentSettings, orderData } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 14;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -950,7 +929,6 @@ function TextElement( { settings, documentSettings, orderData } ) {
 }
 
 function InvoiceElement( { settings, documentSettings, orderData } ) {
-    // Get effective values with inheritance - use headingColor for headings
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 28;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -980,7 +958,6 @@ function InvoiceElement( { settings, documentSettings, orderData } ) {
 }
 
 function CompanyDetailsElement( { settings, documentSettings } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 12;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -988,7 +965,6 @@ function CompanyDetailsElement( { settings, documentSettings } ) {
     const color = settings.color || documentSettings?.defaultColor || '#666666';
     const lineHeight = settings.lineHeight || documentSettings?.defaultLineHeight || '1.3';
 
-    // Get company settings from localized data (editor, document viewer, or preview page)
     const companySettings = window.wpinvoiceProEditor?.companySettings
         || window.wpinvoiceDocView?.companySettings
         || window.wpinvoicePreview?.companySettings
@@ -1002,7 +978,7 @@ function CompanyDetailsElement( { settings, documentSettings } ) {
         companyTaxId = '',
     } = companySettings;
 
-    // Toggle settings (default true for main fields, false for optional)
+    // Main fields default to shown, optional ones to hidden.
     const showCompanyName = settings.showCompanyName !== false;
     const showAddress = settings.showAddress !== false;
     const showPhone = settings.showPhone !== false;
@@ -1021,7 +997,6 @@ function CompanyDetailsElement( { settings, documentSettings } ) {
         ...getMarginStyle( settings.margin ),
     };
 
-    // Parse address lines
     const addressLines = companyAddress ? companyAddress.split( /\r?\n/ ) : [];
 
     return (
@@ -1051,7 +1026,6 @@ function CompanyDetailsElement( { settings, documentSettings } ) {
 }
 
 function CustomerDetailsElement( { settings, documentSettings, orderData } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 12;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -1059,7 +1033,6 @@ function CustomerDetailsElement( { settings, documentSettings, orderData } ) {
     const color = settings.color || documentSettings?.defaultColor || '#333333';
     const lineHeight = settings.lineHeight || documentSettings?.defaultLineHeight || '1.3';
 
-    // Use real order data if available, otherwise sample
     const order = orderData || SAMPLE_ORDER;
     const customer = order.customer || SAMPLE_ORDER.customer;
 
@@ -1146,7 +1119,6 @@ function getJustifyContent( alignment ) {
 }
 
 function LabelValueElement( { settings, documentSettings, orderData, elementType } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 14;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -1159,19 +1131,16 @@ function LabelValueElement( { settings, documentSettings, orderData, elementType
     const innerAlignment = settings.innerAlignment || 'right';
     const fixedWidth = settings.valueWidth || 100;
 
-    // Use real order data if available
     const order = orderData || SAMPLE_ORDER;
     const currency = order.currency || SAMPLE_ORDER.currency;
 
-    // Get value based on element type
     let formattedValue = '';
     const textTypes = [ 'payment_method', 'transaction_id', 'shipping_method', 'tracking_number' ];
 
     if ( textTypes.includes( elementType ) ) {
-        // Text-based LabelValue elements
         formattedValue = order[ elementType ] ?? SAMPLE_ORDER[ elementType ] ?? '';
     } else {
-        // Currency-based LabelValue elements
+        // Everything else is a currency amount.
         let value = 0;
         let prefix = '';
         switch ( elementType ) {
@@ -1212,7 +1181,7 @@ function LabelValueElement( { settings, documentSettings, orderData, elementType
         ...getMarginStyle( settings.margin ),
     };
 
-    // Justify Full: two-column layout with label left, value right
+    // Justify Full puts the label left and the value right in a two-column table.
     if ( isJustifyFull ) {
         return (
             <table className="wpinvoice-element-preview wpinvoice-label-value-element" style={ tableStyle }>
@@ -1236,7 +1205,7 @@ function LabelValueElement( { settings, documentSettings, orderData, elementType
         );
     }
 
-    // Apply fixed width to Label when innerAlignment is 'left', otherwise to Value
+    // The fixed width goes on the label when innerAlignment is left, otherwise on the value.
     const labelStyle = isJustify && innerAlignment === 'left'
         ? { display: 'inline-block', minWidth: `${ fixedWidth }px`, textAlign: 'left' }
         : {};
@@ -1266,7 +1235,6 @@ function LabelValueElement( { settings, documentSettings, orderData, elementType
 }
 
 function InvoiceNumberElement( { settings, documentSettings, orderData } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 14;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -1279,7 +1247,6 @@ function InvoiceNumberElement( { settings, documentSettings, orderData } ) {
     const innerAlignment = settings.innerAlignment || 'right';
     const fixedWidth = settings.valueWidth || 100;
 
-    // Use real order data if available
     const order = orderData || SAMPLE_ORDER;
     const invoiceNumber = order.invoice_number || order.number || SAMPLE_ORDER.invoice_number;
 
@@ -1295,7 +1262,7 @@ function InvoiceNumberElement( { settings, documentSettings, orderData } ) {
         ...getMarginStyle( settings.margin ),
     };
 
-    // Justify Full: two-column layout with label left, value right
+    // Justify Full puts the label left and the value right in a two-column table.
     if ( isJustifyFull ) {
         return (
             <table className="wpinvoice-element-preview wpinvoice-label-value-element" style={ tableStyle }>
@@ -1319,7 +1286,7 @@ function InvoiceNumberElement( { settings, documentSettings, orderData } ) {
         );
     }
 
-    // Apply fixed width to Label when innerAlignment is 'left', otherwise to Value
+    // The fixed width goes on the label when innerAlignment is left, otherwise on the value.
     const labelStyle = isJustify && innerAlignment === 'left'
         ? { display: 'inline-block', minWidth: `${ fixedWidth }px`, textAlign: 'left' }
         : {};
@@ -1398,7 +1365,6 @@ function formatDate( dateStr, formatStr ) {
 }
 
 function DateElement( { settings, documentSettings, orderData, elementType } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 12;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -1413,7 +1379,7 @@ function DateElement( { settings, documentSettings, orderData, elementType } ) {
 
     const dateFormat = settings.dateFormat || 'MM/DD/YYYY';
 
-    // Always use order data or today — no manual date override.
+    // Order data or today. There is no manual date override.
     const order = orderData || SAMPLE_ORDER;
     const today = new Date().toISOString().split( 'T' )[ 0 ];
     let dateValue;
@@ -1442,7 +1408,7 @@ function DateElement( { settings, documentSettings, orderData, elementType } ) {
         ...getMarginStyle( settings.margin ),
     };
 
-    // Justify Full: two-column layout with label left, value right
+    // Justify Full puts the label left and the value right in a two-column table.
     if ( isJustifyFull ) {
         return (
             <table className="wpinvoice-element-preview wpinvoice-date-element" style={ tableStyle }>
@@ -1466,7 +1432,7 @@ function DateElement( { settings, documentSettings, orderData, elementType } ) {
         );
     }
 
-    // Apply fixed width to Label when innerAlignment is 'left', otherwise to Value
+    // The fixed width goes on the label when innerAlignment is left, otherwise on the value.
     const labelStyle = isJustify && innerAlignment === 'left'
         ? { display: 'inline-block', minWidth: `${ fixedWidth }px`, textAlign: 'left' }
         : {};
@@ -1496,7 +1462,6 @@ function DateElement( { settings, documentSettings, orderData, elementType } ) {
 }
 
 function ProductsTableElement( { settings, documentSettings, orderData } ) {
-    // Product listing typography (with inheritance)
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 12;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'normal';
@@ -1504,7 +1469,6 @@ function ProductsTableElement( { settings, documentSettings, orderData } ) {
     const lineHeight = settings.lineHeight || documentSettings?.defaultLineHeight || '1.3';
     const color = settings.color || documentSettings?.defaultColor || '#333333';
 
-    // Header typography (separate settings)
     const headerFontSize = settings.headerFontSize || fontSize;
     const headerFontFamily = settings.headerFontFamily || fontFamily;
     const headerFontWeight = settings.headerFontWeight || documentSettings?.defaultFontWeight || 'bold';
@@ -1513,11 +1477,9 @@ function ProductsTableElement( { settings, documentSettings, orderData } ) {
     const headerBg = settings.headerBackground || '#f0f0f0';
     const headerColor = settings.headerColor || documentSettings?.defaultHeadingColor || documentSettings?.defaultColor || '#333333';
 
-    // Other styles
     const borderColor = settings.borderColor || '#eeeeee';
     const alternateRowColor = settings.alternateRowColor || '';
 
-    // Use real order data if available
     const order = orderData || SAMPLE_ORDER;
     const items = order.items || SAMPLE_ORDER.items;
     const currency = order.currency || SAMPLE_ORDER.currency;
@@ -1555,7 +1517,6 @@ function ProductsTableElement( { settings, documentSettings, orderData } ) {
         ...( lineHeight ? { lineHeight } : {} ),
     };
 
-    // Get row style with alternate background
     const getRowStyle = ( index ) => {
         if ( alternateRowColor && index % 2 === 1 ) {
             return { backgroundColor: alternateRowColor };
@@ -1592,7 +1553,6 @@ function ProductsTableElement( { settings, documentSettings, orderData } ) {
 }
 
 function TotalElement( { settings, documentSettings, orderData } ) {
-    // Get effective values with inheritance
     const fontSize = settings.fontSize || documentSettings?.defaultFontSize || 18;
     const fontFamily = settings.fontFamily || documentSettings?.defaultFontFamily || 'Arial, sans-serif';
     const fontWeight = settings.fontWeight || documentSettings?.defaultFontWeight || 'bold';
@@ -1606,7 +1566,6 @@ function TotalElement( { settings, documentSettings, orderData } ) {
     const innerAlignment = settings.innerAlignment || 'right';
     const fixedWidth = settings.valueWidth || 100;
 
-    // Use real order data if available
     const order = orderData || SAMPLE_ORDER;
     const currency = order.currency || SAMPLE_ORDER.currency;
     const total = order.total ?? SAMPLE_ORDER.total;
@@ -1625,7 +1584,7 @@ function TotalElement( { settings, documentSettings, orderData } ) {
         ...getMarginStyle( settings.margin ),
     };
 
-    // Justify Full: two-column layout with label left, value right
+    // Justify Full puts the label left and the value right in a two-column table.
     if ( isJustifyFull ) {
         return (
             <table className="wpinvoice-element-preview wpinvoice-total-element" style={ tableStyle }>
@@ -1649,7 +1608,7 @@ function TotalElement( { settings, documentSettings, orderData } ) {
         );
     }
 
-    // Apply fixed width to Label when innerAlignment is 'left', otherwise to Value
+    // The fixed width goes on the label when innerAlignment is left, otherwise on the value.
     const labelStyle = isJustify && innerAlignment === 'left'
         ? { display: 'inline-block', minWidth: `${ fixedWidth }px`, textAlign: 'left' }
         : {};
@@ -1679,8 +1638,9 @@ function TotalElement( { settings, documentSettings, orderData } ) {
 }
 
 /**
- * Simple Columns element preview for sidebar.
- * The actual droppable columns are rendered by ColumnsRenderer on the canvas.
+ * Columns preview for the sidebar.
+ *
+ * The droppable columns on the canvas are rendered by ColumnsRenderer.
  */
 function ColumnsElement( { settings } ) {
     const columnCount = settings.columnCount || 2;
@@ -1701,7 +1661,7 @@ function ColumnsElement( { settings } ) {
 }
 
 function DividerElement( { settings } ) {
-    // Parse width - can be "100%", "50%", "200px", or just "200"
+    // Width may be "100%", "200px" or a bare number of pixels.
     let width = settings.width || '100%';
     if ( ! isNaN( width ) ) {
         width = `${ width }px`;

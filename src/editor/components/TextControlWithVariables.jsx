@@ -1,7 +1,5 @@
 /**
- * Text Control with Variables Component.
- *
- * Enhanced text input that allows inserting variable placeholders.
+ * Text input with a variable-placeholder inserter.
  *
  * @package WPInvoicePro
  */
@@ -43,7 +41,6 @@ export default function TextControlWithVariables( { label, value, onChange, mult
         const currentValue = value || '';
         const cursorPos = cursorPositionRef.current;
 
-        // Insert variable at cursor position.
         const newValue =
             currentValue.slice( 0, cursorPos ) +
             variableKey +
@@ -51,7 +48,7 @@ export default function TextControlWithVariables( { label, value, onChange, mult
 
         onChange( newValue );
 
-        // Focus input and set cursor after inserted variable.
+        // Deferred until after the re-render, then the cursor goes behind the inserted variable.
         setTimeout( () => {
             if ( inputRef.current ) {
                 inputRef.current.focus();

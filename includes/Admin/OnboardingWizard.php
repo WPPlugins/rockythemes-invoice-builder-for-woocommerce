@@ -1,8 +1,6 @@
 <?php
 /**
- * Onboarding Wizard class.
- *
- * Handles the setup wizard for first-time users.
+ * Onboarding wizard.
  *
  * @package RockyThemes\WPInvoicePro\Admin
  */
@@ -20,9 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class OnboardingWizard
- *
- * Setup wizard that guides users through initial configuration.
+ * Setup wizard for the initial configuration.
  */
 class OnboardingWizard {
 
@@ -80,10 +76,8 @@ class OnboardingWizard {
      * @return void
      */
     private function init_hooks() {
-        // Register wizard page.
         add_action( 'admin_menu', array( $this, 'register_wizard_page' ) );
 
-        // AJAX handlers.
         add_action( 'wp_ajax_wpinvoice_wizard_save_company', array( $this, 'ajax_save_company' ) );
         add_action( 'wp_ajax_wpinvoice_wizard_save_email', array( $this, 'ajax_save_email_settings' ) );
         add_action( 'wp_ajax_wpinvoice_wizard_complete', array( $this, 'ajax_complete_wizard' ) );
@@ -99,7 +93,7 @@ class OnboardingWizard {
      */
     public function register_wizard_page() {
         add_submenu_page(
-            '', // Hidden from menu (use empty string instead of null for PHP 8.1+ compatibility).
+            '', // Empty slug hides the page from the menu. Null triggers deprecation notices on PHP 8.1+.
             __( 'Setup Wizard', 'rockythemes-invoice-builder-for-woocommerce' ),
             __( 'Setup Wizard', 'rockythemes-invoice-builder-for-woocommerce' ),
             $this->capability,
@@ -166,22 +160,17 @@ class OnboardingWizard {
      * @return void
      */
     public function render_wizard_page() {
-        // Check permissions.
         if ( ! current_user_can( $this->capability ) ) {
             wp_die( esc_html__( 'You do not have permission to access this page.', 'rockythemes-invoice-builder-for-woocommerce' ) );
         }
 
 
-        // Get settings (merged with defaults so the wizard's company + email fields
-        // reflect the out-of-the-box defaults on a fresh install).
+        // Merged with defaults, so a fresh install shows them in the company and email fields.
         $settings = SettingsPage::get_instance()->get_settings();
 
-        // Demo templates.
         $demo_templates = $this->get_demo_templates();
 
-        // The page renders outside the admin chrome, so the styles and scripts
-        // Assets::enqueue_wizard_assets() already queued are printed by hand
-        // below — including the wpinvoiceWizard payload attached to the script.
+        // The page renders outside the admin chrome, so the queued wizard assets are printed by hand below.
 
         ?>
         <!DOCTYPE html>
@@ -506,27 +495,23 @@ class OnboardingWizard {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Get existing settings.
         $settings = get_option( 'wpinvoice_pro_settings', array() );
 
-        // Update company fields.
         $settings['company_name']    = isset( $_POST['company_name'] ) ? sanitize_text_field( wp_unslash( $_POST['company_name'] ) ) : '';
         $settings['company_address'] = isset( $_POST['company_address'] ) ? sanitize_textarea_field( wp_unslash( $_POST['company_address'] ) ) : '';
         $settings['company_phone']   = isset( $_POST['company_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['company_phone'] ) ) : '';
         $settings['company_email']   = isset( $_POST['company_email'] ) ? sanitize_email( wp_unslash( $_POST['company_email'] ) ) : '';
         $settings['company_tax_id']  = isset( $_POST['company_tax_id'] ) ? sanitize_text_field( wp_unslash( $_POST['company_tax_id'] ) ) : '';
 
-        // Save settings.
         update_option( 'wpinvoice_pro_settings', $settings );
 
         wp_send_json_success( array( 'message' => __( 'Company details saved.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
     }
 
     /**
-     * AJAX handler: Save email & automation settings from the wizard.
+     * AJAX handler: save email and automation settings.
      *
-     * Mirrors the Email Settings tab of the main Settings page. Note the inverted
-     * `enable_customer_downloads` (positive UI) -> `disable_customer_downloads` (stored) flag.
+     * The `enable_customer_downloads` checkbox is stored inverted, as `disable_customer_downloads`.
      *
      * @return void
      */
@@ -537,7 +522,6 @@ class OnboardingWizard {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Get existing settings.
         $settings = get_option( 'wpinvoice_pro_settings', array() );
 
         $valid_email_types = array(
@@ -548,28 +532,24 @@ class OnboardingWizard {
         );
         $valid_statuses = array( 'pending', 'processing', 'on-hold', 'completed' );
 
-        // Invoice attachment.
         $settings['attach_to_emails'] = ! empty( $_POST['attach_to_emails'] );
         $settings['email_types']      = isset( $_POST['email_types'] )
             ? array_values( array_intersect( array_map( 'sanitize_key', (array) wp_unslash( $_POST['email_types'] ) ), $valid_email_types ) )
             : array();
 
-        // Receipt attachment.
         $settings['attach_receipt_to_emails'] = ! empty( $_POST['attach_receipt_to_emails'] );
         $settings['receipt_email_types']      = isset( $_POST['receipt_email_types'] )
             ? array_values( array_intersect( array_map( 'sanitize_key', (array) wp_unslash( $_POST['receipt_email_types'] ) ), $valid_email_types ) )
             : array();
 
-        // Auto-generate invoice.
         $settings['auto_generate_invoice']  = ! empty( $_POST['auto_generate_invoice'] );
         $settings['auto_generate_statuses'] = isset( $_POST['auto_generate_statuses'] )
             ? array_values( array_intersect( array_map( 'sanitize_key', (array) wp_unslash( $_POST['auto_generate_statuses'] ) ), $valid_statuses ) )
             : array();
 
-        // Customer downloads (positive UI checkbox maps to the stored negative flag).
+        // The checkbox is positive, the stored flag is negative.
         $settings['disable_customer_downloads'] = empty( $_POST['enable_customer_downloads'] );
 
-        // Save settings.
         update_option( 'wpinvoice_pro_settings', $settings );
 
         wp_send_json_success( array( 'message' => __( 'Email settings saved.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
@@ -607,7 +587,6 @@ class OnboardingWizard {
                 );
 
                 if ( $exists ) {
-                    // Set Blank Template as default.
                     $wpdb->update( $table_name, array( 'is_default' => 1 ), array( 'id' => $blank_id ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
                     $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom plugin table with no WP_Query equivalent; clearing the other default rows is a single write that must not be cached.
                         $wpdb->prepare(
@@ -627,7 +606,7 @@ class OnboardingWizard {
                 }
             }
 
-            // Blank Template missing — create via Activator and retry.
+            // Blank Template is missing: create it and retry.
             Activator::ensure_blank_template();
             $blank_id = (int) get_option( 'wpinvoice_pro_blank_template_id', 0 );
 
@@ -668,7 +647,7 @@ class OnboardingWizard {
             $template_name = __( 'My Invoice Template', 'rockythemes-invoice-builder-for-woocommerce' );
         }
 
-        // Check if template with same name already exists (prevent duplicates when re-running wizard).
+        // Re-running the wizard must not create a second template with the same name.
         $existing = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom plugin table with no WP_Query equivalent, and the wizard has to see rows created earlier in the same run.
             $wpdb->prepare(
                 "SELECT id FROM %i WHERE name = %s AND status = 'active' LIMIT 1",
@@ -686,9 +665,7 @@ class OnboardingWizard {
             );
         }
 
-        // Import via the shared predefined-template pipeline (free-flag check,
-        // design fetch, create + elements, default flag). Nothing is created
-        // when the design cannot be fetched.
+        // Nothing is created when the design cannot be read.
         $importer = new PredefinedTemplateImporter();
         $result   = $importer->import( array(
             'id'         => $template_id,
@@ -722,7 +699,6 @@ class OnboardingWizard {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Mark wizard as completed.
         $this->complete_wizard();
 
         wp_send_json_success(
@@ -745,7 +721,7 @@ class OnboardingWizard {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Mark wizard as completed (skipped).
+        // Skipping counts as completed.
         $this->complete_wizard();
 
         wp_send_json_success(
@@ -768,10 +744,8 @@ class OnboardingWizard {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Get site/company name.
         $company_name = get_option( 'blogname', '' );
 
-        // Get WooCommerce store address.
         $address_parts   = array();
         $store_address   = get_option( 'woocommerce_store_address', '' );
         $store_address_2 = get_option( 'woocommerce_store_address_2', '' );
@@ -779,7 +753,6 @@ class OnboardingWizard {
         $store_postcode  = get_option( 'woocommerce_store_postcode', '' );
         $store_country   = get_option( 'woocommerce_default_country', '' );
 
-        // Build address.
         if ( $store_address ) {
             $address_parts[] = $store_address;
         }
@@ -798,7 +771,6 @@ class OnboardingWizard {
             $address_parts[] = implode( ', ', $city_line );
         }
 
-        // Get country name.
         if ( $store_country && function_exists( 'WC' ) ) {
             $country_code = explode( ':', $store_country )[0];
             $countries    = WC()->countries->get_countries();
@@ -809,7 +781,6 @@ class OnboardingWizard {
 
         $company_address = implode( "\n", $address_parts );
 
-        // Get email.
         $company_email = get_option( 'woocommerce_email_from_address', '' );
         if ( empty( $company_email ) ) {
             $company_email = get_option( 'admin_email', '' );

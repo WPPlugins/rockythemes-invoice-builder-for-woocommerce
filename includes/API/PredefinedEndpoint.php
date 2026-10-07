@@ -16,10 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class PredefinedEndpoint
+ * REST callbacks for /predefined-templates.
  *
- * Hosts the REST callbacks for /predefined-templates — extracted from
- * RestController. Designs not bundled with this build are refused.
+ * Designs not bundled with this build are refused.
  */
 class PredefinedEndpoint {
 
@@ -33,7 +32,6 @@ class PredefinedEndpoint {
         $templates      = PredefinedTemplates::get_templates();
         $categories_raw = PredefinedTemplates::get_categories();
 
-        // Convert categories to key-value format for React.
         $categories = array();
         foreach ( $categories_raw as $cat ) {
             $categories[ $cat['id'] ] = $cat['name'];
@@ -68,9 +66,7 @@ class PredefinedEndpoint {
     /**
      * Import a predefined template server-side (editor "Import as New").
      *
-     * Runs the same shared pipeline as the admin Templates page and the
-     * onboarding wizard, so the design JSON never round-trips through the
-     * browser and is stored verbatim.
+     * The design JSON never passes through the browser and is stored verbatim.
      *
      * @param \WP_REST_Request $request Request object.
      * @return \WP_REST_Response|\WP_Error

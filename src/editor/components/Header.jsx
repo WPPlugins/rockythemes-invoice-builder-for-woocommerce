@@ -1,7 +1,5 @@
 /**
- * Editor Header component.
- *
- * Contains template name, save button, and toolbar actions.
+ * Editor header component.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -55,26 +53,23 @@ export default function Header( { template, onPreview, onSaveAs, onImport, theme
      */
     useEffect( () => {
         const handleKeyDown = ( event ) => {
-            // Check if user is typing in an input field
+            // Ignore shortcuts while typing in a field.
             const target = event.target;
             if ( target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable ) {
                 return;
             }
 
-            // Ctrl+Z = Undo
             if ( event.ctrlKey && ! event.shiftKey && event.key === 'z' ) {
                 event.preventDefault();
                 handleUndo();
             }
 
-            // Ctrl+Shift+Z or Ctrl+Y = Redo
             if ( ( event.ctrlKey && event.shiftKey && event.key === 'z' ) ||
                  ( event.ctrlKey && event.key === 'y' ) ) {
                 event.preventDefault();
                 handleRedo();
             }
 
-            // Ctrl+S = Save
             if ( event.ctrlKey && event.key === 's' ) {
                 event.preventDefault();
                 if ( hasUnsavedChanges && ! isSaving ) {
@@ -108,7 +103,6 @@ export default function Header( { template, onPreview, onSaveAs, onImport, theme
         dispatch( resetZoom() );
     };
 
-    // Check if zoom can increase/decrease
     const canZoomIn = ZOOM_LEVELS.indexOf( zoomLevel ) < ZOOM_LEVELS.length - 1;
     const canZoomOut = ZOOM_LEVELS.indexOf( zoomLevel ) > 0;
 
@@ -183,7 +177,7 @@ export default function Header( { template, onPreview, onSaveAs, onImport, theme
     };
 
     /**
-     * Export template as JSON file (existing behavior).
+     * Export template as a JSON file.
      */
     const exportAsJson = async () => {
         const response = await window.wp.apiFetch( {
@@ -208,7 +202,6 @@ export default function Header( { template, onPreview, onSaveAs, onImport, theme
         const zip = new JSZip();
         const imgFolder = zip.folder( 'images' );
 
-        // Download each image and add to ZIP.
         for ( const [ originalUrl, relativePath ] of Object.entries( imageMap ) ) {
             try {
                 const imgResponse = await fetch( originalUrl );
@@ -221,7 +214,6 @@ export default function Header( { template, onPreview, onSaveAs, onImport, theme
             }
         }
 
-        // Rewrite image URLs in export data to relative paths.
         let jsonString = JSON.stringify( response, null, 2 );
         for ( const [ originalUrl, relativePath ] of Object.entries( imageMap ) ) {
             jsonString = jsonString.replaceAll( originalUrl, relativePath );

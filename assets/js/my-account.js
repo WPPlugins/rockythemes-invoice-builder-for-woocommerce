@@ -1,7 +1,5 @@
 /**
- * Invoice Builder - My Account invoice buttons
- *
- * Opens invoice download links in a new tab.
+ * Opens My Account invoice download links in a new tab.
  *
  * @package RockyThemes\WPInvoicePro
  */

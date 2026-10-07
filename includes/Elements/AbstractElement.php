@@ -1,8 +1,6 @@
 <?php
 /**
- * Abstract Element class.
- *
- * Base implementation for invoice elements.
+ * Abstract element class.
  *
  * @package RockyThemes\WPInvoicePro\Elements
  */
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Abstract Class AbstractElement
- *
- * Provides base functionality for element implementations.
+ * Base implementation shared by invoice elements.
  */
 abstract class AbstractElement implements ElementInterface {
 
@@ -188,8 +184,6 @@ abstract class AbstractElement implements ElementInterface {
 
     /**
      * Render element for editor preview.
-     *
-     * Default implementation just calls render() with null order.
      *
      * @param array $settings Element settings.
      * @return string HTML output.

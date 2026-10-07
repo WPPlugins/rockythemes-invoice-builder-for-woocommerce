@@ -15,11 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class SettingsEndpoint
+ * REST callbacks for /settings.
  *
- * Hosts the REST callbacks for /settings — extracted from RestController.
- * Writes delegate to SettingsPage so the existing whitelist sanitizer is the
- * single source of truth for shape validation.
+ * Writes go through SettingsPage, whose whitelist sanitizer validates the shape.
  */
 class SettingsEndpoint {
 

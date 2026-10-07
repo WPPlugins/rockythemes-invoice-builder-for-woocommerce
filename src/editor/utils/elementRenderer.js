@@ -1,8 +1,5 @@
 /**
- * Element Renderer Orchestrator.
- *
- * Unified rendering function for all element types.
- * Used by both Canvas (editor) and PreviewModal.
+ * Unified element rendering for the canvas and the preview modal.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -35,7 +32,6 @@ export function renderElement( element, context = {} ) {
 		isRealOrder = false,
 	} = context;
 
-	// Get renderer name from schema
 	const rendererName = getElementRenderer( element_type );
 	const RendererComponent = RENDERERS[ rendererName ];
 
@@ -45,10 +41,8 @@ export function renderElement( element, context = {} ) {
 		return null;
 	}
 
-	// Apply settings inheritance from document settings
 	const effectiveSettings = applyInheritance( settings, element_type, documentSettings );
 
-	// Render the element
 	return (
 		<RendererComponent
 			settings={ effectiveSettings }

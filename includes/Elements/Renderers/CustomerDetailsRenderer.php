@@ -1,8 +1,6 @@
 <?php
 /**
- * Customer Details Renderer.
- *
- * Renders customer billing/shipping details.
+ * Customer details renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -17,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use RockyThemes\WPInvoicePro\Elements\BaseRenderer;
 
 /**
- * Class CustomerDetailsRenderer
+ * Renders the customer billing and shipping elements.
  */
 class CustomerDetailsRenderer extends BaseRenderer {
 
@@ -32,29 +30,25 @@ class CustomerDetailsRenderer extends BaseRenderer {
 		$label = $this->get_setting( 'label', $default_label );
 		$label = $this->replace_variables( $label );
 
-		// Build style.
 		$style = $this->get_typography_style();
 		$style .= ' text-align: ' . $this->get_alignment() . ';';
 		$style .= ' ' . $this->get_margin_style();
 
-		// Get customer data from order.
 		$lines = array();
 
-		// Only add label if showLabel is true (default: true).
 		$show_label = $this->get_setting( 'showLabel', true );
 		if ( $show_label ) {
 			$lines[] = '<strong>' . esc_html( $label ) . '</strong>';
 		}
 
-		// Field visibility toggles (default true) - match the editor (CustomerDetailsRenderer.jsx).
+		// Visibility toggles default to true, as in CustomerDetailsRenderer.jsx.
 		$show_name    = $this->get_setting( 'showName', true ) !== false;
 		$show_address = $this->get_setting( 'showAddress', true ) !== false;
 		$show_city    = $this->get_setting( 'showCity', true ) !== false;
 		$show_country = $this->get_setting( 'showCountry', true ) !== false;
 
 		if ( $this->order ) {
-			// The shipping element falls back to the billing address when the order
-			// has no separate shipping address (e.g. the customer shipped to billing).
+			// The shipping element falls back to billing when the order has no shipping address.
 			$use_shipping = $is_shipping
 				&& ( $this->order->get_shipping_address_1() || $this->order->get_shipping_address_2() );
 
@@ -91,7 +85,7 @@ class CustomerDetailsRenderer extends BaseRenderer {
 				$lines[] = esc_html( $address_2 );
 			}
 
-			// City, State, Postcode - joined with ", " on every part to match the editor.
+			// City, state and postcode are joined with ", " to match the editor.
 			if ( $show_city ) {
 				$city_line = array();
 				if ( ! empty( $city ) ) {
@@ -108,7 +102,6 @@ class CustomerDetailsRenderer extends BaseRenderer {
 				}
 			}
 
-			// Country.
 			if ( $show_country && ! empty( $country_code ) ) {
 				$lines[] = esc_html( \RockyThemes\WPInvoicePro\Variables\VariableReplacer::format_country_with_code( $country_code ) );
 			}
@@ -128,9 +121,10 @@ class CustomerDetailsRenderer extends BaseRenderer {
 			}
 		}
 
-		// Use spans with display:block instead of <br> tags for better DomPDF spacing control.
-		// Spans inherit line-height from parent, divs reset it.
-		// Explicit margin:0; padding:0; prevents DomPDF from adding default block spacing.
+		/*
+		 * Block spans instead of <br>: they inherit the parent line-height, which divs reset.
+		 * Zero margin and padding stop Dompdf adding block spacing.
+		 */
 		$lines_html = '';
 		foreach ( $lines as $line ) {
 			$lines_html .= '<span style="display: block; margin: 0; padding: 0;">' . $line . '</span>';

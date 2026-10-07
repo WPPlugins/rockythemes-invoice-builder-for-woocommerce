@@ -7,9 +7,6 @@
 /**
  * Fetch a document PDF as a blob.
  *
- * Uses the REST nonce rather than a plain link so the request is authenticated
- * the same way the editor's preview is.
- *
  * @param {Object} order     Order data carrying `pdfUrl`.
  * @param {string} restNonce REST API nonce.
  * @return {Promise<{blob: Blob, filename: string|null}|null>} Blob and the

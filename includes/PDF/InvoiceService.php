@@ -1,8 +1,6 @@
 <?php
 /**
- * Invoice Service.
- *
- * Main service for generating invoice PDFs from WooCommerce orders.
+ * Invoice service.
  *
  * @package RockyThemes\WPInvoicePro\PDF
  */
@@ -18,9 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class InvoiceService
- *
- * Orchestrates invoice PDF generation.
+ * Generates, streams and caches invoice and receipt PDFs.
  */
 class InvoiceService {
 
@@ -57,7 +53,7 @@ class InvoiceService {
      *
      * @param PDFGeneratorInterface|null $generator PDF generator instance.
      */
-    public function __construct( PDFGeneratorInterface $generator = null ) {
+    public function __construct( ?PDFGeneratorInterface $generator = null ) {
         $this->generator           = $generator ?? new DompdfGenerator();
         $this->renderer            = new TemplateRenderer();
         $this->template_repository = new TemplateRepository();
@@ -153,10 +149,7 @@ class InvoiceService {
     }
 
     /**
-     * Get the cached PDF file path for a document type (invoice or receipt).
-     *
-     * Invoices and receipts are cached in separate, .htaccess-protected
-     * subdirectories so the two files never collide.
+     * Get the cached PDF file path for an invoice or receipt.
      *
      * @param int    $order_id WooCommerce order ID.
      * @param string $type     Document type ('invoice' or 'receipt').
@@ -168,7 +161,6 @@ class InvoiceService {
         $subdir     = ( 'receipt' === $type ) ? 'receipts' : 'invoices';
         $doc_dir    = $upload_dir['basedir'] . '/wpinvoice-pro/' . $subdir;
 
-        // Create directory if needed.
         if ( ! file_exists( $doc_dir ) ) {
             wp_mkdir_p( $doc_dir );
         }
@@ -195,10 +187,34 @@ class InvoiceService {
         if ( $create ) {
             try {
                 $template_id = ( 'receipt' === $type ) ? $this->getDefaultTemplateId( 'receipt' ) : null;
+
+                // No designed template yet: there is no document to send.
+                if ( ! $this->templateHasElements( $this->getTemplate( $template_id, $order ) ) ) {
+                    return false;
+                }
+
                 $this->saveInvoice( $order_id, $filepath, $template_id );
                 return $filepath;
             } catch ( \Exception $e ) {
                 return false;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether a template resolved by getTemplate() has any elements.
+     *
+     * Blank and placeholder templates render an empty page, so no PDF is created from them.
+     *
+     * @param array $template Template as returned by getTemplate().
+     * @return bool
+     */
+    private function templateHasElements( $template ) {
+        foreach ( array( 'header', 'content', 'footer' ) as $section ) {
+            if ( ! empty( $template['elements'][ $section ] ) ) {
+                return true;
             }
         }
 
@@ -234,10 +250,8 @@ class InvoiceService {
      */
     private function getTemplate( $template_id = null, $order = null ) {
         if ( $template_id ) {
-            // Use explicitly provided template.
             $template = $this->template_repository->get( $template_id );
         } else {
-            // Try category-based selection if order is provided.
             if ( $order ) {
                 $category_template_id = $this->category_repository->get_template_for_order( $order );
                 if ( $category_template_id ) {
@@ -251,7 +265,6 @@ class InvoiceService {
         }
 
         if ( ! $template ) {
-            // Return empty template structure.
             return array(
                 'elements' => array(
                     'header'  => array(),
@@ -262,10 +275,9 @@ class InvoiceService {
             );
         }
 
-        // Get elements - they come as a flat array from the database.
+        // Elements come from the database as a flat array.
         $raw_elements = isset( $template['elements'] ) ? $template['elements'] : array();
 
-        // Organize elements by section.
         $elements = array(
             'header'  => array(),
             'content' => array(),
@@ -279,7 +291,6 @@ class InvoiceService {
             }
         }
 
-        // Get settings.
         $settings = isset( $template['settings'] ) ? $template['settings'] : array();
 
         return array(
@@ -296,8 +307,6 @@ class InvoiceService {
      * @return string HTML content.
      */
     private function renderTemplate( $order, $template, $doc_type = null ) {
-        // Resolve the document type so render-time visibility can be enforced.
-        // Falls back to the template's own type.
         if ( null === $doc_type ) {
             $doc_type = ! empty( $template['type'] ) ? $template['type'] : 'invoice';
         }
@@ -323,10 +332,9 @@ class InvoiceService {
     }
 
     /**
-     * Render preview HTML for browser display.
+     * Render the template preview as HTML.
      *
-     * Uses prefill order from template settings if available.
-     * Renders in "preview" mode (no position:fixed footer).
+     * Uses the preview order saved in the template settings, if any.
      *
      * @param int|null $template_id Template ID.
      * @param bool     $for_browser Whether rendering for browser (vs PDF).
@@ -335,7 +343,6 @@ class InvoiceService {
     public function renderPreview( $template_id = null, $for_browser = false ) {
         $template = $this->getTemplate( $template_id );
 
-        // Check for prefill order in template settings.
         $order = null;
         $settings = isset( $template['settings'] ) ? $template['settings'] : array();
         $prefill_order_id = isset( $settings['previewOrderId'] ) ? absint( $settings['previewOrderId'] ) : 0;
@@ -348,14 +355,13 @@ class InvoiceService {
         $this->renderer->setTemplate( $template );
         $this->renderer->setDocumentType( ! empty( $template['type'] ) ? $template['type'] : 'invoice' );
 
-        // Set preview mode for browser display (no position:fixed footer).
+        // Preview mode drops the position:fixed footer.
         if ( $for_browser ) {
             $this->renderer->setMode( 'preview' );
         }
 
         $html = $this->renderer->render();
 
-        // For browser display, extract just body content and inline styles.
         if ( $for_browser ) {
             $html = $this->extractBodyContent( $html );
         }
@@ -364,51 +370,41 @@ class InvoiceService {
     }
 
     /**
-     * Extract body content with inline styles for browser preview.
-     *
-     * Takes the full HTML document and returns just the body content
-     * wrapped with a style tag containing the CSS. CSS selectors are
-     * scoped to prevent style leakage to the page.
+     * Reduce a full HTML document to its body content plus a scoped style tag.
      *
      * @param string $html Full HTML document.
      * @return string Body content with scoped styles.
      */
     private function extractBodyContent( $html ) {
-        // Extract styles from head.
         $styles = '';
         if ( preg_match( '/<style[^>]*>(.*?)<\/style>/is', $html, $style_matches ) ) {
             $styles = $style_matches[1];
         }
 
-        // Scope all CSS selectors to .wpinvoice-preview-paper to prevent style leakage.
         $styles = $this->scopeCssSelectors( $styles, '.wpinvoice-preview-paper' );
 
-        // Extract body content.
         $body = '';
         if ( preg_match( '/<body[^>]*>(.*?)<\/body>/is', $html, $body_matches ) ) {
             $body = $body_matches[1];
         }
 
-        // Return scoped styles + body content.
         return '<style>' . $styles . '</style>' . $body;
     }
 
     /**
-     * Scope CSS selectors to a container.
+     * Prefix every CSS selector with a container selector.
      *
-     * Prefixes all CSS selectors with a container class to prevent style leakage
-     * when injecting invoice HTML into the WordPress admin page.
+     * Keeps invoice styles from leaking into the admin page.
      *
      * @param string $css       CSS content.
      * @param string $container Container selector to prefix.
      * @return string Scoped CSS.
      */
     private function scopeCssSelectors( $css, $container ) {
-        // Replace 'body' selector with container (body styles apply to preview paper).
+        // Body styles apply to the container itself.
         $css = preg_replace( '/\bbody\b/', $container, $css );
 
-        // Scope each CSS rule by prefixing selectors with container.
-        // Match: selector { properties }
+        // Matches each "selector { properties }" rule.
         $css = preg_replace_callback(
             '/([^{}]+)\{([^{}]*)\}/s',
             function( $matches ) use ( $container ) {
@@ -420,7 +416,6 @@ class InvoiceService {
                     return $matches[0];
                 }
 
-                // Split multiple selectors by comma.
                 $selector_list = explode( ',', $selectors );
                 $scoped        = array();
 
@@ -436,7 +431,6 @@ class InvoiceService {
                         continue;
                     }
 
-                    // Scope the selector.
                     $scoped[] = $container . ' ' . $selector;
                 }
 

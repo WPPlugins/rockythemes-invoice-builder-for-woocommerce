@@ -1,7 +1,5 @@
 /**
- * Company Details Renderer component.
- *
- * Renders company details with toggle fields.
+ * Company details renderer.
  *
  * @package RockyThemes\WPInvoicePro
  */
@@ -24,7 +22,6 @@ export default function CompanyDetailsRenderer( {
 	elementType = 'company_details',
 	mode = 'preview',
 } ) {
-	// Get company settings from localized data (editor, document viewer, or preview page)
 	const companySettings = window.wpinvoiceProEditor?.companySettings
 		|| window.wpinvoiceDocView?.companySettings
 		|| window.wpinvoicePreview?.companySettings
@@ -38,7 +35,7 @@ export default function CompanyDetailsRenderer( {
 		companyTaxId = '',
 	} = companySettings;
 
-	// Toggle settings (default true for main fields, false for optional)
+	// Main fields default to shown, optional ones to hidden.
 	const showCompanyName = settings.showCompanyName !== false;
 	const showAddress = settings.showAddress !== false;
 	const showPhone = settings.showPhone !== false;
@@ -46,13 +43,10 @@ export default function CompanyDetailsRenderer( {
 	const showWebsite = settings.showWebsite === true;
 	const showTaxId = settings.showTaxId === true;
 
-	// Get styles
 	const style = getBlockStyle( settings, documentSettings, elementType );
 
-	// Parse address lines
 	const addressLines = companyAddress ? companyAddress.split( /\r?\n/ ) : [];
 
-	// Label (only render if not empty)
 	const label = settings.label && settings.label.trim() !== '' ? settings.label : '';
 
 	return (

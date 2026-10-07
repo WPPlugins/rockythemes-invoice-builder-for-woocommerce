@@ -1,8 +1,6 @@
 <?php
 /**
- * Settings Page class.
- *
- * Handles the plugin settings page.
+ * Plugin settings page.
  *
  * @package RockyThemes\WPInvoicePro\Admin
  */
@@ -17,9 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class SettingsPage
- *
- * Manages plugin settings UI and storage.
+ * Settings screen and settings storage.
  */
 class SettingsPage {
 
@@ -37,7 +33,6 @@ class SettingsPage {
      * @var array
      */
     private $defaults = array(
-        // Company details
         'company_name'    => '',
         'company_address' => '',
         'company_phone'   => '',
@@ -45,7 +40,6 @@ class SettingsPage {
         'company_tax_id'  => '',
         'company_logo'    => '',
 
-        // Invoice numbering
         'invoice_number_mode'   => 'woocommerce', // woocommerce or custom
         'invoice_number_prefix' => 'INV-',
         'invoice_number_suffix' => '',
@@ -54,7 +48,6 @@ class SettingsPage {
         'invoice_number_reset'  => 'never', // never, yearly, monthly
 
 
-        // Email settings
         'attach_to_emails'      => true,
         'email_types'           => array( 'customer_completed_order' ),
 
@@ -67,10 +60,8 @@ class SettingsPage {
         'auto_generate_invoice'   => true,
         'auto_generate_statuses'  => array( 'processing', 'completed' ),
 
-        // Customer downloads
         'disable_customer_downloads' => false,
 
-        // PDF settings
         'pdf_paper_size'   => 'A4',
         'default_orientation' => 'portrait',
     );
@@ -167,13 +158,11 @@ class SettingsPage {
         $settings = wp_parse_args( $new_settings, $current_settings );
         $settings = $this->sanitize_settings( $settings );
 
-        // update_option returns false if value is unchanged, so we check if update succeeded OR if values match.
+        // update_option() also returns false when the value is unchanged.
         $result = update_option( self::OPTION_NAME, $settings );
 
-        // If result is false, check if it's because the value is unchanged (which is not an error).
         if ( ! $result ) {
             $stored = get_option( self::OPTION_NAME );
-            // If stored value matches what we tried to save, it's not an error.
             return $stored === $settings;
         }
 
@@ -188,16 +177,11 @@ class SettingsPage {
      */
     public function sanitize_settings( $settings ) {
         /*
-         * Start from what is stored rather than from an empty array. This is a
-         * sanitize_option_ filter, so it intercepts every write to the shared
-         * settings option - including writes on a site that also holds the paid
-         * build, whose settings array carries keys this build knows nothing
-         * about. Rebuilding from scratch would drop them on the first Save.
-         * Every key this build does know is overwritten below regardless.
+         * Start from the stored array. The option is shared with the paid build, whose extra
+         * keys would be lost if this were rebuilt from scratch.
          */
         $sanitized = (array) get_option( self::OPTION_NAME, array() );
 
-        // Company details
         $sanitized['company_name']    = sanitize_text_field( $settings['company_name'] ?? '' );
         $sanitized['company_address'] = sanitize_textarea_field( $settings['company_address'] ?? '' );
         $sanitized['company_phone']   = sanitize_text_field( $settings['company_phone'] ?? '' );
@@ -205,7 +189,6 @@ class SettingsPage {
         $sanitized['company_tax_id']  = sanitize_text_field( $settings['company_tax_id'] ?? '' );
         $sanitized['company_logo']    = absint( $settings['company_logo'] ?? 0 );
 
-        // Invoice numbering
         $sanitized['invoice_number_mode'] = in_array(
             $settings['invoice_number_mode'] ?? '',
             array( 'woocommerce', 'custom' ),
@@ -224,7 +207,6 @@ class SettingsPage {
         ) ? $settings['invoice_number_reset'] : 'never';
 
 
-        // Email settings
         $sanitized['attach_to_emails'] = ! empty( $settings['attach_to_emails'] );
 
         $valid_email_types = array(
@@ -238,7 +220,6 @@ class SettingsPage {
             $valid_email_types
         );
 
-        // Receipt email attachment settings
         $sanitized['attach_receipt_to_emails'] = ! empty( $settings['attach_receipt_to_emails'] );
         $sanitized['receipt_email_types'] = array_intersect(
             (array) ( $settings['receipt_email_types'] ?? array() ),
@@ -246,7 +227,6 @@ class SettingsPage {
         );
 
 
-        // Auto-generate invoice settings
         $sanitized['auto_generate_invoice'] = ! empty( $settings['auto_generate_invoice'] );
 
         $valid_statuses = array( 'pending', 'processing', 'on-hold', 'completed' );
@@ -255,10 +235,8 @@ class SettingsPage {
             $valid_statuses
         );
 
-        // Customer downloads
         $sanitized['disable_customer_downloads'] = ! empty( $settings['disable_customer_downloads'] );
 
-        // PDF settings
         $sanitized['pdf_paper_size'] = in_array(
             $settings['pdf_paper_size'] ?? '',
             array( 'A4', 'A3', 'Letter', 'Legal' ),
@@ -784,7 +762,7 @@ class SettingsPage {
                         <?php esc_html_e( 'Show invoice buttons in the customer My Account area', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                     </label>
                     <p class="description">
-                        <?php esc_html_e( 'When enabled, customers can view and download their invoices from their orders in My Account. Disabled by default; customers can still receive documents via email attachments if configured above.', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                        <?php esc_html_e( 'When enabled, customers can view and download their invoices from their orders in My Account. The invoice buttons appear once a default invoice template has been designed. Customers can still receive documents via email attachments if configured above.', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                     </p>
                 </td>
             </tr>
@@ -842,14 +820,12 @@ class SettingsPage {
     /**
      * Render advanced tab.
      *
-     * Takes no $settings argument: the option it edits is stored on its own,
-     * outside the settings array. See Activator::KEEP_DATA_OPTION.
+     * Its option is stored outside the settings array. See Activator::KEEP_DATA_OPTION.
      *
      * @return void
      */
     private function render_advanced_tab() {
-        // The nav item is hidden for anyone who cannot save this, and a typed
-        // URL must not get further than the nav does.
+        // The nav item is hidden without this capability, and a typed URL must get no further.
         if ( ! current_user_can( 'activate_plugins' ) ) {
             return;
         }
@@ -1031,12 +1007,10 @@ class SettingsPage {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Collect only the settings that are actually submitted.
-        // This allows saving from any tab without losing other tabs' data.
+        // Only the submitted tab's fields are collected, so saving one tab keeps the others.
         $settings = array();
         $current_tab = isset( $_POST['current_tab'] ) ? sanitize_key( wp_unslash( $_POST['current_tab'] ) ) : '';
 
-        // Company tab fields.
         if ( 'company' === $current_tab ) {
             $settings['company_name'] = sanitize_text_field( wp_unslash( $_POST['company_name'] ?? '' ) );
             $settings['company_address'] = sanitize_textarea_field( wp_unslash( $_POST['company_address'] ?? '' ) );
@@ -1046,7 +1020,6 @@ class SettingsPage {
             $settings['company_logo'] = absint( $_POST['company_logo'] ?? 0 );
         }
 
-        // Invoice tab fields.
         if ( 'invoice' === $current_tab ) {
             $settings['invoice_number_mode'] = sanitize_key( wp_unslash( $_POST['invoice_number_mode'] ?? 'woocommerce' ) );
             $settings['invoice_number_prefix'] = sanitize_text_field( wp_unslash( $_POST['invoice_number_prefix'] ?? '' ) );
@@ -1057,7 +1030,7 @@ class SettingsPage {
 
         }
 
-        // Email tab fields - checkboxes need special handling.
+        // Unchecked checkboxes are absent from the POST.
         if ( 'email' === $current_tab ) {
             $settings['attach_to_emails'] = ! empty( $_POST['attach_to_emails'] );
             $settings['email_types'] = isset( $_POST['email_types'] ) ? array_map( 'sanitize_key', (array) $_POST['email_types'] ) : array();
@@ -1065,34 +1038,25 @@ class SettingsPage {
             $settings['receipt_email_types'] = isset( $_POST['receipt_email_types'] ) ? array_map( 'sanitize_key', (array) $_POST['receipt_email_types'] ) : array();
             $settings['auto_generate_invoice'] = ! empty( $_POST['auto_generate_invoice'] );
             $settings['auto_generate_statuses'] = isset( $_POST['auto_generate_statuses'] ) ? array_map( 'sanitize_key', (array) $_POST['auto_generate_statuses'] ) : array();
-            // Positive "Enable Customer Downloads" checkbox maps to the stored
-            // negative flag (default disabled). Previously this was never saved
-            // from the Email tab AJAX submit at all.
+            // The checkbox is positive, the stored flag negative.
             $settings['disable_customer_downloads'] = empty( $_POST['enable_customer_downloads'] );
         }
 
-        // PDF tab fields.
         if ( 'pdf' === $current_tab ) {
             $settings['pdf_paper_size'] = sanitize_key( wp_unslash( $_POST['pdf_paper_size'] ?? 'A4' ) );
             $settings['default_orientation'] = sanitize_key( wp_unslash( $_POST['default_orientation'] ?? 'portrait' ) );
         }
 
         /*
-         * Advanced tab. Stored on its own, outside the settings array, so it
-         * returns here rather than falling through to update_settings().
-         *
-         * Held to a higher capability than the rest of this screen: it decides
-         * what happens when the plugin is deleted, and only an administrator can
-         * delete a plugin. The checks at the top of this handler cleared the
-         * nonce and manage_woocommerce, which a shop manager also has.
+         * Stored outside the settings array, so it returns here instead of reaching update_settings().
+         * Requires activate_plugins: it decides what happens on plugin deletion, which a shop manager cannot do.
          */
         if ( 'advanced' === $current_tab ) {
             if ( ! current_user_can( 'activate_plugins' ) ) {
                 wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
             }
 
-            // 1 or 0, never a boolean - see Activator::KEEP_DATA_OPTION for why
-            // update_option( $key, false ) on a missing option saves nothing.
+            // 1 or 0, never a boolean: update_option( $key, false ) on a missing option saves nothing.
             update_option( Activator::KEEP_DATA_OPTION, empty( $_POST['keep_data_on_uninstall'] ) ? 0 : 1 );
             wp_send_json_success( array( 'message' => __( 'Settings saved successfully.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
@@ -1118,10 +1082,8 @@ class SettingsPage {
             wp_send_json_error( array( 'message' => __( 'Permission denied.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
-        // Get site/company name.
         $company_name = get_option( 'blogname', '' );
 
-        // Get WooCommerce store address.
         $address_parts = array();
         $store_address = get_option( 'woocommerce_store_address', '' );
         $store_address_2 = get_option( 'woocommerce_store_address_2', '' );
@@ -1129,7 +1091,6 @@ class SettingsPage {
         $store_postcode = get_option( 'woocommerce_store_postcode', '' );
         $store_country_state = get_option( 'woocommerce_default_country', '' );
 
-        // Build address.
         if ( $store_address ) {
             $address_parts[] = $store_address;
         }
@@ -1148,7 +1109,6 @@ class SettingsPage {
             $address_parts[] = implode( ', ', $city_line );
         }
 
-        // Get country name.
         if ( $store_country_state ) {
             $country_code = explode( ':', $store_country_state )[0];
             $countries = WC()->countries->get_countries();
@@ -1159,7 +1119,6 @@ class SettingsPage {
 
         $company_address = implode( "\n", $address_parts );
 
-        // Get email.
         $company_email = get_option( 'woocommerce_email_from_address', '' );
         if ( empty( $company_email ) ) {
             $company_email = get_option( 'admin_email', '' );

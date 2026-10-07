@@ -1,8 +1,6 @@
 <?php
 /**
- * Variable Registry.
- *
- * Defines all available variables that can be used in templates.
+ * Variable registry.
  *
  * @package WPInvoicePro
  */
@@ -12,7 +10,7 @@ namespace RockyThemes\WPInvoicePro\Variables;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * VariableRegistry class.
+ * Defines the variables available in templates.
  */
 class VariableRegistry {
 

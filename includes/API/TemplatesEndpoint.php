@@ -16,10 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class TemplatesEndpoint
- *
- * Hosts the nine REST callbacks for /templates, /templates/{id},
- * /templates/{id}/preview, /templates/import. Extracted from RestController.
+ * REST callbacks for the /templates routes.
  */
 class TemplatesEndpoint {
 
@@ -56,10 +53,7 @@ class TemplatesEndpoint {
             );
         }
 
-        // Drop a saved preview-order pointer if that order no longer exists, so
-        // the editor never fires a 404 fetch for it. Order IDs are per-site, so
-        // a template that travelled between sites (import/migration) will point
-        // at an order that isn't here — and on most client sites it never will.
+        // Preview order IDs are per-site. Drop one that does not exist here so the editor does not 404.
         if ( ! empty( $template['settings']['previewOrderId'] )
             && function_exists( 'wc_get_order' )
             && ! wc_get_order( $template['settings']['previewOrderId'] ) ) {
@@ -93,15 +87,14 @@ class TemplatesEndpoint {
             );
         }
 
-        // Save elements if provided (for Save As / Import functionality).
+        // Save As and Import pass elements with the create request.
         if ( $request->has_param( 'elements' ) ) {
             $repository->save_elements( $template_id, $request->get_param( 'elements' ) );
         }
 
         $template = $repository->get( $template_id );
 
-        // Editor deep links carry a nonce; it is minted server-side because the
-        // React client cannot create one.
+        // The editor deep link needs a nonce, which the React client cannot create.
         $template['editor_url'] = add_query_arg(
             '_wpnonce',
             wp_create_nonce( 'wpinvoice_open_editor' ),
@@ -147,7 +140,6 @@ class TemplatesEndpoint {
 
         $repository->update( $template_id, $data );
 
-        // Update elements if provided.
         if ( $request->has_param( 'elements' ) ) {
             $repository->save_elements( $template_id, $request->get_param( 'elements' ) );
         }
@@ -242,7 +234,7 @@ class TemplatesEndpoint {
             );
         }
 
-        // Prepare export data (exclude IDs for portability).
+        // IDs are left out so the export is portable.
         $export_data = array(
             'wpinvoice_version' => WPINVOICE_IBWC_VERSION,
             'export_date'       => gmdate( 'Y-m-d H:i:s' ),
@@ -252,7 +244,6 @@ class TemplatesEndpoint {
                 'orientation' => $template['orientation'] ?? 'portrait',
                 'settings'    => $template['settings'] ?? array(),
                 'elements'    => array_map( function( $element ) {
-                    // Remove IDs from elements for portability.
                     return array(
                         'element_type' => $element['element_type'],
                         'section'      => $element['section'],
@@ -286,7 +277,7 @@ class TemplatesEndpoint {
             );
         }
 
-        // Render HTML preview using InvoiceService (for browser display, not PDF).
+        // Second argument: render for the browser, not for PDF.
         $invoice_service = new InvoiceService();
         $html            = $invoice_service->renderPreview( $template_id, true );
 
@@ -321,7 +312,6 @@ class TemplatesEndpoint {
 
         $import_data = $request->get_json_params();
 
-        // Validate import data structure.
         if ( ! is_array( $import_data ) || ! isset( $import_data['template'] ) || ! is_array( $import_data['template'] ) ) {
             return new \WP_Error(
                 'invalid_import_data',
@@ -332,7 +322,6 @@ class TemplatesEndpoint {
 
         $template_data = $import_data['template'];
 
-        // Validate required fields.
         if ( empty( $template_data['name'] ) ) {
             return new \WP_Error(
                 'invalid_import_data',
@@ -341,7 +330,6 @@ class TemplatesEndpoint {
             );
         }
 
-        // Whitelist type and orientation.
         $valid_types        = array( 'invoice', 'receipt' );
         $valid_orientations = array( 'portrait', 'landscape' );
 
@@ -354,15 +342,12 @@ class TemplatesEndpoint {
 
         $repository = new TemplateRepository();
 
-        // previewOrderId is a per-site convenience pointer to a local
-        // WooCommerce order. It is meaningless on the importing site (and the
-        // editor's preview fetch 404s on it), so drop it from imported settings.
+        // previewOrderId points at an order on the exporting site, so it is dropped on import.
         $import_settings = ImportSanitizer::sanitize( $template_data['settings'] ?? array() );
         if ( is_array( $import_settings ) ) {
             unset( $import_settings['previewOrderId'] );
         }
 
-        // Create the template.
         $template_id = $repository->create( array(
             'name'        => sanitize_text_field( $template_data['name'] ) . ' ' . __( '(Imported)', 'rockythemes-invoice-builder-for-woocommerce' ),
             'type'        => $type,
@@ -378,7 +363,6 @@ class TemplatesEndpoint {
             );
         }
 
-        // Save elements if provided.
         if ( ! empty( $template_data['elements'] ) && is_array( $template_data['elements'] ) ) {
             $repository->save_elements(
                 $template_id,

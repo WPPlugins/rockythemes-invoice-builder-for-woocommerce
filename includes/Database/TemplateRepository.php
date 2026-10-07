@@ -1,8 +1,6 @@
 <?php
 /**
- * Template Repository class.
- *
- * Handles CRUD operations for templates.
+ * Template repository.
  *
  * @package RockyThemes\WPInvoicePro\Database
  */
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class TemplateRepository
- *
- * Manages template data in the database.
+ * CRUD for templates and their elements.
  */
 class TemplateRepository {
 
@@ -82,9 +78,10 @@ class TemplateRepository {
             $orderby = 'created_at DESC';
         }
 
-        // The table goes through the %i identifier placeholder, so it is the
-        // first value bound; $where is literal fragments only and $orderby has
-        // been through sanitize_sql_orderby().
+        /*
+         * The table is bound first, through %i. $where is literal fragments only
+         * and $orderby went through sanitize_sql_orderby().
+         */
         $sql = "SELECT * FROM %i WHERE {$where} ORDER BY {$orderby} LIMIT %d OFFSET %d";
         array_unshift( $params, $this->templates_table );
         $params[] = $args['limit'];
@@ -117,10 +114,8 @@ class TemplateRepository {
             return null;
         }
 
-        // Get elements.
         $template['elements'] = $this->get_elements( $id );
 
-        // Decode settings.
         if ( ! empty( $template['settings'] ) ) {
             $template['settings'] = json_decode( $template['settings'], true );
         } else {
@@ -149,7 +144,6 @@ class TemplateRepository {
 
         $data = wp_parse_args( $data, $defaults );
 
-        // Encode settings.
         if ( is_array( $data['settings'] ) ) {
             $data['settings'] = wp_json_encode( $data['settings'] );
         }
@@ -239,7 +233,7 @@ class TemplateRepository {
     public function trash( $id ) {
         global $wpdb;
 
-        // Check if it's default template.
+        // The default template cannot be trashed.
         $template = $this->get( $id );
         if ( $template && $template['is_default'] ) {
             return false;
@@ -287,7 +281,7 @@ class TemplateRepository {
     public function delete( $id ) {
         global $wpdb;
 
-        // Check if it's default template.
+        // The default template cannot be deleted.
         $template = $this->get( $id );
         if ( $template && $template['is_default'] ) {
             return false;
@@ -301,7 +295,6 @@ class TemplateRepository {
             array( '%d' )
         );
 
-        // Delete category assignments for this template.
         $category_table = $wpdb->prefix . 'wpinvoice_category_assignments';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $wpdb->delete(
@@ -322,14 +315,13 @@ class TemplateRepository {
     }
 
     /**
-     * Empty trash - delete all trashed templates permanently.
+     * Permanently delete all trashed templates.
      *
      * @return int Number of deleted templates.
      */
     public function empty_trash() {
         global $wpdb;
 
-        // Get all trashed templates.
         $trashed = $this->get_all( array( 'status' => 'trash' ) );
         $deleted = 0;
 
@@ -354,7 +346,6 @@ class TemplateRepository {
             return false;
         }
 
-        // Create new template with copied data.
         $new_id = $this->create( array(
             'name'        => $template['name'] . ' (Copy)',
             'type'        => $template['type'],
@@ -367,7 +358,6 @@ class TemplateRepository {
             return false;
         }
 
-        // Copy elements.
         if ( ! empty( $template['elements'] ) ) {
             foreach ( $template['elements'] as $element ) {
                 $this->add_element( $new_id, $element );
@@ -433,7 +423,6 @@ class TemplateRepository {
             array( '%s', '%d' )
         );
 
-        // Set new default.
         return $this->update( $id, array( 'is_default' => 1 ) );
     }
 
@@ -456,7 +445,6 @@ class TemplateRepository {
             ARRAY_A
         );
 
-        // Decode settings for each element.
         foreach ( $elements as &$element ) {
             if ( ! empty( $element['settings'] ) ) {
                 $element['settings'] = json_decode( $element['settings'], true );
@@ -587,7 +575,6 @@ class TemplateRepository {
             array( '%d' )
         );
 
-        // Add new elements.
         foreach ( $elements as $position => $element ) {
             $element['position'] = $position;
             $this->add_element( $template_id, $element );
@@ -606,9 +593,7 @@ class TemplateRepository {
     public function count( $type = '', $status = 'active' ) {
         global $wpdb;
 
-        // Each filter combination is spelled out so every query handed to
-        // prepare() is a literal string: the table goes in through the %i
-        // identifier placeholder and nothing is assembled from variables.
+        // Each filter combination is spelled out so prepare() only ever receives a literal query.
         if ( $type && $status ) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- custom plugin table with no WP_Query equivalent, and the count has to reflect the row that was just written.
             return (int) $wpdb->get_var(

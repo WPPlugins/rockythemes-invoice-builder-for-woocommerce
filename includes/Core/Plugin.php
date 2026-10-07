@@ -13,10 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class Plugin
- *
- * Main plugin class that initializes all components.
- * Implements singleton pattern to ensure only one instance exists.
+ * Bootstraps the plugin and loads its components.
  */
 class Plugin {
 
@@ -47,9 +44,7 @@ class Plugin {
     }
 
     /**
-     * Plugin constructor.
-     *
-     * Private to enforce singleton pattern.
+     * Constructor.
      */
     private function __construct() {
         $this->version = WPINVOICE_IBWC_VERSION;
@@ -81,10 +76,8 @@ class Plugin {
      * @return void
      */
     private function init_hooks() {
-        // Initialize components after WooCommerce is fully loaded.
         add_action( 'woocommerce_init', array( $this, 'init_components' ) );
 
-        // Admin hooks.
         if ( is_admin() ) {
             add_action( 'admin_init', array( $this, 'maybe_redirect_after_activation' ) );
         }
@@ -102,26 +95,17 @@ class Plugin {
     /**
      * Initialize plugin components.
      *
-     * Load order is gated by request context so public frontend pageviews
-     * only wire up what is strictly needed for customers to view and print
-     * their own invoices from My Account — everything else (editor assets,
-     * admin menus, REST registration) stays unloaded.
+     * Frontend pageviews load only what customers need to view invoices in My Account.
      *
      * @return void
      */
     public function init_components() {
         $is_admin_ctx = is_admin() || wp_doing_ajax() || $this->is_rest_request();
 
-        // Frontend pageview path — minimum viable surface.
         if ( ! $is_admin_ctx ) {
-            // My Account invoice download / view button + endpoint.
             \RockyThemes\WPInvoicePro\Frontend\MyAccountIntegration::get_instance();
 
-            // WooCommerceIntegration still needs to exist on the frontend
-            // because checkout status transitions fire
-            // `woocommerce_order_status_*` and transactional emails fire
-            // `woocommerce_email_attachments` on the request that completes
-            // the order. init_hooks() self-gates everything admin-only.
+            // Checkout fires the order status and email attachment hooks on a frontend request.
             \RockyThemes\WPInvoicePro\Integration\WooCommerceIntegration::get_instance();
 
             /**
@@ -133,33 +117,28 @@ class Plugin {
             return;
         }
 
-        // Backend path — admin, AJAX, or REST request.
-
-        // FontManager and Assets are only consumed by admin screens and by
-        // REST preview/editor endpoints; skip them on pure frontend.
+        // Only admin screens and the REST preview and editor endpoints use these.
         FontManager::get_instance();
         Assets::get_instance();
 
-        // Admin UI components.
         if ( is_admin() ) {
             \RockyThemes\WPInvoicePro\Admin\AdminMenu::get_instance();
             \RockyThemes\WPInvoicePro\Admin\SettingsPage::get_instance();
             \RockyThemes\WPInvoicePro\Admin\TemplatesPage::get_instance();
             \RockyThemes\WPInvoicePro\Admin\OnboardingWizard::get_instance();
             \RockyThemes\WPInvoicePro\Admin\DashboardPage::get_instance()->init();
+            \RockyThemes\WPInvoicePro\Admin\ReviewNotice::get_instance();
         }
 
-        // REST API routes.
         \RockyThemes\WPInvoicePro\API\RestController::get_instance();
 
-        // WooCommerce integration (meta boxes, bulk print, columns, etc.).
         \RockyThemes\WPInvoicePro\Integration\WooCommerceIntegration::get_instance();
 
-        // Frontend integration is also needed on AJAX because my-account
-        // actions may post to admin-ajax.php.
-        if ( wp_doing_ajax() ) {
-            \RockyThemes\WPInvoicePro\Frontend\MyAccountIntegration::get_instance();
-        }
+        /*
+         * A rewrite flush in wp-admin only keeps the endpoints registered in that request,
+         * so view-invoice has to be registered here as well.
+         */
+        \RockyThemes\WPInvoicePro\Frontend\MyAccountIntegration::get_instance();
 
         /**
          * Fires when Invoice Builder is fully loaded.
@@ -175,12 +154,10 @@ class Plugin {
      * @return void
      */
     public function maybe_redirect_after_activation() {
-        // Check if we should redirect.
         if ( ! get_transient( 'wpinvoice_pro_activated' ) ) {
             return;
         }
 
-        // Delete the transient.
         delete_transient( 'wpinvoice_pro_activated' );
 
         // Don't redirect if activating from network or bulk.
@@ -188,15 +165,12 @@ class Plugin {
             return;
         }
 
-        // Check if wizard has been completed.
         $wizard = \RockyThemes\WPInvoicePro\Admin\OnboardingWizard::get_instance();
         if ( $wizard->should_show_wizard() ) {
-            // Redirect to setup wizard.
             wp_safe_redirect( admin_url( 'admin.php?page=wpinvoice-wizard' ) );
             exit;
         }
 
-        // Redirect to dashboard page.
         wp_safe_redirect( admin_url( 'admin.php?page=wpinvoice' ) );
         exit;
     }

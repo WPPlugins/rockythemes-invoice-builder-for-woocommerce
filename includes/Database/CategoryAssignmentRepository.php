@@ -1,8 +1,6 @@
 <?php
 /**
- * Category Assignment Repository class.
- *
- * Handles CRUD operations for category-to-template assignments.
+ * Category-to-template assignment repository.
  *
  * @package RockyThemes\WPInvoicePro\Database
  */
@@ -15,9 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Class CategoryAssignmentRepository
- *
- * Manages category-to-template assignments in the database.
+ * CRUD and order lookup for category-to-template assignments.
  */
 class CategoryAssignmentRepository {
 
@@ -72,9 +68,7 @@ class CategoryAssignmentRepository {
             $orderby = 'priority DESC';
         }
 
-        // The table goes through the %i identifier placeholder, so it is the
-        // first value bound; $where is literal fragments only and $orderby has
-        // been through sanitize_sql_orderby().
+        // %i takes the table, so it is bound first. $where is literal fragments, $orderby is sanitized.
         $sql = "SELECT * FROM %i WHERE {$where} ORDER BY {$orderby}";
         array_unshift( $params, $this->table );
 
@@ -161,10 +155,8 @@ class CategoryAssignmentRepository {
             return false;
         }
 
-        // Check if assignment already exists.
         $existing = $this->get_by_category_template( $category_id, $template_id );
         if ( $existing ) {
-            // Update priority instead.
             $this->update( $existing['id'], array( 'priority' => $priority ) );
             return $existing['id'];
         }
@@ -284,13 +276,7 @@ class CategoryAssignmentRepository {
     }
 
     /**
-     * Get the best template for an order based on product categories.
-     *
-     * Logic:
-     * 1. Get all product category IDs from the order items
-     * 2. Find assignments for those categories
-     * 3. Return the template with highest priority
-     * 4. If no match, return null (caller should use default template)
+     * Template with the highest priority among the order's product categories.
      *
      * @param int|\WC_Order $order Order ID or WC_Order object.
      * @return int|null Template ID or null if no match.
@@ -304,7 +290,6 @@ class CategoryAssignmentRepository {
             return null;
         }
 
-        // Collect all product category IDs from order items.
         $category_ids = array();
 
         foreach ( $order->get_items() as $item ) {
@@ -329,10 +314,8 @@ class CategoryAssignmentRepository {
             return null;
         }
 
-        // Remove duplicates.
         $category_ids = array_unique( $category_ids );
 
-        // Find the highest priority assignment for these categories.
         global $wpdb;
 
         // The table is bound with the %i identifier placeholder and each
@@ -366,15 +349,12 @@ class CategoryAssignmentRepository {
             return false;
         }
 
-        // Get unique category IDs to clear.
         $category_ids = array_unique( array_column( $assignments, 'category_id' ) );
 
-        // Delete existing assignments for these categories.
         foreach ( $category_ids as $category_id ) {
             $this->delete_by_category( $category_id );
         }
 
-        // Create new assignments.
         foreach ( $assignments as $assignment ) {
             if ( ! empty( $assignment['template_id'] ) ) {
                 $this->create( $assignment );
@@ -400,7 +380,6 @@ class CategoryAssignmentRepository {
                 ? $category->name
                 : __( 'Unknown Category', 'rockythemes-invoice-builder-for-woocommerce' );
 
-            // Get template name.
             $template_repo = new TemplateRepository();
             $template      = $template_repo->get( $assignment['template_id'] );
 
