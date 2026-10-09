@@ -7,6 +7,7 @@
 
 namespace RockyThemes\WPInvoicePro\Integration;
 
+use RockyThemes\WPInvoicePro\Database\TemplateRepository;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,6 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Orders list additions: the "Print Invoice" row action and the "Invoice" column.
  */
 class OrderListExtensions {
+
+    /**
+     * Cached result of has_invoice_template().
+     *
+     * @var bool|null
+     */
+    private $has_invoice_template = null;
 
     /**
      * Register hooks.
@@ -45,6 +53,10 @@ class OrderListExtensions {
      * @return array
      */
     public function add_order_print_action( $actions, $order ) {
+        if ( ! $this->has_invoice_template() ) {
+            return $actions;
+        }
+
         $actions['wpinvoice_print'] = array(
             'url'    => OrderUrls::get_view_url( $order->get_id() ),
             'name'   => __( 'Print Invoice', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -68,7 +80,7 @@ class OrderListExtensions {
 
         $valid_screens = array( 'edit-shop_order', 'woocommerce_page_wc-orders' );
 
-        if ( ! in_array( $screen->id, $valid_screens, true ) ) {
+        if ( ! in_array( $screen->id, $valid_screens, true ) || ! $this->has_invoice_template() ) {
             return;
         }
 
@@ -87,6 +99,10 @@ class OrderListExtensions {
      * @return array
      */
     public function add_invoice_column( $columns ) {
+        if ( ! $this->has_invoice_template() ) {
+            return $columns;
+        }
+
         $columns['wpinvoice_invoice'] = __( 'Invoice', 'rockythemes-invoice-builder-for-woocommerce' );
         return $columns;
     }
@@ -117,6 +133,24 @@ class OrderListExtensions {
             esc_url( $view_url ),
             esc_attr__( 'View Invoice', 'rockythemes-invoice-builder-for-woocommerce' )
         );
+    }
+
+    /**
+     * Whether a default invoice template with at least one element exists.
+     *
+     * Without one the view link opens an empty document, so the column and action stay hidden.
+     *
+     * @return bool
+     */
+    private function has_invoice_template() {
+        if ( null === $this->has_invoice_template ) {
+            $template_repo = new TemplateRepository();
+            $template      = $template_repo->get_default();
+
+            $this->has_invoice_template = $template && ! empty( $template['elements'] );
+        }
+
+        return $this->has_invoice_template;
     }
 
 }

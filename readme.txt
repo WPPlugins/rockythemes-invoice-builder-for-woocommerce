@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 WC requires at least: 8.0
 WC tested up to: 11.1
 License: GPLv2 or later
@@ -181,6 +181,9 @@ The ten bundled font families — Inter, Sora, Bodoni Moda, Libre Franklin, Gloo
 
 == Changelog ==
 
+= 1.0.2 =
+* The Invoice column, Print Invoice and the order Invoice box appear once an invoice template is designed.
+
 = 1.0.1 =
 * Fixed: an order email could carry a blank PDF. With no receipt template, an empty receipt was attached to the Processing and Completed emails. A document whose template has no elements is no longer attached.
 * Fixed: the default settings (attach invoices and receipts to emails, show the invoice buttons in My Account) only took effect after the settings had been saved once. They now apply from the first order.
@@ -197,6 +200,9 @@ The ten bundled font families — Inter, Sora, Bodoni Moda, Libre Franklin, Gloo
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Hides the order invoice links until a template is designed.
 
 = 1.0.1 =
 Stops blank PDF attachments on order emails and makes the default email settings work without saving them first.

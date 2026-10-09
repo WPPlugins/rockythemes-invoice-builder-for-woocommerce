@@ -7,6 +7,7 @@
 
 namespace RockyThemes\WPInvoicePro\Integration;
 
+use RockyThemes\WPInvoicePro\Database\TemplateRepository;
 use RockyThemes\WPInvoicePro\PDF\InvoiceService;
 
 // Exit if accessed directly.
@@ -26,6 +27,13 @@ class OrderMetaBox {
      * @var InvoiceService
      */
     private $invoice_service;
+
+    /**
+     * Cached result of has_invoice_template().
+     *
+     * @var bool|null
+     */
+    private $has_invoice_template = null;
 
     /**
      * Constructor.
@@ -68,7 +76,7 @@ class OrderMetaBox {
     public function enqueue_assets() {
         $screen = get_current_screen();
 
-        if ( ! $screen || $screen->id !== $this->get_order_screen_id() ) {
+        if ( ! $screen || $screen->id !== $this->get_order_screen_id() || ! $this->has_invoice_template() ) {
             return;
         }
 
@@ -106,6 +114,10 @@ class OrderMetaBox {
      * @return void
      */
     public function add_order_meta_box() {
+        if ( ! $this->has_invoice_template() ) {
+            return;
+        }
+
         $screen = $this->get_order_screen_id();
 
         add_meta_box(
@@ -116,6 +128,24 @@ class OrderMetaBox {
             'side',
             'high'
         );
+    }
+
+    /**
+     * Whether a default invoice template with at least one element exists.
+     *
+     * Without one View and Download open an empty document, so the meta box stays hidden.
+     *
+     * @return bool
+     */
+    private function has_invoice_template() {
+        if ( null === $this->has_invoice_template ) {
+            $template_repo = new TemplateRepository();
+            $template      = $template_repo->get_default();
+
+            $this->has_invoice_template = $template && ! empty( $template['elements'] );
+        }
+
+        return $this->has_invoice_template;
     }
 
     /**
