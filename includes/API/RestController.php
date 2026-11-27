@@ -272,6 +272,16 @@ class RestController {
 
         register_rest_route(
             $this->namespace,
+            '/xml/(?P<order_id>\d+)',
+            array(
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => array( $this->pdf_endpoint, 'download_xml' ),
+                'permission_callback' => array( $this->pdf_endpoint, 'check_xml_permission' ),
+            )
+        );
+
+        register_rest_route(
+            $this->namespace,
             '/pdf/(?P<order_id>\d+)',
             array(
                 'methods'             => \WP_REST_Server::READABLE,

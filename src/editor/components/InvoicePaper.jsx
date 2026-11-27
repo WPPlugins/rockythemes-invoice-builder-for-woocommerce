@@ -68,6 +68,7 @@ export default function InvoicePaper( {
 	printRef = null,
 	sectionBgDimensions = {},
 	showPageBreaks = false,
+	isRealOrder = false,
 } ) {
 	const isLandscape = template?.orientation === 'landscape';
 	const settings = documentSettings || {};
@@ -184,6 +185,7 @@ export default function InvoicePaper( {
 		orderData,
 		documentSettings,
 		mode: 'preview',
+		isRealOrder,
 	};
 
 	const paperClassName = `wpinvoice-preview-paper ${ className }`.trim();

@@ -293,6 +293,9 @@ class CategoryAssignmentRepository {
         $category_ids = array();
 
         foreach ( $order->get_items() as $item ) {
+            if ( ! $item instanceof \WC_Order_Item_Product ) {
+                continue;
+            }
             $product_id = $item->get_product_id();
             if ( ! $product_id ) {
                 continue;

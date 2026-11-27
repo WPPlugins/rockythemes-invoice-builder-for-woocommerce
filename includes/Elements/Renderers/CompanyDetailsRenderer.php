@@ -30,7 +30,8 @@ class CompanyDetailsRenderer extends BaseRenderer {
 		$company_address = $this->plugin_settings['company_address'] ?? $this->plugin_settings['companyAddress'] ?? '';
 		$company_phone   = $this->plugin_settings['company_phone'] ?? $this->plugin_settings['companyPhone'] ?? '';
 		$company_email   = $this->plugin_settings['company_email'] ?? $this->plugin_settings['companyEmail'] ?? '';
-		$company_website = $this->plugin_settings['company_website'] ?? $this->plugin_settings['companyWebsite'] ?? '';
+		// No website field in Settings: the editor and the viewer show the site address, so the PDF does too.
+		$company_website = $this->plugin_settings['company_website'] ?? $this->plugin_settings['companyWebsite'] ?? home_url();
 		$company_tax_id  = $this->plugin_settings['company_tax_id'] ?? $this->plugin_settings['companyTaxId'] ?? '';
 
 		$show_name    = $this->get_setting( 'showCompanyName', true ) !== false;

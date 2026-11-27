@@ -69,6 +69,7 @@ class WooCommerceIntegration {
         // Transactional emails can be sent from the request that completes the checkout.
         ( new EmailAttachment( $this->invoice_service ) )->register();
         ( new ReceiptEmailAttachment( $this->invoice_service ) )->register();
+        ( new \RockyThemes\WPInvoicePro\EInvoice\EInvoiceEmailAttachment() )->register();
         // Admin, AJAX and REST only.
         $is_admin_ctx = is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST );
         if ( ! $is_admin_ctx ) {

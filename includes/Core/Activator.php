@@ -441,6 +441,7 @@ class Activator {
             'wpinvoice_pro_blank_receipt_template_id',
             'wpinvoice_pro_previous_default_template_id',
             'wpinvoice_pro_rewrite_version',
+            'wpinvoice_pro_storage_token',
             self::KEEP_DATA_OPTION,
             'wpinvoice_handed_over_from_free',
         );

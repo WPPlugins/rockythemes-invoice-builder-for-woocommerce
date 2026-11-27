@@ -50,7 +50,7 @@ class VariableReplacer {
     /**
      * Replace variables in text.
      *
-     * @param string        $text  Text containing variables.
+     * @param string|null    $text  Text containing variables.
      * @param \WC_Order|null $order WooCommerce order object (optional).
      * @return string Text with variables replaced.
      */
@@ -196,7 +196,7 @@ class VariableReplacer {
                 return isset( $this->settings['company_email'] ) ? $this->settings['company_email'] : '';
 
             case 'company_tax_id':
-                return isset( $this->settings['tax_number'] ) ? $this->settings['tax_number'] : '';
+                return $this->settings['company_tax_id'] ?? '';
 
             case 'company_website':
                 return home_url();

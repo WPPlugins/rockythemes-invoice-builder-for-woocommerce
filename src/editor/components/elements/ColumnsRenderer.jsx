@@ -22,7 +22,7 @@ import useImageDimensions from '../../hooks/useImageDimensions';
  * @param {string} props.mode Render mode.
  * @return {JSX.Element} Column component.
  */
-function Column( { width, colSettings, elements, orderData, documentSettings, mode } ) {
+function Column( { width, colSettings, elements, orderData, documentSettings, mode, isRealOrder } ) {
 	const bgImageUrl = colSettings.backgroundImage || '';
 	const bgDimensions = useImageDimensions( bgImageUrl );
 
@@ -82,6 +82,7 @@ function Column( { width, colSettings, elements, orderData, documentSettings, mo
 						orderData,
 						documentSettings,
 						mode,
+						isRealOrder,
 					} ) }
 				</div>
 			) ) }
@@ -106,6 +107,7 @@ export default function ColumnsRenderer( {
 	documentSettings = {},
 	elementType = 'columns',
 	mode = 'preview',
+	isRealOrder = false,
 } ) {
 	const columnCount = settings.columnCount || 2;
 	const columnWidths = settings.columnWidths || Array( columnCount ).fill( 100 / columnCount );
@@ -157,6 +159,7 @@ export default function ColumnsRenderer( {
 								orderData={ orderData }
 								documentSettings={ documentSettings }
 								mode={ mode }
+								isRealOrder={ isRealOrder }
 							/>
 						</Fragment>
 					) ) }

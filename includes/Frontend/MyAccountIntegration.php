@@ -147,6 +147,12 @@ class MyAccountIntegration {
                    class="button wpinvoice-download-invoice">
                     <?php esc_html_e( 'Download Invoice', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                 </a>
+                <?php if ( \RockyThemes\WPInvoicePro\EInvoice\EInvoiceService::enabled() ) : ?>
+                <a href="<?php echo esc_url( \RockyThemes\WPInvoicePro\Integration\OrderUrls::get_xml_url( $order->get_id() ) ); ?>"
+                   class="button wpinvoice-download-xml">
+                    <?php esc_html_e( 'Download XML', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                </a>
+                <?php endif; ?>
             </p>
         </div>
         <?php
@@ -305,6 +311,7 @@ class MyAccountIntegration {
         $viewer_data = array(
             'restNonce'       => wp_create_nonce( 'wp_rest' ),
             'template'        => $template,
+            'paperSize'       => isset( \RockyThemes\WPInvoicePro\PDF\TemplateRenderer::PAPER_SIZES[ $settings['pdf_paper_size'] ?? '' ] ) ? $settings['pdf_paper_size'] : 'A4',
             'orders'          => array( $order_data ),
             'companySettings' => array(
                 'companyName'    => $settings['company_name'] ?? '',

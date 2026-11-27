@@ -89,6 +89,16 @@ class RendererFactory {
 	}
 
 	/**
+	 * Set the width in px that elements of the section being rendered can fill.
+	 *
+	 * @param float $px Content width in px.
+	 * @return void
+	 */
+	public function set_content_width( $px ) {
+		$this->document_settings['_contentWidthPx'] = (float) $px;
+	}
+
+	/**
 	 * Render an element.
 	 *
 	 * @param array $element Element data with 'element_type' and 'settings'.

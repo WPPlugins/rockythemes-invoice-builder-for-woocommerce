@@ -75,7 +75,7 @@ class TemplatesEndpoint {
         $template_id = $repository->create( array(
             'name'        => $request->get_param( 'name' ) ?? __( 'Untitled Template', 'rockythemes-invoice-builder-for-woocommerce' ),
             'type'        => $request->get_param( 'type' ) ?? 'invoice',
-            'orientation' => $request->get_param( 'orientation' ) ?? 'portrait',
+            'orientation' => $request->get_param( 'orientation' ) ?? ( \RockyThemes\WPInvoicePro\Admin\SettingsPage::get_instance()->get_settings()['default_orientation'] ?? 'portrait' ),
             'settings'    => $request->get_param( 'settings' ) ?? array(),
         ) );
 

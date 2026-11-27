@@ -127,10 +127,6 @@ class InvoiceNumberGenerator {
             ? $settings['auto_generate_statuses']
             : array( 'processing', 'completed' );
 
-        if ( empty( $enabled_statuses ) ) {
-            return;
-        }
-
         $order = wc_get_order( $order_id );
         if ( ! $order ) {
             return;
@@ -180,9 +176,9 @@ class InvoiceNumberGenerator {
 
         // One counter option per reset period.
         if ( 'yearly' === $reset ) {
-            $counter_key .= '_' . gmdate( 'Y' );
+            $counter_key .= '_' . wp_date( 'Y' );
         } elseif ( 'monthly' === $reset ) {
-            $counter_key .= '_' . gmdate( 'Y_m' );
+            $counter_key .= '_' . wp_date( 'Y_m' );
         }
 
         $start = isset( $settings['invoice_number_start'] ) ? absint( $settings['invoice_number_start'] ) : 1;
@@ -206,6 +202,27 @@ class InvoiceNumberGenerator {
 
         $number = str_pad( $counter, $padding, '0', STR_PAD_LEFT );
 
-        return $prefix . $number . $suffix;
+        return self::expand_date_codes( $prefix ) . $number . self::expand_date_codes( $suffix );
+    }
+
+    /**
+     * Replace {year}, {month} and {day} in a prefix or suffix with today's date.
+     *
+     * @param string $text Prefix or suffix.
+     * @return string
+     */
+    public static function expand_date_codes( $text ) {
+        if ( false === strpos( (string) $text, '{' ) ) {
+            return (string) $text;
+        }
+
+        return strtr(
+            $text,
+            array(
+                '{year}'  => wp_date( 'Y' ),
+                '{month}' => wp_date( 'm' ),
+                '{day}'   => wp_date( 'd' ),
+            )
+        );
     }
 }

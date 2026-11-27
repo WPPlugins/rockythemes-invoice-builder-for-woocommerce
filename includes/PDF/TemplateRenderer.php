@@ -43,6 +43,16 @@ class TemplateRenderer {
     private $settings = array();
 
     /**
+     * Portrait page sizes in mm for the paper sizes Settings > PDF Settings offers.
+     */
+    const PAPER_SIZES = array(
+        'A4'     => array( 210, 297 ),
+        'A3'     => array( 297, 420 ),
+        'Letter' => array( 215.9, 279.4 ),
+        'Legal'  => array( 215.9, 355.6 ),
+    );
+
+    /**
      * Document settings (template-level settings for typography inheritance).
      *
      * @var array
@@ -118,6 +128,32 @@ class TemplateRenderer {
     }
 
     /**
+     * The paper the document is laid out on: size from Settings > PDF Settings, orientation from the template.
+     *
+     * @return array { size, orientation, width_mm, height_mm }
+     */
+    public function getPaper() {
+        $size = $this->settings['pdf_paper_size'] ?? 'A4';
+        if ( ! isset( self::PAPER_SIZES[ $size ] ) ) {
+            $size = 'A4';
+        }
+
+        $orientation = ( 'landscape' === ( $this->template['orientation'] ?? '' ) ) ? 'landscape' : 'portrait';
+
+        list( $width, $height ) = self::PAPER_SIZES[ $size ];
+        if ( 'landscape' === $orientation ) {
+            list( $width, $height ) = array( $height, $width );
+        }
+
+        return array(
+            'size'        => $size,
+            'orientation' => $orientation,
+            'width_mm'    => $width,
+            'height_mm'   => $height,
+        );
+    }
+
+    /**
      * Set render mode.
      *
      * @param string $mode 'pdf' or 'preview'.
@@ -140,13 +176,10 @@ class TemplateRenderer {
         // Elements the schema disallows for this document type never reach a renderer.
         $elements = $this->filterElementsByDocumentType( $elements );
 
-        /*
-         * Content width in px for renderers that need absolute widths, since DomPDF has no calc().
-         * Assumes A4 portrait: 210mm minus the document padding, at 96/25.4 px per mm.
-         */
+        // Content width in px for renderers that need absolute widths, since DomPDF has no calc(). 96/25.4 px per mm.
         $pad_left  = isset( $settings['paddingLeft'] ) ? intval( $settings['paddingLeft'] ) : 20;
         $pad_right = isset( $settings['paddingRight'] ) ? intval( $settings['paddingRight'] ) : 20;
-        $settings['_contentWidthPx'] = max( 0, round( ( 210 - $pad_left - $pad_right ) * 96 / 25.4, 2 ) );
+        $settings['_contentWidthPx'] = max( 0, round( ( $this->getPaper()['width_mm'] - $pad_left - $pad_right ) * 96 / 25.4, 2 ) );
 
         $this->documentSettings = $settings;
 
@@ -193,11 +226,8 @@ class TemplateRenderer {
      * @return string HTML.
      */
     private function renderStickyFooterLayout( $elements, $settings ) {
-        /*
-         * DompdfGenerator always renders A4 portrait: 297mm tall, minus the body padding.
-         * A small safety margin keeps rounding from spilling onto a blank second page.
-         */
-        $page_height = 297;
+        // The page height minus the body padding, with a small margin so rounding never spills onto a blank second page.
+        $page_height = $this->getPaper()['height_mm'];
         $pad_top     = isset( $settings['paddingTop'] ) ? intval( $settings['paddingTop'] ) : 20;
         $pad_bottom  = isset( $settings['paddingBottom'] ) ? intval( $settings['paddingBottom'] ) : 20;
         $usable      = max( 0, $page_height - $pad_top - $pad_bottom - 2 );
@@ -564,6 +594,12 @@ class TemplateRenderer {
             );
         }
         $html .= '<div style="' . esc_attr( $content_wrapper_style ) . '">';
+
+        // Columns size their cells in px from the content width, which this section's side padding narrows.
+        if ( $this->factory ) {
+            $side_padding = is_array( $padding ) ? intval( $padding['left'] ?? 0 ) + intval( $padding['right'] ?? 0 ) : 0;
+            $this->factory->set_content_width( max( 0, $this->documentSettings['_contentWidthPx'] - $side_padding ) );
+        }
 
         foreach ( $section_elements as $element ) {
             $html .= $this->renderElement( $element );

@@ -368,6 +368,18 @@ class TemplateRepository {
     }
 
     /**
+     * Whether a type has a default template with at least one element, i.e. one that prints something.
+     *
+     * @param string $type Template type.
+     * @return bool
+     */
+    public function has_designed_default( $type ) {
+        $template = $this->get_default( $type );
+
+        return $template && ! empty( $template['elements'] );
+    }
+
+    /**
      * Get default template by type.
      *
      * @param string $type Template type (invoice, receipt).
@@ -451,6 +463,11 @@ class TemplateRepository {
             } else {
                 $element['settings'] = array();
             }
+        }
+        unset( $element );
+
+        if ( class_exists( '\RockyThemes\WPInvoicePro\Templates\BundledTemplateService' ) ) {
+            $elements = \RockyThemes\WPInvoicePro\Templates\BundledTemplateService::drop_demo_logos( (array) $elements );
         }
 
         return $elements;

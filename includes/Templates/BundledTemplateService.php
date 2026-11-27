@@ -94,18 +94,20 @@ class BundledTemplateService {
 	 * @return array|null Processed design data, or null when it is not bundled.
 	 */
 	public function get_design( string $slug ): ?array {
-		$slug          = sanitize_key( $slug );
-		$transient_key = self::TRANSIENT_JSON_PREFIX . $slug;
-
-		$cached = get_transient( $transient_key );
-		if ( false !== $cached && is_array( $cached ) ) {
-			return $cached;
-		}
+		$slug = sanitize_key( $slug );
 
 		// Designs are never downloaded: one that is not shipped here does not exist.
 		$dir = WPINVOICE_IBWC_PATH . self::TEMPLATES_DIR . 'designs/' . $slug;
 		if ( ! is_dir( $dir ) || ! file_exists( $dir . '/template.json' ) ) {
 			return null;
+		}
+
+		// Keyed to the file: an update that changes a design must not be served the old cached copy.
+		$transient_key = self::TRANSIENT_JSON_PREFIX . $slug . '_' . md5( WPINVOICE_IBWC_VERSION . '|' . filemtime( $dir . '/template.json' ) . '|' . filesize( $dir . '/template.json' ) );
+
+		$cached = get_transient( $transient_key );
+		if ( false !== $cached && is_array( $cached ) ) {
+			return $cached;
 		}
 
 		$data = $this->process_design( $dir, $slug );
@@ -141,7 +143,7 @@ class BundledTemplateService {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
 
-		foreach ( glob( $dir . '/images/*' ) as $image_path ) {
+		foreach ( glob( $dir . '/images/*' ) ?: array() as $image_path ) {
 			if ( ! is_file( $image_path ) ) {
 				continue;
 			}
@@ -195,6 +197,83 @@ class BundledTemplateService {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Demo brand images that sat on Image elements before 1.0.3, with the logo width that replaces each.
+	 *
+	 * @var array
+	 */
+	const DEMO_BRAND_IMAGES = array(
+		'objekt-logo.jpg' => 215,
+		'flower.jpg'      => 120,
+	);
+
+	/**
+	 * Empty the logos that still hold a bundled demo image, for designs imported before 1.0.3.
+	 * Demo brand images on Image elements become empty logos.
+	 *
+	 * @param array $elements Elements with decoded settings.
+	 * @return array
+	 */
+	public static function drop_demo_logos( array $elements ): array {
+		static $demo_urls = null;
+
+		if ( null === $demo_urls ) {
+			global $wpdb;
+
+			$demo_urls = array();
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$maps = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT option_value FROM {$wpdb->options} WHERE option_name LIKE %s",
+					$wpdb->esc_like( self::IMAGE_MAP_PREFIX ) . '%'
+				)
+			);
+			foreach ( $maps as $map ) {
+				foreach ( (array) maybe_unserialize( $map ) as $path => $image ) {
+					if ( ! empty( $image['url'] ) ) {
+						$demo_urls[ $image['url'] ] = basename( (string) $path );
+					}
+				}
+			}
+		}
+
+		if ( empty( $demo_urls ) ) {
+			return $elements;
+		}
+
+		foreach ( $elements as &$element ) {
+			if ( ! is_array( $element ) || ! is_array( $element['settings'] ?? null ) ) {
+				continue;
+			}
+
+			$image_url = $element['settings']['imageUrl'] ?? '';
+			$type      = $element['element_type'] ?? '';
+			$demo_file = is_string( $image_url ) ? ( $demo_urls[ $image_url ] ?? '' ) : '';
+
+			if ( 'logo' === $type && '' !== $demo_file ) {
+				$element['settings']['imageUrl'] = '';
+			} elseif ( 'image' === $type && isset( self::DEMO_BRAND_IMAGES[ $demo_file ] ) ) {
+				$element['element_type']          = 'logo';
+				$element['settings']['imageUrl']  = '';
+				$element['settings']['imageLink'] = '';
+				$element['settings']['alignment'] = $element['settings']['alignment'] ?? 'center';
+				$element['settings']['maxWidth']  = self::DEMO_BRAND_IMAGES[ $demo_file ];
+			}
+
+			if ( is_array( $element['settings']['columns'] ?? null ) ) {
+				foreach ( $element['settings']['columns'] as &$column ) {
+					if ( is_array( $column ) ) {
+						$column = self::drop_demo_logos( $column );
+					}
+				}
+				unset( $column );
+			}
+		}
+		unset( $element );
+
+		return $elements;
 	}
 
 	/**

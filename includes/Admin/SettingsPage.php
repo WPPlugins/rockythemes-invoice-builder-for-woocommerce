@@ -8,6 +8,7 @@
 namespace RockyThemes\WPInvoicePro\Admin;
 
 use RockyThemes\WPInvoicePro\Core\Activator;
+use RockyThemes\WPInvoicePro\Integration\InvoiceNumberGenerator;
 
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
@@ -61,6 +62,14 @@ class SettingsPage {
         'auto_generate_statuses'  => array( 'processing', 'completed' ),
 
         'disable_customer_downloads' => false,
+
+        'einvoice_enabled'          => false,
+        'einvoice_attach_to_emails' => true,
+        'einvoice_legal_id'         => '',
+        'einvoice_endpoint_scheme'  => '',
+        'einvoice_endpoint_id'      => '',
+        'einvoice_iban'             => '',
+        'einvoice_bic'              => '',
 
         'pdf_paper_size'   => 'A4',
         'default_orientation' => 'portrait',
@@ -237,6 +246,12 @@ class SettingsPage {
 
         $sanitized['disable_customer_downloads'] = ! empty( $settings['disable_customer_downloads'] );
 
+        $sanitized['einvoice_enabled']          = ! empty( $settings['einvoice_enabled'] );
+        $sanitized['einvoice_attach_to_emails'] = ! empty( $settings['einvoice_attach_to_emails'] );
+        foreach ( array( 'einvoice_legal_id', 'einvoice_endpoint_scheme', 'einvoice_endpoint_id', 'einvoice_iban', 'einvoice_bic' ) as $einvoice_key ) {
+            $sanitized[ $einvoice_key ] = sanitize_text_field( $settings[ $einvoice_key ] ?? '' );
+        }
+
         $sanitized['pdf_paper_size'] = in_array(
             $settings['pdf_paper_size'] ?? '',
             array( 'A4', 'A3', 'Letter', 'Legal' ),
@@ -289,6 +304,12 @@ class SettingsPage {
                     </a> |
                 </li>
                 <li>
+                    <a href="?page=wpinvoice-settings&tab=einvoice"
+                       class="<?php echo 'einvoice' === $active_tab ? 'current' : ''; ?>">
+                        <?php esc_html_e( 'E-Invoices', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                    </a> |
+                </li>
+                <li>
                     <a href="?page=wpinvoice-settings&tab=assignments"
                        class="<?php echo 'assignments' === $active_tab ? 'current' : ''; ?>">
                         <?php esc_html_e( 'Template Assignments', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
@@ -316,6 +337,9 @@ class SettingsPage {
                             break;
                         case 'email':
                             $this->render_email_tab( $settings );
+                            break;
+                        case 'einvoice':
+                            $this->render_einvoice_tab( $settings );
                             break;
                         case 'pdf':
                             $this->render_pdf_tab( $settings );
@@ -515,7 +539,7 @@ class SettingsPage {
                                name="invoice_number_prefix"
                                value="<?php echo esc_attr( $settings['invoice_number_prefix'] ); ?>"
                                class="small-text">
-                        <p class="description"><?php esc_html_e( 'e.g., INV- or INV-2024-', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
+                        <p class="description"><?php esc_html_e( 'e.g., INV- or INV-2024-', 'rockythemes-invoice-builder-for-woocommerce' ); ?> <?php esc_html_e( 'Date codes: {year}, {month}, {day}.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -791,6 +815,7 @@ class SettingsPage {
                         <option value="Letter" <?php selected( $settings['pdf_paper_size'], 'Letter' ); ?>>Letter</option>
                         <option value="Legal" <?php selected( $settings['pdf_paper_size'], 'Legal' ); ?>>Legal</option>
                     </select>
+                    <p class="description"><?php esc_html_e( 'Used for every invoice and receipt PDF.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
                 </td>
             </tr>
             <tr>
@@ -811,9 +836,72 @@ class SettingsPage {
                                <?php checked( $settings['default_orientation'], 'landscape' ); ?>>
                         <?php esc_html_e( 'Landscape', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                     </label>
+                    <p class="description"><?php esc_html_e( 'The orientation new templates start with. Each template keeps its own, set with Portrait or Landscape in the editor toolbar.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
                 </td>
             </tr>
         </table>
+        <?php
+    }
+
+    /**
+     * Render the e-invoices tab.
+     *
+     * @param array $settings Settings.
+     * @return void
+     */
+    private function render_einvoice_tab( $settings ) {
+        ?>
+        <input type="hidden" name="current_tab" value="einvoice">
+        <h2><?php esc_html_e( 'E-Invoices', 'rockythemes-invoice-builder-for-woocommerce' ); ?></h2>
+        <?php if ( '' === trim( (string) $settings['company_tax_id'] ) && '' === trim( (string) $settings['einvoice_legal_id'] ) ) : ?>
+            <div class="notice notice-warning inline"><p><?php esc_html_e( 'An e-invoice needs your Tax ID / VAT Number (in Company Details) or your Company Registration Number. Fill in at least one.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p></div>
+        <?php endif; ?>
+        <p class="description"><?php esc_html_e( 'An e-invoice is an XML file with the same data and number as the PDF invoice. Accounting software reads it without retyping.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
+        <table class="form-table">
+            <tr>
+                <th scope="row"><?php esc_html_e( 'Enable E-Invoices', 'rockythemes-invoice-builder-for-woocommerce' ); ?></th>
+                <td>
+                    <label>
+                        <input type="checkbox" name="einvoice_enabled" value="1" <?php checked( ! empty( $settings['einvoice_enabled'] ) ); ?>>
+                        <?php esc_html_e( 'Create a UBL 2.1 XML file (EN 16931, Peppol BIS 3.0) for every invoice', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                    </label>
+                    <p class="description"><?php esc_html_e( 'Adds a Download XML button to the order and to the customer\'s My Account page.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><?php esc_html_e( 'Attach to Emails', 'rockythemes-invoice-builder-for-woocommerce' ); ?></th>
+                <td>
+                    <label>
+                        <input type="checkbox" name="einvoice_attach_to_emails" value="1" <?php checked( ! empty( $settings['einvoice_attach_to_emails'] ) ); ?>>
+                        <?php esc_html_e( 'Attach the XML to the emails that carry the invoice PDF', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                    </label>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="einvoice_legal_id"><?php esc_html_e( 'Company Registration Number', 'rockythemes-invoice-builder-for-woocommerce' ); ?></label></th>
+                <td>
+                    <input type="text" id="einvoice_legal_id" name="einvoice_legal_id" value="<?php echo esc_attr( $settings['einvoice_legal_id'] ); ?>" class="regular-text">
+                    <p class="description"><?php esc_html_e( 'Optional. Your trade register or company number.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="einvoice_endpoint_id"><?php esc_html_e( 'Electronic Address', 'rockythemes-invoice-builder-for-woocommerce' ); ?></label></th>
+                <td>
+                    <input type="text" id="einvoice_endpoint_scheme" name="einvoice_endpoint_scheme" value="<?php echo esc_attr( $settings['einvoice_endpoint_scheme'] ); ?>" class="small-text" style="width: 90px;" placeholder="0088" aria-label="<?php esc_attr_e( 'Scheme code', 'rockythemes-invoice-builder-for-woocommerce' ); ?>">
+                    <input type="text" id="einvoice_endpoint_id" name="einvoice_endpoint_id" value="<?php echo esc_attr( $settings['einvoice_endpoint_id'] ); ?>" class="regular-text">
+                    <p class="description"><?php esc_html_e( 'Optional. The scheme code and the identifier of your Peppol or e-invoicing address. When empty, your company email is used.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="einvoice_iban"><?php esc_html_e( 'IBAN', 'rockythemes-invoice-builder-for-woocommerce' ); ?></label></th>
+                <td>
+                    <input type="text" id="einvoice_iban" name="einvoice_iban" value="<?php echo esc_attr( $settings['einvoice_iban'] ); ?>" class="regular-text">
+                    <input type="text" id="einvoice_bic" name="einvoice_bic" value="<?php echo esc_attr( $settings['einvoice_bic'] ); ?>" class="small-text" placeholder="BIC" aria-label="BIC" style="width: 130px;">
+                    <p class="description"><?php esc_html_e( 'Optional. Added to the e-invoice of orders paid by bank transfer.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
+                </td>
+            </tr>
+        </table>
+        <p class="description"><?php esc_html_e( 'The seller on the e-invoice is your company name and Tax ID / VAT Number from Company Details, with the store address from WooCommerce > Settings > General.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></p>
         <?php
     }
 
@@ -992,7 +1080,7 @@ class SettingsPage {
             STR_PAD_LEFT
         );
 
-        return $settings['invoice_number_prefix'] . $number . $settings['invoice_number_suffix'];
+        return InvoiceNumberGenerator::expand_date_codes( $settings['invoice_number_prefix'] ) . $number . InvoiceNumberGenerator::expand_date_codes( $settings['invoice_number_suffix'] );
     }
 
     /**
@@ -1040,6 +1128,14 @@ class SettingsPage {
             $settings['auto_generate_statuses'] = isset( $_POST['auto_generate_statuses'] ) ? array_map( 'sanitize_key', (array) $_POST['auto_generate_statuses'] ) : array();
             // The checkbox is positive, the stored flag negative.
             $settings['disable_customer_downloads'] = empty( $_POST['enable_customer_downloads'] );
+        }
+
+        if ( 'einvoice' === $current_tab ) {
+            $settings['einvoice_enabled']          = ! empty( $_POST['einvoice_enabled'] );
+            $settings['einvoice_attach_to_emails'] = ! empty( $_POST['einvoice_attach_to_emails'] );
+            foreach ( array( 'einvoice_legal_id', 'einvoice_endpoint_scheme', 'einvoice_endpoint_id', 'einvoice_iban', 'einvoice_bic' ) as $einvoice_key ) {
+                $settings[ $einvoice_key ] = sanitize_text_field( wp_unslash( $_POST[ $einvoice_key ] ?? '' ) );
+            }
         }
 
         if ( 'pdf' === $current_tab ) {

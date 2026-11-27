@@ -3,7 +3,7 @@
  * Plugin Name: RockyThemes Invoice Builder for WooCommerce
  * Plugin URI: https://wpinvoice.pro
  * Description: Design WooCommerce invoices and receipts in a drag-and-drop editor, then attach the PDF to order emails automatically.
- * Version: 1.0.2
+ * Version: 1.1.0
  * Author: RockyThemes
  * Author URI: https://rockythemes.com
  * License: GPL-2.0-or-later
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin version.
  */
-define( 'WPINVOICE_IBWC_VERSION', '1.0.2' );
+define( 'WPINVOICE_IBWC_VERSION', '1.1.0' );
 
 /**
  * Plugin file path.

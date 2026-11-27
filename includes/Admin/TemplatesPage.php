@@ -515,7 +515,7 @@ class TemplatesPage {
             $template_id = $this->repository->create( array(
                 'name'        => $name,
                 'type'        => $type,
-                'orientation' => 'portrait',
+                'orientation' => SettingsPage::get_instance()->get_settings()['default_orientation'] ?? 'portrait',
                 'is_default'  => $is_default ? 1 : 0,
                 'settings'    => array(),
             ) );

@@ -30,6 +30,11 @@ export default function ImageRenderer( {
 	}
 
 	const hasImage = imageUrl && imageUrl.length > 0;
+
+	// The placeholder shows on the editor canvas only.
+	if ( ! hasImage && mode !== 'canvas' ) {
+		return null;
+	}
 	const maxWidth = settings.maxWidth || ( elementType === 'logo' ? 200 : 300 );
 	const alignment = settings.alignment || ( elementType === 'logo' ? 'left' : 'center' );
 
@@ -38,7 +43,10 @@ export default function ImageRenderer( {
 		...getMarginStyle( settings.margin ),
 	};
 
+	// Pinned inline so a theme's global img rule (Tailwind's display: block) cannot undo the alignment on the customer viewer.
 	const imageStyle = {
+		display: 'inline',
+		verticalAlign: 'baseline',
 		maxWidth,
 		height: 'auto',
 	};

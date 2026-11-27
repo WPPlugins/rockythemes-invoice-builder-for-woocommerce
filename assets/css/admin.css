@@ -1469,6 +1469,7 @@ html.wpinvoice-modal-open body {
 button[class*="wpinvoice-"] .dashicons,
 a[class*="wpinvoice-"] .dashicons {
     color: inherit !important;
+    line-height: 1;
 }
 
 .wp-core-ui .button svg,

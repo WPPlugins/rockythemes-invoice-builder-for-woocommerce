@@ -275,6 +275,9 @@ class ProductsTableRenderer extends BaseRenderer {
 
 		$items = array();
 		foreach ( $this->order->get_items() as $item ) {
+			if ( ! $item instanceof \WC_Order_Item_Product ) {
+				continue;
+			}
 			$product = $item->get_product();
 
 			$image_url = '';
@@ -285,7 +288,8 @@ class ProductsTableRenderer extends BaseRenderer {
 				}
 			}
 
-			$unit_price    = (float) ( $item->get_total() / max( 1, $item->get_quantity() ) );
+			// Before coupons, like WooCommerce's emails: the Discount row takes them off below the table.
+			$unit_price    = (float) $item->get_subtotal() / max( 1, $item->get_quantity() );
 			$regular_price = $product ? (float) $product->get_regular_price() : $unit_price;
 			$sale_price    = $product && $product->is_on_sale() ? (float) $product->get_sale_price() : null;
 			$on_sale       = $product && $product->is_on_sale();
@@ -298,7 +302,7 @@ class ProductsTableRenderer extends BaseRenderer {
 				'regular_price' => $regular_price,
 				'sale_price'    => $sale_price,
 				'on_sale'       => $on_sale,
-				'total'         => (float) $item->get_total(),
+				'total'         => (float) $item->get_subtotal(),
 				'image'         => $image_url ? $image_url : '',
 			);
 		}

@@ -280,6 +280,7 @@ class DocumentViewerPage {
         $viewer_data = array(
             'restNonce'       => wp_create_nonce( 'wp_rest' ),
             'template'        => $template,
+            'paperSize'       => isset( \RockyThemes\WPInvoicePro\PDF\TemplateRenderer::PAPER_SIZES[ $settings['pdf_paper_size'] ?? '' ] ) ? $settings['pdf_paper_size'] : 'A4',
             'orders'          => $orders_data,
             'docType'         => $doc_type,
             'companySettings' => array(
@@ -324,6 +325,9 @@ class DocumentViewerPage {
     public static function format_order_for_preview( $order ) {
         $items = array();
         foreach ( $order->get_items() as $item ) {
+            if ( ! $item instanceof \WC_Order_Item_Product ) {
+                continue;
+            }
             $product = $item->get_product();
 
             $image_url = '';
@@ -361,12 +365,18 @@ class DocumentViewerPage {
 
         $total_fees = 0;
         foreach ( $order->get_items( 'fee' ) as $fee_item ) {
+            if ( ! $fee_item instanceof \WC_Order_Item_Fee ) {
+                continue;
+            }
             $total_fees += floatval( $fee_item->get_total() );
         }
 
         $total_tax = floatval( $order->get_total_tax() );
         if ( $total_tax <= 0 ) {
             foreach ( $order->get_items( 'tax' ) as $tax_item ) {
+                if ( ! $tax_item instanceof \WC_Order_Item_Tax ) {
+                    continue;
+                }
                 $total_tax += floatval( $tax_item->get_tax_total() );
                 $total_tax += floatval( $tax_item->get_shipping_tax_total() );
             }

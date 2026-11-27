@@ -198,20 +198,60 @@ class OrderMetaBox {
                     <span class="dashicons dashicons-download"></span>
                     <?php esc_html_e( 'Download', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                 </a>
+                <?php if ( \RockyThemes\WPInvoicePro\EInvoice\EInvoiceService::enabled() ) : ?>
+                <a href="<?php echo esc_url( OrderUrls::get_xml_url( $order_id ) ); ?>"
+                   class="button wpinvoice-download-xml-btn">
+                    <span class="dashicons dashicons-media-code"></span>
+                    <?php esc_html_e( 'Download XML', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                </a>
+                <?php endif; ?>
                 <button type="button"
                         class="button wpinvoice-regenerate-btn"
-                        data-order-id="<?php echo esc_attr( $order_id ); ?>">
+                        data-order-id="<?php echo esc_attr( $order_id ); ?>"
+                        data-doc="invoice">
                     <span class="dashicons dashicons-update"></span>
                     <?php esc_html_e( 'Regenerate', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
                 </button>
             </div>
+
+            <?php
+            // Receipt section, once a receipt template has been designed.
+            $receipt_repo     = new TemplateRepository();
+            $receipt_template = $receipt_repo->has_designed_default( 'receipt' ) ? $receipt_repo->get_default( 'receipt' ) : null;
+            if ( $receipt_template ) :
+            ?>
+                <hr style="margin: 10px 0;">
+                <p style="margin: 5px 0;"><strong><?php esc_html_e( 'Receipt', 'rockythemes-invoice-builder-for-woocommerce' ); ?></strong></p>
+                <div class="wpinvoice-actions">
+                    <a href="<?php echo esc_url( OrderUrls::get_view_url( $order_id, 'receipt' ) ); ?>"
+                       class="button wpinvoice-view-btn"
+                       target="_blank">
+                        <span class="dashicons dashicons-visibility"></span>
+                        <?php esc_html_e( 'View', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                    </a>
+                    <a href="<?php echo esc_url( OrderUrls::get_pdf_url( $order_id, 'download', $receipt_template['id'] ) ); ?>"
+                       class="button wpinvoice-download-btn">
+                        <span class="dashicons dashicons-download"></span>
+                        <?php esc_html_e( 'Download', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                    </a>
+                    <button type="button"
+                            class="button wpinvoice-regenerate-btn"
+                            data-order-id="<?php echo esc_attr( $order_id ); ?>"
+                            data-doc="receipt">
+                        <span class="dashicons dashicons-update"></span>
+                        <?php esc_html_e( 'Regenerate', 'rockythemes-invoice-builder-for-woocommerce' ); ?>
+                    </button>
+                </div>
+            <?php endif; ?>
 
         </div>
         <?php
     }
 
     /**
-     * AJAX handler: drop the cached PDF and regenerate the invoice number.
+     * AJAX handler: drop a stored PDF so the next email or download builds it from the current template.
+     *
+     * For an invoice it also makes sure the order has an invoice number.
      *
      * @return void
      */
@@ -223,13 +263,20 @@ class OrderMetaBox {
         }
 
         $order_id = isset( $_POST['order_id'] ) ? absint( $_POST['order_id'] ) : 0;
+        $doc      = isset( $_POST['doc'] ) ? sanitize_key( wp_unslash( $_POST['doc'] ) ) : 'invoice';
 
         if ( ! $order_id ) {
             wp_send_json_error( array( 'message' => __( 'Invalid order ID.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );
         }
 
+        if ( 'receipt' === $doc ) {
+            $this->invoice_service->deleteReceiptCache( $order_id );
+            wp_send_json_success();
+        }
+
         try {
             $this->invoice_service->deleteInvoiceCache( $order_id );
+            ( new \RockyThemes\WPInvoicePro\EInvoice\EInvoiceService() )->delete_invoice_file( $order_id );
             InvoiceNumberGenerator::get_instance()->generate( $order_id );
 
             wp_send_json_success( array( 'message' => __( 'Invoice regenerated successfully.', 'rockythemes-invoice-builder-for-woocommerce' ) ) );

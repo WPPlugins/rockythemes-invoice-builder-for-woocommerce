@@ -339,6 +339,9 @@ class OnboardingWizard {
                         );
                         $wizard_invoice_types = (array) ( $settings['email_types'] ?? array() );
                         $wizard_receipt_types = (array) ( $settings['receipt_email_types'] ?? array() );
+                        // A blank receipt template is never attached, so the toggle stays off until one is designed.
+                        $wizard_receipt_ready  = ( new \RockyThemes\WPInvoicePro\PDF\InvoiceService() )->hasDesignedReceiptTemplate();
+                        $wizard_attach_receipt = $wizard_receipt_ready && ! empty( $settings['attach_receipt_to_emails'] );
                         $wizard_gen_statuses  = (array) ( $settings['auto_generate_statuses'] ?? array() );
                         ?>
 
@@ -367,13 +370,17 @@ class OnboardingWizard {
                             <!-- Attach Receipt to Emails -->
                             <div class="wizard-email-group">
                                 <label class="wizard-toggle">
-                                    <input type="checkbox" name="attach_receipt_to_emails" id="wizard-attach-receipt" value="1" <?php checked( ! empty( $settings['attach_receipt_to_emails'] ) ); ?>>
+                                    <input type="checkbox" name="attach_receipt_to_emails" id="wizard-attach-receipt" value="1" <?php checked( $wizard_attach_receipt ); ?> <?php disabled( ! $wizard_receipt_ready ); ?>>
                                     <span class="wizard-toggle-text">
                                         <strong><?php esc_html_e( 'Attach receipt PDF to emails', 'rockythemes-invoice-builder-for-woocommerce' ); ?></strong>
-                                        <small><?php esc_html_e( 'Automatically attach the receipt PDF to the selected WooCommerce order emails.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></small>
+                                        <?php if ( $wizard_receipt_ready ) : ?>
+                                            <small><?php esc_html_e( 'Automatically attach the receipt PDF to the selected WooCommerce order emails.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></small>
+                                        <?php else : ?>
+                                            <small><?php esc_html_e( 'Your receipt template is still blank, so no receipt can be sent yet. Design one under Templates, then turn this on in Settings → Email Settings.', 'rockythemes-invoice-builder-for-woocommerce' ); ?></small>
+                                        <?php endif; ?>
                                     </span>
                                 </label>
-                                <div class="wizard-subfields wizard-receipt-email-types"<?php echo empty( $settings['attach_receipt_to_emails'] ) ? ' style="display:none;"' : ''; ?>>
+                                <div class="wizard-subfields wizard-receipt-email-types"<?php echo ! $wizard_attach_receipt ? ' style="display:none;"' : ''; ?>>
                                     <span class="wizard-subfields-label"><?php esc_html_e( 'Send receipt with:', 'rockythemes-invoice-builder-for-woocommerce' ); ?></span>
                                     <?php foreach ( $wizard_email_types as $wt_value => $wt_label ) : ?>
                                         <label class="wizard-checkbox">

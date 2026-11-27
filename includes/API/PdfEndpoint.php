@@ -8,6 +8,7 @@
 namespace RockyThemes\WPInvoicePro\API;
 
 use RockyThemes\WPInvoicePro\Integration\InvoiceNumberGenerator;
+use RockyThemes\WPInvoicePro\EInvoice\EInvoiceService;
 use RockyThemes\WPInvoicePro\PDF\InvoiceService;
 
 // Exit if accessed directly.
@@ -124,5 +125,32 @@ class PdfEndpoint {
                 array( 'status' => 500 )
             );
         }
+    }
+
+    /**
+     * Who may fetch an order's e-invoice: as for the PDF, and only while e-invoices are on.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return bool
+     */
+    public function check_xml_permission( $request ) {
+        return EInvoiceService::enabled() && $this->check_pdf_permission( $request );
+    }
+
+    /**
+     * Download an order's e-invoice.
+     *
+     * @param \WP_REST_Request $request Request.
+     * @return \WP_Error|void
+     */
+    public function download_xml( $request ) {
+        $order = wc_get_order( $request->get_param( 'order_id' ) );
+        if ( ! $order instanceof \WC_Order || $order instanceof \WC_Order_Refund ) {
+            return new \WP_Error( 'not_found', __( 'Order not found.', 'rockythemes-invoice-builder-for-woocommerce' ), array( 'status' => 404 ) );
+        }
+
+        $service = new EInvoiceService();
+        $service->stream( $service->invoice_xml( $order ), $service->invoice_filename( $order ) );
+        exit;
     }
 }

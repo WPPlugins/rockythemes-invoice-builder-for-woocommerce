@@ -197,6 +197,7 @@ export default function PreviewModal( { isOpen, onClose, templateData, elementsD
 							template={ template }
 							elements={ elements }
 							orderData={ orderData }
+							isRealOrder={ isRealOrder }
 							documentSettings={ documentSettings }
 							printRef={ printRef }
 							sectionBgDimensions={ sectionBgDimensions }

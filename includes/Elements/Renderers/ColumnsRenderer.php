@@ -104,6 +104,9 @@ class ColumnsRenderer extends BaseRenderer {
 			// Injected by TemplateRenderer (A4-portrait content width in px);
 			// fallback = 210mm minus 2x20mm default padding at 96dpi.
 			$content_px = floatval( $this->document_settings['_contentWidthPx'] ?? 642.52 );
+			// The margin sits on the wrapper div and narrows what the table can fill.
+			$margin     = is_array( $this->settings['margin'] ?? null ) ? $this->settings['margin'] : array();
+			$content_px = max( 0, $content_px - floatval( $margin['left'] ?? 0 ) - floatval( $margin['right'] ?? 0 ) );
 			if ( '100%' === $width ) {
 				$table_px = $content_px;
 			} elseif ( '%' === substr( $width, -1 ) ) {

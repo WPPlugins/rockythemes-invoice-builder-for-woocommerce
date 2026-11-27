@@ -39,6 +39,16 @@ class OrderUrls {
     }
 
     /**
+     * Build the REST URL of an order's e-invoice (XML).
+     *
+     * @param int $order_id Order ID.
+     * @return string Nonced REST URL.
+     */
+    public static function get_xml_url( $order_id ) {
+        return wp_nonce_url( rest_url( sprintf( 'wpinvoice/v1/xml/%d', $order_id ) ), 'wp_rest' );
+    }
+
+    /**
      * Build the on-screen viewer URL for a single order.
      *
      * @param int    $order_id Order ID.

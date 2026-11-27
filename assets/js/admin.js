@@ -800,6 +800,18 @@
         },
 
         /**
+         * {year}, {month} and {day} as the invoice number will show them.
+         */
+        expandDateCodes: function(text) {
+            var now = new Date();
+            var two = function(n) { return (n < 10 ? '0' : '') + n; };
+            return String(text)
+                .split('{year}').join(String(now.getFullYear()))
+                .split('{month}').join(two(now.getMonth() + 1))
+                .split('{day}').join(two(now.getDate()));
+        },
+
+        /**
          * Update invoice number preview in real-time.
          */
         updateInvoiceNumberPreview: function() {
@@ -810,7 +822,7 @@
 
             var paddedNumber = String(start).padStart(padding, '0');
 
-            var preview = prefix + paddedNumber + suffix;
+            var preview = WPInvoiceProAdmin.expandDateCodes(prefix) + paddedNumber + WPInvoiceProAdmin.expandDateCodes(suffix);
 
             $('.wpinvoice-number-preview').text(preview);
         },

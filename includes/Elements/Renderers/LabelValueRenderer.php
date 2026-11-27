@@ -30,7 +30,13 @@ class LabelValueRenderer extends BaseRenderer {
 		$label = $this->replace_variables( $label );
 		$has_label = trim( $label ) !== '';
 
-		$value           = $this->get_value();
+		$value = $this->get_value();
+
+		// Without an order (template previews) the row stays, so the design can still be judged.
+		if ( $this->order && $this->hides_when_zero() && abs( (float) $value ) < 0.005 ) {
+			return '';
+		}
+
 		$formatted_value = $this->format_value( $value );
 
 		// Margin is separate so PDF mode can move it to a wrapper div. DomPDF overflows on width:100% plus margin.
@@ -213,6 +219,16 @@ class LabelValueRenderer extends BaseRenderer {
 			esc_attr( $alignment ),
 			$cell
 		);
+	}
+
+	/**
+	 * Whether this amount row is set to disappear when the order has none of it.
+	 *
+	 * @return bool
+	 */
+	private function hides_when_zero() {
+		return ! empty( $this->settings['hideIfZero'] )
+			&& in_array( $this->element_type, array( 'discount', 'shipping', 'fees', 'tax' ), true );
 	}
 
 	/**

@@ -323,6 +323,9 @@ abstract class BaseRenderer {
 
 		if ( $total_tax <= 0 ) {
 			foreach ( $this->order->get_items( 'tax' ) as $tax_item ) {
+				if ( ! $tax_item instanceof \WC_Order_Item_Tax ) {
+					continue;
+				}
 				$total_tax += floatval( $tax_item->get_tax_total() );
 				$total_tax += floatval( $tax_item->get_shipping_tax_total() );
 			}

@@ -5,7 +5,7 @@
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '11d14549a47a188f6a7ec9d96147a03686cfb3c7',
+        'reference' => '55813aa680753303fa4be6997f4a2d0ead2248a6',
         'name' => 'rockythemes/wpinvoice-pro',
         'dev' => false,
     ),
@@ -52,7 +52,7 @@
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '11d14549a47a188f6a7ec9d96147a03686cfb3c7',
+            'reference' => '55813aa680753303fa4be6997f4a2d0ead2248a6',
             'dev_requirement' => false,
         ),
         'sabberworm/php-css-parser' => array(

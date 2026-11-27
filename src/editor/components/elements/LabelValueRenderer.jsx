@@ -47,6 +47,13 @@ export default function LabelValueRenderer( {
 	const valueFormatting = getValueFormatting( elementType );
 	let rawValue = getValueFromDataSource( order, dataSource );
 
+	// Same rule as the PDF: a real document leaves out zero lines set to hide. The canvas keeps them editable.
+	if ( mode !== 'canvas' && isRealOrder && settings.hideIfZero
+		&& [ 'discount', 'shipping', 'fees', 'tax' ].includes( elementType )
+		&& Math.abs( parseFloat( rawValue ) || 0 ) < 0.005 ) {
+		return null;
+	}
+
 	// Dates come from the order, falling back to today.
 	if ( valueFormatting?.type === 'date' ) {
 		const today = new Date().toISOString().split( 'T' )[ 0 ];

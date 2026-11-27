@@ -21,6 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class InvoiceService {
 
     /**
+     * Option holding the random part of the stored-documents folder name.
+     */
+    const STORAGE_TOKEN_OPTION = 'wpinvoice_pro_storage_token';
+
+    /**
      * PDF Generator instance.
      *
      * @var PDFGeneratorInterface
@@ -99,7 +104,14 @@ class InvoiceService {
 
         $template = $this->getTemplate( $template_id, $order );
         $html     = $this->renderTemplate( $order, $template );
-        $filename = $this->generateFilename( $order );
+
+        // A receipt requested by template id is named after its own type.
+        $type = 'invoice';
+        if ( $template_id ) {
+            $row  = $this->template_repository->get( $template_id );
+            $type = ( $row && 'receipt' === ( $row['type'] ?? '' ) ) ? 'receipt' : 'invoice';
+        }
+        $filename = $this->generateFilename( $order, $type );
 
         $this->generator->stream( $html, $filename, array( 'attachment' => $attachment ) );
     }
@@ -157,20 +169,7 @@ class InvoiceService {
      * @return string|false File path or false on failure.
      */
     private function getDocumentFilePath( $order_id, $type, $create = false ) {
-        $upload_dir = wp_upload_dir();
-        $subdir     = ( 'receipt' === $type ) ? 'receipts' : 'invoices';
-        $doc_dir    = $upload_dir['basedir'] . '/wpinvoice-pro/' . $subdir;
-
-        if ( ! file_exists( $doc_dir ) ) {
-            wp_mkdir_p( $doc_dir );
-        }
-
-        // Protect the directory from direct access.
-        $htaccess = $doc_dir . '/.htaccess';
-        if ( ! file_exists( $htaccess ) ) {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-            file_put_contents( $htaccess, 'deny from all' );
-        }
+        $doc_dir = $this->getStorageDir( ( 'receipt' === $type ) ? 'receipts' : 'invoices' );
 
         $order = wc_get_order( $order_id );
         if ( ! $order ) {
@@ -204,6 +203,48 @@ class InvoiceService {
     }
 
     /**
+     * Folder that holds one type of stored document, created on first use.
+     *
+     * @param string $subdir 'invoices', 'receipts' or 'credit-notes'.
+     * @return string Absolute path without a trailing slash.
+     */
+    public function getStorageDir( $subdir ) {
+        // Random per site: nginx ignores .htaccess, so a fixed path would serve invoice-{number}.pdf to anyone.
+        $token = get_option( self::STORAGE_TOKEN_OPTION, '' );
+        if ( ! is_string( $token ) || ! preg_match( '/^[a-z0-9]{32}$/', $token ) ) {
+            $token = strtolower( wp_generate_password( 32, false ) );
+            update_option( self::STORAGE_TOKEN_OPTION, $token, false );
+        }
+
+        $upload_dir = wp_upload_dir();
+        $base_dir   = $upload_dir['basedir'] . '/wpinvoice-pro';
+        $doc_root   = $base_dir . '/documents-' . $token;
+        $dir        = $doc_root . '/' . $subdir;
+
+        if ( ! file_exists( $dir ) ) {
+            wp_mkdir_p( $dir );
+        }
+
+        // Empty index files stop a directory listing from revealing the folder name.
+        foreach ( array( $base_dir, $doc_root, $dir ) as $path ) {
+            if ( is_dir( $path ) && ! file_exists( $path . '/index.html' ) ) {
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+                file_put_contents( $path . '/index.html', '' );
+            }
+        }
+
+        if ( is_dir( $doc_root ) && ! file_exists( $doc_root . '/.htaccess' ) ) {
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+            file_put_contents(
+                $doc_root . '/.htaccess',
+                "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder Allow,Deny\nDeny from all\n</IfModule>\n"
+            );
+        }
+
+        return $dir;
+    }
+
+    /**
      * Whether a template resolved by getTemplate() has any elements.
      *
      * Blank and placeholder templates render an empty page, so no PDF is created from them.
@@ -219,6 +260,17 @@ class InvoiceService {
         }
 
         return false;
+    }
+
+    /**
+     * Whether the default receipt template has anything to print.
+     *
+     * @return bool
+     */
+    public function hasDesignedReceiptTemplate() {
+        $template_id = $this->getDefaultTemplateId( 'receipt' );
+
+        return $template_id && $this->templateHasElements( $this->getTemplate( $template_id, null ) );
     }
 
     /**
@@ -294,9 +346,21 @@ class InvoiceService {
         $settings = isset( $template['settings'] ) ? $template['settings'] : array();
 
         return array(
-            'elements' => $elements,
-            'settings' => $settings,
+            'elements'    => $elements,
+            'settings'    => $settings,
+            'orientation' => isset( $template['orientation'] ) ? $template['orientation'] : 'portrait',
         );
+    }
+
+    /**
+     * Give the generator the paper the renderer just laid the document out on.
+     *
+     * @return void
+     */
+    private function applyPaper() {
+        $paper = $this->renderer->getPaper();
+        $this->generator->setPaperSize( $paper['size'] );
+        $this->generator->setOrientation( $paper['orientation'] );
     }
 
     /**
@@ -315,7 +379,10 @@ class InvoiceService {
         $this->renderer->setTemplate( $template );
         $this->renderer->setDocumentType( $doc_type );
 
-        return $this->renderer->render();
+        $html = $this->renderer->render();
+        $this->applyPaper();
+
+        return $html;
     }
 
     /**
@@ -325,7 +392,7 @@ class InvoiceService {
      * @return string Filename.
      */
     private function generateFilename( $order, $type = 'invoice' ) {
-        $prefix = apply_filters( 'wpinvoice_pro_filename_prefix', $type, $type );
+        $prefix = apply_filters( 'wpinvoice_pro_filename_prefix', str_replace( '_', '-', $type ), $type );
         $number = $order->get_order_number();
 
         return sanitize_file_name( $prefix . '-' . $number . '.pdf' );
@@ -361,6 +428,7 @@ class InvoiceService {
         }
 
         $html = $this->renderer->render();
+        $this->applyPaper();
 
         if ( $for_browser ) {
             $html = $this->extractBodyContent( $html );
@@ -460,8 +528,26 @@ class InvoiceService {
      * @return bool Success status.
      */
     public function deleteInvoiceCache( $order_id ) {
-        $filepath = $this->getInvoiceFilePath( $order_id, false );
+        return $this->deleteCachedFile( $this->getInvoiceFilePath( $order_id, false ) );
+    }
 
+    /**
+     * Delete the stored receipt PDF for an order.
+     *
+     * @param int $order_id WooCommerce order ID.
+     * @return bool Success status.
+     */
+    public function deleteReceiptCache( $order_id ) {
+        return $this->deleteCachedFile( $this->getReceiptFilePath( $order_id, false ) );
+    }
+
+    /**
+     * Delete a stored PDF, if there is one.
+     *
+     * @param string|false $filepath File path from one of the get*FilePath() methods.
+     * @return bool Success status.
+     */
+    private function deleteCachedFile( $filepath ) {
         if ( $filepath && file_exists( $filepath ) ) {
             // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
             return unlink( $filepath );

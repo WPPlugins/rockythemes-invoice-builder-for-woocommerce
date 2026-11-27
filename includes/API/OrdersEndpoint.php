@@ -87,6 +87,9 @@ class OrdersEndpoint {
 
         $items = array();
         foreach ( $order->get_items() as $item ) {
+            if ( ! $item instanceof \WC_Order_Item_Product ) {
+                continue;
+            }
             $product = $item->get_product();
 
             $image_url = '';
@@ -192,6 +195,9 @@ class OrdersEndpoint {
 
         if ( $total_tax <= 0 ) {
             foreach ( $order->get_items( 'tax' ) as $tax_item ) {
+                if ( ! $tax_item instanceof \WC_Order_Item_Tax ) {
+                    continue;
+                }
                 $total_tax += floatval( $tax_item->get_tax_total() );
                 $total_tax += floatval( $tax_item->get_shipping_tax_total() );
             }
@@ -223,6 +229,9 @@ class OrdersEndpoint {
     private function get_total_fees_safe( $order ) {
         $total_fees = 0;
         foreach ( $order->get_items( 'fee' ) as $fee_item ) {
+            if ( ! $fee_item instanceof \WC_Order_Item_Fee ) {
+                continue;
+            }
             $total_fees += floatval( $fee_item->get_total() );
         }
         return max( 0, $total_fees );

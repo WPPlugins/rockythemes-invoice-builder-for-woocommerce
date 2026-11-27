@@ -2251,6 +2251,14 @@ export default function PropertiesPanel() {
                                 </>
                             ) }
 
+                            { [ 'discount', 'shipping', 'fees', 'tax' ].includes( selectedElement.element_type ) && (
+                                <CheckboxControl
+                                    label={ __( 'Hide when zero', 'rockythemes-invoice-builder-for-woocommerce' ) }
+                                    checked={ selectedElement.settings.hideIfZero }
+                                    onChange={ ( value ) => updateSetting( 'hideIfZero', value ) }
+                                />
+                            ) }
+
                             { /* Payment Status: grouped controls */ }
 
                             { /* products_table has its own Show SKU control. */ }

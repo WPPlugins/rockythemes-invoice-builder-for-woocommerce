@@ -71,17 +71,7 @@ class ImageRenderer extends BaseRenderer {
 			);
 		}
 
-		$placeholder_style = sprintf(
-			'display: inline-block; padding: %s; background: #f5f5f5; border: 1px dashed #ccc; max-width: %spx;',
-			$this->element_type === 'logo' ? '15px 30px' : '20px 40px',
-			$max_width
-		);
-
-		return sprintf(
-			'<div style="%s"><div style="%s">%s</div></div>',
-			esc_attr( $container_style ),
-			esc_attr( $placeholder_style ),
-			$this->element_type === 'logo' ? 'Company Logo' : 'Image'
-		);
+		// No image, nothing printed. The placeholder lives on the editor canvas only.
+		return '';
 	}
 }

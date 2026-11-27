@@ -5,7 +5,7 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 WC requires at least: 8.0
 WC tested up to: 11.1
 License: GPLv2 or later
@@ -48,13 +48,19 @@ Drop a variable anywhere text is allowed and it resolves per order: order number
 
 = Numbering that matches your books =
 
-Set a prefix, a suffix, a starting number and zero-padding, and choose whether the sequence resets yearly, monthly or never. Numbers are assigned once and stay put.
+Set a prefix, a suffix, a starting number and zero-padding, and choose whether the sequence resets yearly, monthly or never. The prefix and suffix take {year}, {month} and {day}, so INV-{year}- prints the year of the invoice. Numbers are assigned once and stay put.
 
 = Attach it to the emails you already send =
 
 Pick which WooCommerce emails carry the PDF — order completed, processing, or the customer invoice mail. The document is generated and attached as the mail goes out; nobody has to remember anything.
 
 Customers can also open and download the invoice from My Account, if you want them to. That is off until you turn it on.
+
+= E-invoices as UBL XML =
+
+Switch on e-invoices and every invoice gets an XML twin that accounting software reads without retyping: UBL 2.1, following the European standard EN 16931 and Peppol BIS Billing 3.0. It carries the same number and amounts as the PDF, with the VAT breakdown per rate.
+
+The XML is attached to the emails that carry the PDF and can be downloaded from the order screen and from My Account. It is off until you turn it on in Settings > E-Invoices. The plugin creates the file; it does not send it through the Peppol network.
 
 = Receipts too =
 
@@ -133,10 +139,6 @@ Yes. Prefix, suffix, starting number, zero-padding, and a yearly, monthly or nev
 
 Yes, the plugin declares compatibility with High-Performance Order Storage.
 
-= Which PDF library does it use? =
-
-Dompdf, bundled with the plugin.
-
 = Can I move a template between sites? =
 
 Yes. Export it to a file from one site and import that file on the other.
@@ -164,22 +166,27 @@ Yes — WPInvoice Pro, described at the end of the plugin description above. Thi
 11. The finished invoice, ready to print or download as PDF
 12. Company details, applied to every document
 
-== Third-Party Libraries ==
-
-The plugin bundles the following GPL-compatible libraries:
-
-* Dompdf 3.1.6 — LGPL-2.1 — https://github.com/dompdf/dompdf
-* php-font-lib 1.0.2 — LGPL-2.1-or-later — https://github.com/dompdf/php-font-lib
-* php-svg-lib 1.0.2 — LGPL-3.0-or-later — https://github.com/dompdf/php-svg-lib
-* HTML5-PHP 2.10.0 — MIT — https://github.com/Masterminds/html5-php
-* PHP-CSS-Parser 8.9.0 — MIT — https://github.com/MyIntervals/PHP-CSS-Parser
-
-Because php-svg-lib is LGPL-3.0-or-later, the distributed whole is effectively GPLv3-or-later.
-The full GPLv2 text ships as LICENSE.txt and the font licence as assets/fonts/LICENSE.txt.
-
-The ten bundled font families — Inter, Sora, Bodoni Moda, Libre Franklin, Gloock, Hanken Grotesk, Karla, Spectral, Montserrat and Open Sans — are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). They are subset to Latin and Latin Extended and served from the plugin, never from a third party.
-
 == Changelog ==
+
+= 1.1.0 =
+* New: e-invoices as UBL 2.1 XML (EN 16931, Peppol BIS 3.0), by email and download.
+
+= 1.0.3 =
+* New: {year}, {month} and {day} codes in the invoice number prefix and suffix.
+* Button icons line up with the button text on every plugin screen.
+* The customer's invoice viewer keeps the alignment of logos and images on themes that make every image a block.
+* Stricter order item type checks, clean PHPStan report.
+* Bundled designs print the store logo from Settings, not the demo logo.
+* Empty Logo and Image elements show a placeholder in the editor only, not in previews.
+* Every bundled design prints Subtotal, Discount, Shipping, Fees, Tax and Total, so the lines add up to the total, and carries no sample details (emails, VAT ID, bank accounts, brand names, logo links) onto real invoices.
+* New "Hide when zero" option for the Discount, Shipping, Fees and Tax lines.
+* The products table shows amounts before coupons, so the items add up to the Subtotal.
+* PDF: rows of columns in a padded section no longer run off the right edge.
+* Paper Size and orientation now apply to PDFs; they were always A4 portrait.
+* Receipts on the order screen: View, Download and Regenerate.
+* Fixed: {company_tax_id} in PDFs and the Company Details website line.
+* The setup wizard leaves receipt attachments off while the receipt template is blank, and says where to design one.
+* Security: stored invoices and receipts were protected only by .htaccess, which nginx ignores, so a guessed invoice-{number}.pdf address opened any customer's invoice. They now live in a folder with a random name made for each site.
 
 = 1.0.2 =
 * The Invoice column, Print Invoice and the order Invoice box appear once an invoice template is designed.
@@ -200,6 +207,12 @@ The ten bundled font families — Inter, Sora, Bodoni Moda, Libre Franklin, Gloo
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds e-invoices as UBL 2.1 XML and date codes in invoice numbers.
+
+= 1.0.3 =
+Button icons sit centred in their buttons.
 
 = 1.0.2 =
 Hides the order invoice links until a template is designed.

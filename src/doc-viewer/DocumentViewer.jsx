@@ -27,7 +27,7 @@ export default function DocumentViewer() {
 	const [ isDownloading, setIsDownloading ] = useState( false );
 	const [ downloadError, setDownloadError ] = useState( null );
 
-	const { template, orders, restNonce, docType } = getDocViewData();
+	const { template, orders, restNonce, docType, paperSize = 'A4' } = getDocViewData();
 	const filePrefix = getFilePrefix( docType );
 
 	// Drop elements the schema disallows for this document type, so the preview matches the PDF.
@@ -86,7 +86,7 @@ export default function DocumentViewer() {
 	};
 
 	/**
-	 * Inject @page styles for the template's orientation, then print.
+	 * Inject @page styles for the paper size and the template's orientation, then print.
 	 */
 	const handlePrint = () => {
 		const orientation = template?.orientation === 'landscape' ? 'landscape' : 'portrait';
@@ -98,7 +98,7 @@ export default function DocumentViewer() {
 			printStyle.id = printStyleId;
 			document.head.appendChild( printStyle );
 		}
-		printStyle.textContent = `@page { size: A4 ${ orientation }; margin: 0; }`;
+		printStyle.textContent = `@page { size: ${ paperSize } ${ orientation }; margin: 0; }`;
 
 		window.print();
 	};
@@ -227,6 +227,7 @@ export default function DocumentViewer() {
 							template={ template }
 							elements={ elements }
 							orderData={ orderData }
+							isRealOrder
 							documentSettings={ documentSettings }
 						/>
 					</div>
