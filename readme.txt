@@ -1,11 +1,11 @@
-=== RockyThemes Invoice Builder for WooCommerce ===
+=== Rocky PDF Invoice Builder for WooCommerce ===
 Contributors: rockythemes
 Tags: woocommerce invoice, woocommerce pdf invoice, invoice generator, print invoice, invoice template
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 WC requires at least: 8.0
 WC tested up to: 11.1
 License: GPLv2 or later
@@ -168,6 +168,9 @@ Yes — WPInvoice Pro, described at the end of the plugin description above. Thi
 
 == Changelog ==
 
+= 1.1.1 =
+* Changed: the plugin is now named Rocky PDF Invoice Builder for WooCommerce.
+
 = 1.1.0 =
 * New: e-invoices as UBL 2.1 XML (EN 16931, Peppol BIS 3.0), by email and download.
 
@@ -207,6 +210,9 @@ Yes — WPInvoice Pro, described at the end of the plugin description above. Thi
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+New plugin name. Nothing else changes.
 
 = 1.1.0 =
 Adds e-invoices as UBL 2.1 XML and date codes in invoice numbers.

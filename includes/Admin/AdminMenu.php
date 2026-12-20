@@ -94,7 +94,7 @@ class AdminMenu {
      */
     public function register_menu() {
         $dashboard_hook = add_menu_page(
-            'RockyThemes Invoice Builder for WooCommerce',
+            'Rocky PDF Invoice Builder for WooCommerce',
             'Invoices',
             $this->capability,
             'wpinvoice',

@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: RockyThemes Invoice Builder for WooCommerce
+ * Plugin Name: Rocky PDF Invoice Builder for WooCommerce
  * Plugin URI: https://wpinvoice.pro
  * Description: Design WooCommerce invoices and receipts in a drag-and-drop editor, then attach the PDF to order emails automatically.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: RockyThemes
  * Author URI: https://rockythemes.com
  * License: GPL-2.0-or-later
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Plugin version.
  */
-define( 'WPINVOICE_IBWC_VERSION', '1.1.0' );
+define( 'WPINVOICE_IBWC_VERSION', '1.1.1' );
 
 /**
  * Plugin file path.
@@ -103,7 +103,7 @@ function wpinvoice_ibwc_woocommerce_missing_notice() {
     $message = sprintf(
         /* translators: 1: Plugin name 2: WooCommerce 3: Link to install WooCommerce */
         esc_html__( '%1$s requires %2$s to be installed and activated. %3$s', 'rockythemes-invoice-builder-for-woocommerce' ),
-        '<strong>RockyThemes Invoice Builder for WooCommerce</strong>',
+        '<strong>Rocky PDF Invoice Builder for WooCommerce</strong>',
         '<strong>WooCommerce</strong>',
         '<a href="' . esc_url( $woocommerce_install_url ) . '">' . esc_html__( 'Install WooCommerce now', 'rockythemes-invoice-builder-for-woocommerce' ) . '</a>'
     );
@@ -140,7 +140,7 @@ function wpinvoice_ibwc_woocommerce_version_notice() {
     $message = sprintf(
         /* translators: 1: Plugin name 2: WooCommerce 3: Required version */
         esc_html__( '%1$s requires %2$s version %3$s or higher. Please update WooCommerce to use this plugin.', 'rockythemes-invoice-builder-for-woocommerce' ),
-        '<strong>RockyThemes Invoice Builder for WooCommerce</strong>',
+        '<strong>Rocky PDF Invoice Builder for WooCommerce</strong>',
         '<strong>WooCommerce</strong>',
         WPINVOICE_IBWC_MIN_WC_VERSION
     );
@@ -166,7 +166,7 @@ function wpinvoice_ibwc_activate() {
             sprintf(
                 /* translators: 1: this plugin's name 2: the paid plugin's name */
                 esc_html__( '%1$s cannot run at the same time as %2$s, which already includes everything it does. Your templates, company details and invoice numbering are shared between the two and have not been touched. Deactivate %2$s first if you want to use the free version instead.', 'rockythemes-invoice-builder-for-woocommerce' ),
-                '<strong>RockyThemes Invoice Builder for WooCommerce</strong>',
+                '<strong>Rocky PDF Invoice Builder for WooCommerce</strong>',
                 '<strong>WPInvoice Pro</strong>'
             ),
             esc_html__( 'Plugin Activation Error', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -182,7 +182,7 @@ function wpinvoice_ibwc_activate() {
             sprintf(
                 /* translators: 1: Plugin name 2: WooCommerce */
                 esc_html__( '%1$s requires %2$s to be installed and activated.', 'rockythemes-invoice-builder-for-woocommerce' ),
-                '<strong>RockyThemes Invoice Builder for WooCommerce</strong>',
+                '<strong>Rocky PDF Invoice Builder for WooCommerce</strong>',
                 '<strong>WooCommerce</strong>'
             ),
             esc_html__( 'Plugin Activation Error', 'rockythemes-invoice-builder-for-woocommerce' ),
@@ -319,7 +319,7 @@ function wpinvoice_ibwc_handed_over_notice() {
         '<div class="notice notice-success"><p><strong>%s</strong> %s</p></div>',
         esc_html__( 'WPInvoice Pro is now running this site.', 'rockythemes-invoice-builder-for-woocommerce' ),
         esc_html__(
-            'RockyThemes Invoice Builder for WooCommerce has been deactivated automatically. Both plugins use the same templates, company details and invoice numbering, so nothing had to be exported or imported and nothing was lost. You can leave the free plugin installed and inactive, or delete it - deleting it will not remove your templates or settings.',
+            'Rocky PDF Invoice Builder for WooCommerce has been deactivated automatically. Both plugins use the same templates, company details and invoice numbering, so nothing had to be exported or imported and nothing was lost. You can leave the free plugin installed and inactive, or delete it - deleting it will not remove your templates or settings.',
             'rockythemes-invoice-builder-for-woocommerce'
         )
     );

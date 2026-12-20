@@ -1,0 +1,15 @@
+Third-party libraries and fonts
+===============================
+
+The plugin bundles the following GPL-compatible libraries:
+
+* Dompdf 3.1.6 — LGPL-2.1 — https://github.com/dompdf/dompdf
+* php-font-lib 1.0.2 — LGPL-2.1-or-later — https://github.com/dompdf/php-font-lib
+* php-svg-lib 1.0.2 — LGPL-3.0-or-later — https://github.com/dompdf/php-svg-lib
+* HTML5-PHP 2.10.0 — MIT — https://github.com/Masterminds/html5-php
+* PHP-CSS-Parser 8.9.0 — MIT — https://github.com/MyIntervals/PHP-CSS-Parser
+
+Because php-svg-lib is LGPL-3.0-or-later, the distributed whole is effectively GPLv3-or-later.
+The full GPLv2 text ships as LICENSE.txt and the font licence as assets/fonts/LICENSE.txt.
+
+The ten bundled font families — Inter, Sora, Bodoni Moda, Libre Franklin, Gloock, Hanken Grotesk, Karla, Spectral, Montserrat and Open Sans — are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org). They are subset to Latin and Latin Extended and served from the plugin, never from a third party.
